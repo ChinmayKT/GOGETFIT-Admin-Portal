@@ -34,8 +34,7 @@
 }
 .code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: var(--fw-semibold);
   color: var(--text-primary);
 }
 .nowrap {
@@ -61,7 +60,7 @@
 }
 .profileName {
   font-size: var(--fs-headline);
-  font-weight: 700;
+  font-weight: var(--fw-semibold);
 }
 .metaRow {
   display: flex;
@@ -82,9 +81,7 @@
 }
 .sectionTitle {
   font-size: var(--fs-label);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: var(--fw-semibold);
   color: var(--text-muted);
   margin-bottom: var(--space-3);
 }
@@ -127,8 +124,7 @@
   height: 10px;
   margin-top: 5px;
   border-radius: 50%;
-  background: var(--accent-orange, #ff7a00);
-  box-shadow: 0 0 0 4px rgba(255, 122, 0, 0.15);
+  background: var(--ggf-orange);
 }
 .timelineAction {
   font-weight: 600;

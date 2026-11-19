@@ -40,7 +40,7 @@ export function BadgesTab() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontWeight: 700,
+                fontWeight: 600,
                 fontSize: "var(--fs-title)",
                 flexShrink: 0,
               }}

@@ -77,11 +77,8 @@
   padding: 0;
   border-radius: var(--radius-full);
   cursor: zoom-in;
-  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+  transition: box-shadow var(--duration-fast) var(--ease-out);
 }
-.photoButton:hover,
-.photoButton:focus-visible {
-  outline: none;
-  transform: scale(1.03);
-  box-shadow: 0 0 0 3px var(--ggf-orange-dim);
+.photoButton:hover {
+  box-shadow: 0 0 0 2px var(--glass-border-bright);
 }

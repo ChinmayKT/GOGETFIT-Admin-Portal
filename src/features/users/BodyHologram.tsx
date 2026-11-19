@@ -115,16 +115,8 @@ export function BodyHologram({ measurements }: { measurements: Record<string, nu
         <mask id={`mask-${id}`} maskContentUnits="userSpaceOnUse">
           <rect x={IMAGE_LEFT} y={-CROP_TOP} width={IMAGE_W} height={IMAGE_H} fill={`url(#fade-${id})`} />
         </mask>
-        <radialGradient id={`glow-${id}`} r="0.55">
-          <stop offset="0" stopColor="#FF7A00" stopOpacity="0.16" />
-          <stop offset="1" stopColor="#FF7A00" stopOpacity="0" />
-        </radialGradient>
-        <filter id={`blur-${id}`} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="3" />
-        </filter>
       </defs>
 
-      <rect x={IMAGE_LEFT} y={-CROP_TOP} width={IMAGE_W} height={IMAGE_H} fill={`url(#glow-${id})`} />
       <image
         href={hologram}
         x={IMAGE_LEFT}
@@ -144,14 +136,13 @@ export function BodyHologram({ measurements }: { measurements: Record<string, nu
         const anchor = a.side === "left" ? "end" : "start";
         return (
           <g key={a.key} data-measurement={a.key}>
-            <path d={d} fill="none" stroke="#FF7A00" strokeOpacity="0.5" strokeWidth="2" strokeLinecap="round" />
-            <circle cx={ax} cy={ay} r="7" fill="#FF7A00" fillOpacity="0.35" filter={`url(#blur-${id})`} />
-            <circle cx={ax} cy={ay} r="2.6" fill="#FF9A3D" />
-            <circle cx={tx} cy={ty} r="2" fill="#FF7A00" fillOpacity="0.7" />
-            <text x={textX} y={ty - 6} textAnchor={anchor} fill="#fff" fillOpacity="0.65" fontSize="12" fontWeight="600">
+            <path d={d} fill="none" stroke="#fff" strokeOpacity="0.28" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx={ax} cy={ay} r="3" fill="#FF6A00" />
+            <circle cx={tx} cy={ty} r="2" fill="#fff" fillOpacity="0.5" />
+            <text x={textX} y={ty - 6} textAnchor={anchor} fill="#b8b0a4" fontSize="12" fontWeight="400">
               {a.name}
             </text>
-            <text x={textX} y={ty + 13} textAnchor={anchor} fill="#fff" fontSize="16" fontWeight="800">
+            <text x={textX} y={ty + 13} textAnchor={anchor} fill="#fff" fontSize="16" fontWeight="500" style={{ fontVariantNumeric: "tabular-nums" }}>
               {formatCm(measurements[a.key])}
             </text>
           </g>

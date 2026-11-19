@@ -1,4 +1,3 @@
-import { Wallet, ShoppingCart, Receipt } from "lucide-react";
 import { GlassCard } from "../../../components/ui/GlassCard";
 import { MetricCard } from "../../../components/charts/MetricCard";
 import { LineChart } from "../../../components/charts/LineChart";
@@ -21,22 +20,16 @@ export function CommerceSection() {
           label="Total Revenue"
           value={formatCurrencyINR(kpis.totalRevenue)}
           comparison="All orders to date"
-          sparklineData={[20, 35, 28, 42, 38, 50, 60]}
-          icon={<Wallet size={16} />}
         />
         <MetricCard
           label="Orders This Month"
           value={String(kpis.ordersThisMonth)}
           comparison="Created this calendar month"
-          sparklineData={[8, 12, 10, 14, 13, 15, kpis.ordersThisMonth]}
-          icon={<ShoppingCart size={16} />}
         />
         <MetricCard
           label="Avg Order Value"
           value={formatCurrencyINR(kpis.avgOrderValue)}
           comparison="Revenue / total orders"
-          sparklineData={[1800, 2000, 1900, 2100, 2050, 2200, kpis.avgOrderValue]}
-          icon={<Receipt size={16} />}
         />
       </div>
 

@@ -68,7 +68,7 @@
 .chip {
   flex-shrink: 0;
   padding: 6px 12px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   border: 1px dashed var(--glass-border-bright);
   font-size: var(--fs-label);
   color: var(--text-secondary);
@@ -140,8 +140,6 @@
   border-radius: var(--radius-sm);
   background: var(--glass-fill-bright);
   font-size: 10px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .readoutValue {
   font-size: var(--fs-title);

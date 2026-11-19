@@ -111,7 +111,7 @@
   min-width: 4px;
   width: var(--fill, 0%);
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, var(--ggf-orange), rgba(255, 122, 0, 0.55));
+  background: var(--ggf-orange);
   display: flex;
   align-items: center;
   padding-left: 10px;

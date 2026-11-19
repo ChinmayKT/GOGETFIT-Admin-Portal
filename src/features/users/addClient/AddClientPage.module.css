@@ -243,8 +243,6 @@
 .selectedLabel {
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--ggf-orange);
 }
 
@@ -436,8 +434,6 @@
 .reviewTitle {
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 .editLink {
@@ -464,8 +460,6 @@
 .asideTitle {
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 .asideBlock {

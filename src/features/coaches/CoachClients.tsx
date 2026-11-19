@@ -124,7 +124,7 @@ function SummaryCard({ label, value }: { label: string; value: number }) {
       style={{ padding: "12px 14px", border: "1px solid var(--glass-border)", borderRadius: 12, background: "var(--glass-fill)" }}
     >
       <div className="text-caption">{label}</div>
-      <div style={{ fontSize: "var(--fs-headline)", fontWeight: 700 }}>{value}</div>
+      <div style={{ fontSize: "var(--fs-headline)", fontWeight: 600 }}>{value}</div>
     </div>
   );
 }

@@ -8,7 +8,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { CHART_SERIES, CHART_GRID, CHART_AXIS_TEXT, tooltipStyle, tooltipLabelStyle } from "./chartTheme";
+import { CHART_SERIES, CHART_GRID, CHART_AXIS_TEXT, tooltipStyle, tooltipLabelStyle, legendFormatter } from "./chartTheme";
 import { formatCompactNumber } from "../../utils/format";
 
 interface Series {
@@ -38,7 +38,7 @@ export function BarChart({ data, xKey, series, height = 280 }: BarChartProps) {
           tickFormatter={(v: number) => formatCompactNumber(v)}
         />
         <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
-        {series.length > 1 && <Legend wrapperStyle={{ fontSize: 12, color: CHART_AXIS_TEXT }} iconType="circle" iconSize={8} />}
+        {series.length > 1 && <Legend wrapperStyle={{ fontSize: 12, color: CHART_AXIS_TEXT }} iconType="circle" iconSize={8} formatter={legendFormatter} />}
         {series.map((s, i) => (
           <Bar key={s.key} dataKey={s.key} name={s.label} fill={CHART_SERIES[i % CHART_SERIES.length]} radius={[4, 4, 0, 0]} maxBarSize={28} />
         ))}

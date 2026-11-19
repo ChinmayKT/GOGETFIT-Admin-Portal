@@ -86,7 +86,7 @@ export function RewardRulesTab() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontWeight: 700,
+                    fontWeight: 600,
                     fontSize: "var(--fs-label)",
                   }}
                 >

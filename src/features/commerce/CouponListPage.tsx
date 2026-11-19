@@ -52,7 +52,7 @@ export function CouponListPage() {
       header: "Code",
       render: (c) => (
         <div>
-          <div style={{ fontWeight: 700, letterSpacing: 0.3 }}>{c.code}</div>
+          <div style={{ fontWeight: 600 }}>{c.code}</div>
           {c.description && <div className="text-caption" style={{ maxWidth: 220 }}>{c.description}</div>}
         </div>
       ),

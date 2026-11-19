@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Wallet, CreditCard, UserPlus, RotateCcw, Receipt, TrendingUp,
-  Download, AlertTriangle, CheckCircle2, Info,
-} from "lucide-react";
+  Download, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { GlassCard } from "../../components/ui/GlassCard";
 import { MetricCard } from "../../components/charts/MetricCard";
@@ -99,7 +97,7 @@ export function FinanceOverviewPage() {
   if (loading) {
     return (
       <>
-        <PageHeader title="Finance Overview" description="Revenue, payments and coach business performance — mock data for prototype purposes." />
+        <PageHeader title="Finance Overview" description="Revenue, payments and coach performance · sample data" />
         <div className={styles.kpiGrid}>
           {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
         </div>
@@ -115,7 +113,7 @@ export function FinanceOverviewPage() {
   if (error || !data) {
     return (
       <>
-        <PageHeader title="Finance Overview" description="Revenue, payments and coach business performance — mock data for prototype purposes." />
+        <PageHeader title="Finance Overview" description="Revenue, payments and coach performance · sample data" />
         <GlassCard>
           <ErrorState description="We couldn't load the finance overview." onRetry={load} />
         </GlassCard>
@@ -129,10 +127,10 @@ export function FinanceOverviewPage() {
     <>
       <PageHeader
         title="Finance Overview"
-        description="Revenue, payments and coach business performance — mock data for prototype purposes."
+        description="Revenue, payments and coach performance · sample data"
         actions={
           <>
-            <StatusBadge label="🔒 Super Admin" tone="orange" dot={false} />
+            <StatusBadge label="Super admin only" tone="neutral" dot={false} />
             <Button variant="primary" icon={<Download size={15} />} onClick={() => show("Export started — check your downloads shortly", "success")}>
               Export
             </Button>
@@ -146,40 +144,34 @@ export function FinanceOverviewPage() {
           value={formatCurrencyINR(kpis.totalRevenue)}
           trend={trendOf(kpis.revenueGrowthPct)}
           comparison="vs last month"
-          icon={<Wallet size={16} />}
         />
         <MetricCard
           label="This Month"
           value={formatCurrencyINR(kpis.thisMonthRevenue)}
           trend={trendOf(kpis.thisMonthGrowthPct)}
           comparison="vs last month"
-          icon={<TrendingUp size={16} />}
         />
         <MetricCard
           label="Successful Payments"
           value={String(kpis.successfulPayments)}
           comparison={`${kpis.successRatePct.toFixed(1)}% success rate`}
-          icon={<CreditCard size={16} />}
         />
         <MetricCard
           label="New Enrollments"
           value={String(kpis.newEnrollments)}
           trend={trendOf(kpis.newEnrollmentsGrowthPct)}
           comparison="vs last month"
-          icon={<UserPlus size={16} />}
         />
         <MetricCard
           label="Refunds"
           value={formatCurrencyINR(kpis.refundsTotal)}
           comparison={`${kpis.refundsPctOfRevenue.toFixed(1)}% of revenue`}
-          icon={<RotateCcw size={16} />}
         />
         <MetricCard
           label="Average Order Value"
           value={formatCurrencyINR(kpis.averageOrderValue)}
           trend={trendOf(kpis.aovGrowthPct)}
           comparison="vs last month"
-          icon={<Receipt size={16} />}
         />
       </div>
 

@@ -141,13 +141,10 @@
   padding: 0;
   border-radius: var(--radius-full);
   cursor: zoom-in;
-  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+  transition: box-shadow var(--duration-fast) var(--ease-out);
 }
-.photoButton:hover,
-.photoButton:focus-visible {
-  outline: none;
-  transform: scale(1.03);
-  box-shadow: 0 0 0 3px var(--ggf-orange-dim);
+.photoButton:hover {
+  box-shadow: 0 0 0 2px var(--glass-border-bright);
 }
 
 .coachIdentity {
@@ -179,7 +176,7 @@
 .latestTag {
   margin-left: 10px;
   padding: 2px 8px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-xs);
   background: var(--glass-fill-bright);
   font-size: var(--fs-label);
   font-weight: 600;
@@ -202,8 +199,6 @@
   font-size: var(--fs-label);
   font-weight: var(--fw-bold);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   margin-bottom: var(--space-2);
 }
 .qaList {
@@ -507,7 +502,7 @@
 }
 .dpQty {
   padding: 2px 8px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-xs);
   background: var(--glass-fill-bright);
   font-size: var(--fs-label);
   font-weight: var(--fw-medium);

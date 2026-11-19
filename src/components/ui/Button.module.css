@@ -4,8 +4,8 @@
   justify-content: center;
   gap: var(--space-2);
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  font-weight: var(--fw-semibold);
+  border-radius: var(--radius-sm);
+  font-weight: var(--fw-medium);
   white-space: nowrap;
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease-out),
@@ -27,8 +27,8 @@
   font-size: var(--fs-caption);
 }
 .md {
-  height: 40px;
-  padding: 0 var(--space-5);
+  height: 36px;
+  padding: 0 var(--space-4);
   font-size: var(--fs-label);
 }
 .lg {
@@ -42,8 +42,7 @@
   color: var(--text-on-orange);
 }
 .primary:hover:not(:disabled) {
-  background: #ff8c1f;
-  box-shadow: 0 0 24px var(--ggf-orange-dim);
+  background: #ff7d24;
 }
 
 .secondary {
@@ -71,7 +70,7 @@
   color: var(--color-error);
 }
 .danger:hover:not(:disabled) {
-  background: rgba(248, 113, 113, 0.2);
+  background: rgba(229, 72, 77, 0.18);
 }
 
 .spinner {

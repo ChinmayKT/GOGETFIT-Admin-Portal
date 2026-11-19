@@ -22,7 +22,7 @@ export function Topbar() {
     <header className={styles.root}>
       <button className={styles.searchTrigger} onClick={() => setSearchOpen(true)}>
         <Search size={15} />
-        <span>Search users, coaches, plans, orders...</span>
+        <span>Search</span>
         <kbd className={styles.kbd}>⌘K</kbd>
       </button>
 

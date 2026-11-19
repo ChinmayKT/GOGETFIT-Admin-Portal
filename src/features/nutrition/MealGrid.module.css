@@ -12,8 +12,6 @@
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   border-bottom: 1px solid var(--glass-border);
   white-space: nowrap;
   background: rgba(255, 255, 255, 0.015);

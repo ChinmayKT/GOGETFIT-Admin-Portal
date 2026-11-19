@@ -89,7 +89,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
             <span className={styles.logoChip}>
               <img src={logo} alt="GoGetFit" className={styles.logoImg} />
             </span>
-            <small className={styles.brandCaption}>ADMIN PORTAL</small>
+            <small className={styles.brandCaption}>Admin portal</small>
           </span>
         )}
       </button>

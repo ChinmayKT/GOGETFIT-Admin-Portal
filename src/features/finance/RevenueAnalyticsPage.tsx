@@ -34,7 +34,7 @@ export function RevenueAnalyticsPage() {
       <PageHeader
         title="Revenue Analytics"
         breadcrumb={[{ label: "Finance" }, { label: "Revenue Analytics" }]}
-        description="Deep-dive revenue drill-down — trend, package, coach, business type, acquisition source and refund impact — mock data for prototype purposes."
+        description="Revenue by month, package, coach, business type and source, with refunds · sample data"
         actions={
           <div className={styles.toolbar}>
             <Button

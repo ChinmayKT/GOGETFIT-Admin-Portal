@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Download, Eye, IndianRupee, ListOrdered, Power, Users, Wallet, UserPlus } from "lucide-react";
+import { Download, Eye, ListOrdered, Power } from "lucide-react";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { FilterBar } from "../../components/data-display/FilterBar";
 import { SearchInput } from "../../components/data-display/SearchInput";
@@ -139,10 +139,10 @@ export function AmbassadorListPage() {
       />
 
       <div className={styles.metrics}>
-        <MetricCard label="Total Ambassadors" value={summary ? String(summary.totalAmbassadors) : "—"} icon={<Users size={16} />} />
-        <MetricCard label="Total Successful Referrals" value={summary ? String(summary.totalReferrals) : "—"} icon={<UserPlus size={16} />} />
-        <MetricCard label="Total Attributed Sales" value={summary ? formatCurrencyINR(summary.totalSales) : "—"} icon={<IndianRupee size={16} />} />
-        <MetricCard label="Total Commission Payable" value={summary ? formatCurrencyINR(summary.totalCommissionPayable) : "—"} icon={<Wallet size={16} />} />
+        <MetricCard label="Total Ambassadors" value={summary ? String(summary.totalAmbassadors) : "—"} />
+        <MetricCard label="Total Successful Referrals" value={summary ? String(summary.totalReferrals) : "—"} />
+        <MetricCard label="Total Attributed Sales" value={summary ? formatCurrencyINR(summary.totalSales) : "—"} />
+        <MetricCard label="Total Commission Payable" value={summary ? formatCurrencyINR(summary.totalCommissionPayable) : "—"} />
       </div>
 
       <FilterBar>

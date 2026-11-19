@@ -26,7 +26,7 @@
 }
 .chip {
   padding: 7px 14px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--glass-border);
   background: var(--glass-fill);
   color: var(--text-secondary);
@@ -43,7 +43,7 @@
 .chipActive,
 .chipActive:hover {
   background: var(--ggf-orange-dim);
-  border-color: rgba(255, 122, 0, 0.4);
+  border-color: rgba(255, 106, 0, 0.4);
   color: var(--ggf-orange);
 }
 
@@ -77,8 +77,6 @@
   font-size: var(--fs-caption);
   color: var(--text-muted);
   font-weight: var(--fw-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
 }
 .row {
   border-bottom: 1px solid var(--glass-border);
@@ -121,18 +119,6 @@
   color: var(--text-primary);
 }
 
-.topRow {
-  background: var(--glass-fill-bright);
-}
-.rank1 {
-  background: linear-gradient(90deg, rgba(255, 215, 0, 0.08), var(--glass-fill-bright) 60%);
-}
-.rank2 {
-  background: linear-gradient(90deg, rgba(192, 192, 192, 0.08), var(--glass-fill-bright) 60%);
-}
-.rank3 {
-  background: linear-gradient(90deg, rgba(205, 127, 50, 0.08), var(--glass-fill-bright) 60%);
-}
 
 .rankBadge {
   display: inline-flex;
@@ -143,28 +129,17 @@
   border-radius: 50%;
   background: var(--glass-fill-bright);
   color: var(--text-secondary);
+  font-family: var(--font-family-mono);
   font-size: var(--fs-caption);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
 }
-.gold {
-  background: linear-gradient(155deg, #ffe27a, #d9a441);
-  color: #402c00;
-  box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.35);
+.leader {
+  background: var(--ggf-orange);
+  color: var(--text-on-orange);
 }
-.silver {
-  background: linear-gradient(155deg, #f1f1f1, #b7bcc4);
-  color: #2b2f34;
-  box-shadow: 0 0 0 1px rgba(200, 200, 200, 0.35);
-}
-.bronze {
-  background: linear-gradient(155deg, #e3a370, #ab6b34);
-  color: #351f08;
-  box-shadow: 0 0 0 1px rgba(205, 127, 50, 0.35);
-}
-
-.medal {
-  font-size: 20px;
-  line-height: 1;
+.podium {
+  color: var(--text-primary);
 }
 
 /* Utilization progress bar */

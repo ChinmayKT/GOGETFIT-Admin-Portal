@@ -40,7 +40,7 @@ export function NewVsRenewalSection() {
             </div>
             <div className={styles.splitStat}>
               <div className={styles.splitStatHeader}>
-                <span className={styles.splitDot} style={{ background: "#3987e5" }} />
+                <span className={styles.splitDot} style={{ background: "var(--chart-neutral-1)" }} />
                 <span className={styles.splitStatLabel}>Renewals</span>
               </div>
               <span className={`text-numeric ${styles.splitStatValue}`}>{formatCurrencyINR(renewalValue)}</span>

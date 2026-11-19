@@ -78,7 +78,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "Finance 🔒",
+    label: "Finance",
     items: [
       { label: "Overview", path: "/finance", module: "finance" },
       { label: "Payments", path: "/finance/payments", module: "finance" },

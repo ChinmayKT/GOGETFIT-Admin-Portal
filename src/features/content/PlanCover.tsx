@@ -21,7 +21,7 @@ export function PlanCover({ image, name, width }: { image: PlanImage | null; nam
         borderRadius: small ? 8 : "var(--radius-lg)",
         overflow: "hidden",
         border: "1px solid var(--glass-border)",
-        background: "linear-gradient(135deg, rgba(255, 122, 0, 0.16), rgba(255, 122, 0, 0.03))",
+        background: "#141414",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",

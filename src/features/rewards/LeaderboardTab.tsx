@@ -84,7 +84,7 @@ export function LeaderboardTab({ refreshKey }: Props) {
               </div>
               <div style={{ textAlign: "right" }}>
                 <div className="text-caption">Total Points</div>
-                <div className="text-primary" style={{ fontWeight: 700, fontSize: "var(--fs-title)" }}>
+                <div className="text-primary" style={{ fontWeight: 600, fontSize: "var(--fs-title)" }}>
                   {breakupTarget.totalPoints.toLocaleString("en-IN")}
                 </div>
               </div>

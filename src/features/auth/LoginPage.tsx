@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff, Mail, Lock, ArrowRight } from "lucide-react";
-import { LiquidBackground } from "../../components/layout/LiquidBackground";
 import { GlassCard } from "../../components/ui/GlassCard";
 import { Field } from "../../components/forms/Field";
 import { Input } from "../../components/forms/Input";
@@ -41,18 +40,17 @@ export function LoginPage() {
 
   return (
     <div className={styles.root}>
-      <LiquidBackground />
 
       <div className={styles.panel}>
         <div className={styles.brandRow}>
           <img src={logo} alt="GoGetFit" className={styles.logo} />
-          <span className={styles.brandCaption}>ADMIN PORTAL</span>
+          <span className={styles.brandCaption}>Admin portal</span>
         </div>
 
-        <GlassCard glow className={styles.card}>
+        <GlassCard className={styles.card}>
           <div className={styles.header}>
-            <h1 className={styles.title}>Welcome back</h1>
-            <p className={styles.subtitle}>Sign in to the GoGetFit Admin Portal</p>
+            <h1 className={styles.title}>Sign in</h1>
+            <p className={styles.subtitle}>For GoGetFit staff with admin access</p>
           </div>
 
           <form className={styles.form} onSubmit={handleSubmit}>
@@ -100,12 +98,11 @@ export function LoginPage() {
             )}
 
             <Button type="submit" variant="primary" size="lg" loading={loading} iconRight={!loading && <ArrowRight size={16} />} className={styles.submit}>
-              Sign In
+              Sign in
             </Button>
           </form>
         </GlassCard>
 
-        <p className={styles.footer}>GoGetFit Admin Portal — internal use only</p>
       </div>
     </div>
   );

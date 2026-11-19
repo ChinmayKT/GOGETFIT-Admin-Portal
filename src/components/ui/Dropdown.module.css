@@ -6,11 +6,10 @@
   position: absolute;
   top: calc(100% + 6px);
   min-width: 180px;
-  background: rgba(18, 18, 18, 0.96);
+  background: #1c1c1c;
   border: 1px solid var(--glass-border-bright);
   border-radius: var(--radius-md);
   box-shadow: var(--glass-shadow-lg);
-  backdrop-filter: blur(var(--glass-blur-sm));
   padding: 6px;
   z-index: var(--z-dropdown);
   animation: pop var(--duration-fast) var(--ease-out);

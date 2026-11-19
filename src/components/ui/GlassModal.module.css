@@ -2,8 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -13,7 +12,7 @@
 
 .modal {
   width: 100%;
-  background: rgba(15, 15, 15, 0.92);
+  background: #111111;
   border: 1px solid var(--glass-border-bright);
   border-radius: var(--radius-xl);
   box-shadow: var(--glass-shadow-lg);

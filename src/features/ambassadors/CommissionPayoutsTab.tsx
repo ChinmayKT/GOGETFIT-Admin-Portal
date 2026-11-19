@@ -5,7 +5,6 @@ import { Field } from "../../components/forms/Field";
 import { Input } from "../../components/forms/Input";
 import { Select } from "../../components/forms/Select";
 import { useToast } from "../../components/feedback/ToastProvider";
-import { Percent, Receipt, IndianRupee, Landmark, Wallet } from "lucide-react";
 import { MetricCard } from "../../components/charts/MetricCard";
 import { DataTable, type Column } from "../../components/data-display/DataTable";
 import { StatusBadge } from "../../components/ui/StatusBadge";
@@ -95,11 +94,11 @@ export function CommissionPayoutsTab({ ambassador, onChanged }: { ambassador: Am
   return (
     <>
       <div className={`${styles.metrics} ${styles.metrics5}`}>
-        <MetricCard label="Commission Rate" value={`${ambassador.commissionPercent}%`} icon={<Percent size={16} />} />
-        <MetricCard label="Eligible Order Value" value={rows ? formatCurrencyINR(sum((p) => p.eligibleOrderValue)) : "—"} icon={<IndianRupee size={16} />} />
-        <MetricCard label="Gross Commission" value={rows ? formatCurrencyINR(sum((p) => p.grossCommission)) : "—"} icon={<Wallet size={16} />} />
-        <MetricCard label={tdsLabel} value={rows ? formatCurrencyINR(sum((p) => p.tds)) : "—"} icon={<Receipt size={16} />} />
-        <MetricCard label="Net Payable" value={rows ? formatCurrencyINR(sum((p) => p.netPayable)) : "—"} icon={<Landmark size={16} />} />
+        <MetricCard label="Commission Rate" value={`${ambassador.commissionPercent}%`} />
+        <MetricCard label="Eligible Order Value" value={rows ? formatCurrencyINR(sum((p) => p.eligibleOrderValue)) : "—"} />
+        <MetricCard label="Gross Commission" value={rows ? formatCurrencyINR(sum((p) => p.grossCommission)) : "—"} />
+        <MetricCard label={tdsLabel} value={rows ? formatCurrencyINR(sum((p) => p.tds)) : "—"} />
+        <MetricCard label="Net Payable" value={rows ? formatCurrencyINR(sum((p) => p.netPayable)) : "—"} />
       </div>
       <DataTable
         columns={columns}

@@ -1,4 +1,3 @@
-import { Gift, Star, Medal } from "lucide-react";
 import { GlassCard } from "../../../components/ui/GlassCard";
 import { MetricCard } from "../../../components/charts/MetricCard";
 import { BarChart } from "../../../components/charts/BarChart";
@@ -21,21 +20,16 @@ export function RewardsSection() {
           label="Total Points Issued"
           value={formatCompactNumber(kpis.totalPointsIssued)}
           comparison="Across all reward transactions"
-          sparklineData={[900, 1100, 1050, 1250, 1300, 1400, kpis.totalPointsIssued]}
-          icon={<Gift size={16} />}
         />
         <MetricCard
           label="Avg Points / User"
           value={kpis.avgPointsPerUser.toFixed(0)}
           comparison="Among users with reward activity"
-          sparklineData={[30, 32, 31, 34, 33, 35, kpis.avgPointsPerUser]}
-          icon={<Star size={16} />}
         />
         <MetricCard
           label="Top Badge Earned"
           value={kpis.topBadgeName}
           comparison={`Earned ${kpis.topBadgeCount} times`}
-          icon={<Medal size={16} />}
         />
       </div>
 

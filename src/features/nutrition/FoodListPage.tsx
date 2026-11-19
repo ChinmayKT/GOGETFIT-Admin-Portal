@@ -226,7 +226,7 @@ export function FoodListPage() {
             <span
               aria-hidden
               style={{
-                marginLeft: 6, padding: "0 6px", borderRadius: 999, fontSize: 11, fontWeight: 700,
+                marginLeft: 6, padding: "0 6px", borderRadius: 999, fontSize: 11, fontWeight: 600,
                 background: "var(--ggf-orange)", color: "#000",
               }}
             >

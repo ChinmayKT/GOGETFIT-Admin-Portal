@@ -2,12 +2,8 @@
   background: var(--glass-fill);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  transition: background var(--duration-base) var(--ease-out),
-    border-color var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
+  transition: background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
 }
 
 .bright {
@@ -15,8 +11,8 @@
   border-color: var(--glass-border-bright);
 }
 
+/* Kept for API compatibility; emphasis comes from content, never a glow. */
 .glow {
-  box-shadow: var(--glass-shadow), 0 0 40px var(--ggf-orange-glow);
 }
 
 .interactive {
@@ -25,10 +21,6 @@
 .interactive:hover {
   background: var(--glass-fill-hover);
   border-color: var(--glass-border-bright);
-  transform: translateY(-1px);
-}
-.interactive:active {
-  transform: translateY(0) scale(0.995);
 }
 
 .pad-none {

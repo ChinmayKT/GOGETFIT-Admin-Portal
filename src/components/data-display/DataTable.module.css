@@ -13,13 +13,10 @@
   text-align: left;
   padding: var(--space-4) var(--space-5);
   font-size: var(--fs-caption);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   border-bottom: 1px solid var(--glass-border);
   white-space: nowrap;
-  background: rgba(255, 255, 255, 0.015);
 }
 .sortable {
   cursor: pointer;
@@ -72,9 +69,7 @@
 .subheader {
   margin-top: 3px;
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ggf-orange);
+  font-weight: var(--fw-regular);
+  color: var(--text-secondary);
   white-space: nowrap;
 }

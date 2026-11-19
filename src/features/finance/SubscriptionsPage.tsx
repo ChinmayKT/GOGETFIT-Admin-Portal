@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { Users, CalendarClock, Wallet, RotateCcw, TrendingDown } from "lucide-react";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { GlassCard } from "../../components/ui/GlassCard";
 import { MetricCard } from "../../components/charts/MetricCard";
@@ -94,31 +93,26 @@ export function SubscriptionsPage() {
               label="Active Subscriptions"
               value={String(summary.activeCount)}
               comparison="Currently active clients"
-              icon={<Users size={16} />}
             />
             <MetricCard
               label="Upcoming Renewals"
               value={String(summary.upcomingRenewals)}
               comparison="Subscriptions expiring soon"
-              icon={<CalendarClock size={16} />}
             />
             <MetricCard
               label="Expected Renewal Revenue"
               value={formatCurrencyINR(summary.expectedRenewalRevenue)}
               comparison="From expiring-soon subscriptions"
-              icon={<Wallet size={16} />}
             />
             <MetricCard
               label="Renewal Rate"
               value={`${summary.renewalRatePct.toFixed(1)}%`}
               comparison="Renewed vs. due for renewal"
-              icon={<RotateCcw size={16} />}
             />
             <MetricCard
               label="Churn Rate"
               value={`${summary.churnRatePct.toFixed(1)}%`}
               comparison="Expired share of all subscriptions"
-              icon={<TrendingDown size={16} />}
             />
           </div>
 

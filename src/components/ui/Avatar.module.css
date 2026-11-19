@@ -3,8 +3,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: linear-gradient(145deg, rgba(255, 122, 0, 0.35), rgba(255, 122, 0, 0.12));
-  border: 1px solid var(--glass-border-bright);
+  background: #1c1c1c;
+  border: 1px solid var(--glass-border);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -14,8 +14,8 @@
   object-fit: cover;
 }
 .initials {
-  font-weight: var(--fw-semibold);
-  color: var(--text-primary);
+  font-weight: var(--fw-medium);
+  color: var(--text-secondary);
 }
 
 .xs {

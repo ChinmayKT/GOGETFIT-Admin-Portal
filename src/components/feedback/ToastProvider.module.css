@@ -13,9 +13,8 @@
   max-width: 380px;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  background: rgba(20, 20, 20, 0.9);
+  background: #1c1c1c;
   border: 1px solid var(--glass-border-bright);
-  backdrop-filter: blur(var(--glass-blur-sm));
   box-shadow: var(--glass-shadow-lg);
   font-size: var(--fs-label);
   font-weight: var(--fw-medium);

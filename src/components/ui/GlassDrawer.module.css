@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.7);
   display: flex;
   justify-content: flex-end;
   animation: fadeIn var(--duration-base) var(--ease-out);
@@ -12,7 +12,7 @@
   height: 100%;
   outline: none;
   max-width: 92vw;
-  background: rgba(13, 13, 13, 0.94);
+  background: #111111;
   border-left: 1px solid var(--glass-border-bright);
   box-shadow: var(--glass-shadow-lg);
   display: flex;

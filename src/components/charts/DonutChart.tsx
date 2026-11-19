@@ -1,5 +1,5 @@
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { CHART_SERIES, tooltipStyle } from "./chartTheme";
+import { CHART_SERIES, tooltipStyle, legendFormatter } from "./chartTheme";
 
 interface DonutSlice {
   label: string;
@@ -17,8 +17,8 @@ export function DonutChart({ data, height = 240 }: { data: DonutSlice[]; height?
           nameKey="label"
           innerRadius="62%"
           outerRadius="88%"
-          paddingAngle={2}
-          cornerRadius={4}
+          paddingAngle={1}
+          cornerRadius={2}
           stroke="none"
         >
           {data.map((_, i) => (
@@ -35,7 +35,8 @@ export function DonutChart({ data, height = 240 }: { data: DonutSlice[]; height?
           align="right"
           iconType="circle"
           iconSize={8}
-          wrapperStyle={{ fontSize: 12, color: "rgba(255,255,255,0.7)" }}
+          wrapperStyle={{ fontSize: 12 }}
+          formatter={legendFormatter}
         />
       </PieChart>
     </ResponsiveContainer>

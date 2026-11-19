@@ -26,16 +26,17 @@
   color: var(--text-primary);
 }
 .active {
-  background: var(--ggf-orange);
-  color: var(--text-on-orange);
+  background: var(--glass-fill-hover);
+  color: var(--text-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .count {
+  font-family: var(--font-family-mono);
   font-size: var(--fs-caption);
-  padding: 1px 6px;
-  border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.15);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
 }
 .active .count {
-  background: rgba(0, 0, 0, 0.2);
+  color: var(--text-secondary);
 }

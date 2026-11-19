@@ -88,23 +88,38 @@ ol {
   border-radius: var(--radius-sm);
 }
 
+/* Figures line up in columns everywhere. */
+table,
+input {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
 /* Typography utility tokens */
 .text-display {
   font-size: var(--fs-display);
   line-height: var(--lh-display);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-medium);
   letter-spacing: -0.02em;
 }
 .text-headline {
   font-size: var(--fs-headline);
   line-height: var(--lh-headline);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-medium);
   letter-spacing: -0.01em;
 }
 .text-title {
   font-size: var(--fs-title);
   line-height: var(--lh-title);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
 }
 .text-body {
   font-size: var(--fs-body);
@@ -124,9 +139,8 @@ ol {
 }
 .text-numeric {
   font-size: var(--fs-numeric);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-medium);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
 }
 .text-secondary {
   color: var(--text-secondary);

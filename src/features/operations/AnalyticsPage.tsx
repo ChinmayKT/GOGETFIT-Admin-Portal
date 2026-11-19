@@ -46,7 +46,7 @@ export function AnalyticsPage() {
     <>
       <PageHeader
         title="Analytics"
-        description="Cross-module insight into users, coaches, plans, engagement, challenges, rewards and commerce — mock data for prototype purposes."
+        description="Users, coaches, plans, engagement, challenges, rewards and commerce · sample data"
         actions={
           <div className={styles.toolbar}>
             <div className={styles.dateField}>

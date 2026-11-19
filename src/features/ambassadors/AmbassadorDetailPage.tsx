@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, BadgePercent, IndianRupee, Landmark, UserPlus, Wallet } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { GlassCard } from "../../components/ui/GlassCard";
 import { Avatar } from "../../components/ui/Avatar";
 import { Button } from "../../components/ui/Button";
@@ -155,11 +155,11 @@ export function AmbassadorDetailPage() {
       </GlassCard>
 
       <div className={`${styles.metrics} ${styles.metrics5}`}>
-        <MetricCard label="Successful Referrals" value={String(a.successfulReferrals)} icon={<UserPlus size={16} />} />
-        <MetricCard label="Attributed Sales" value={formatCurrencyINR(a.salesAmount)} icon={<IndianRupee size={16} />} />
-        <MetricCard label="Discounts Given" value={formatCurrencyINR(a.discountsGiven)} icon={<BadgePercent size={16} />} />
-        <MetricCard label="Commission Earned" value={formatCurrencyINR(a.commissionEarned)} icon={<Wallet size={16} />} />
-        <MetricCard label="Commission Payable" value={formatCurrencyINR(a.commissionPayable)} icon={<Landmark size={16} />} />
+        <MetricCard label="Successful Referrals" value={String(a.successfulReferrals)} />
+        <MetricCard label="Attributed Sales" value={formatCurrencyINR(a.salesAmount)} />
+        <MetricCard label="Discounts Given" value={formatCurrencyINR(a.discountsGiven)} />
+        <MetricCard label="Commission Earned" value={formatCurrencyINR(a.commissionEarned)} />
+        <MetricCard label="Commission Payable" value={formatCurrencyINR(a.commissionPayable)} />
       </div>
 
       <div className={styles.section}>

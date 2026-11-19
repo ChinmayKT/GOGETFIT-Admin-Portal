@@ -136,7 +136,7 @@ export function CoachPerformanceListPage() {
       <PageHeader
         title="Coach Performance"
         breadcrumb={[{ label: "Finance" }, { label: "Coach Performance" }]}
-        description="Which coaches drive the most revenue, clients and retention — at a glance."
+        description="Revenue, clients and retention for each coach"
       />
 
       <div style={{ marginBottom: 20 }}>
@@ -220,7 +220,8 @@ function Panel({ loading, error, onRetry, children }: { loading: boolean; error:
 }
 
 function RankBadge({ rank }: { rank: number }) {
-  const cls = rank === 1 ? styles.gold : rank === 2 ? styles.silver : rank === 3 ? styles.bronze : undefined;
+  // Only the leader carries the accent; the rest of the podium reads in white.
+  const cls = rank === 1 ? styles.leader : rank <= 3 ? styles.podium : undefined;
   return <span className={cn(styles.rankBadge, cls)}>{rank}</span>;
 }
 
@@ -252,7 +253,6 @@ function RevenueTab({ rows, onRowClick }: { rows: CoachFinancialPerformance[]; o
             className={cn(
               styles.row,
               styles.gridRevenue,
-              c.rank <= 3 && styles.topRow,
               c.rank === 1 && styles.rank1,
               c.rank === 2 && styles.rank2,
               c.rank === 3 && styles.rank3,
@@ -360,10 +360,9 @@ function TopTab({ rows, onRowClick }: { rows: CoachFinancialPerformance[]; onRow
         </div>
         {rows.map((c, i) => {
           const rank = i + 1;
-          const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null;
           return (
-            <div key={c.coachId} className={cn(styles.row, styles.gridTop, rank <= 3 && styles.topRow)} onClick={() => onRowClick(c)}>
-              <span>{medal ? <span className={styles.medal}>{medal}</span> : <span className={styles.rankBadge}>{rank}</span>}</span>
+            <div key={c.coachId} className={cn(styles.row, styles.gridTop)} onClick={() => onRowClick(c)}>
+              <span><RankBadge rank={rank} /></span>
               <span className={styles.coachCell}>
                 <Avatar name={c.coachName} size="sm" />
                 <span>

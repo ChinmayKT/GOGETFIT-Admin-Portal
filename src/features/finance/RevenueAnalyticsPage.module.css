@@ -58,11 +58,12 @@
   color: var(--text-primary);
 }
 .rangeBtnActive {
-  background: var(--ggf-orange);
-  color: var(--text-on-orange);
+  background: var(--glass-fill-hover);
+  color: var(--text-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .rangeBtnActive:hover {
-  color: var(--text-on-orange);
+  color: var(--text-primary);
 }
 
 /* Generic ranked list (packages / coaches / acquisition) */
@@ -184,7 +185,7 @@
 }
 .splitSegmentRenewal {
   height: 100%;
-  background: #3987e5;
+  background: var(--chart-neutral-1);
 }
 .splitLegend {
   display: grid;
@@ -239,8 +240,6 @@
   font-size: var(--fs-label);
   font-weight: var(--fw-medium);
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .refundValue {
   color: var(--color-warning, #c98500);

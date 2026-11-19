@@ -2,10 +2,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px var(--space-2) 3px 8px;
-  border-radius: var(--radius-full);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
   font-size: var(--fs-caption);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
   border: 1px solid transparent;
   white-space: nowrap;
 }
@@ -44,6 +44,6 @@
 }
 .orange {
   background: var(--ggf-orange-dim);
-  border-color: rgba(255, 122, 0, 0.35);
+  border-color: rgba(255, 106, 0, 0.3);
   color: var(--ggf-orange);
 }

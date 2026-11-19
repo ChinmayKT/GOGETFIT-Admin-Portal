@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
+import { format } from "date-fns";
 import {
-  Users, Award, ClipboardList, Wallet, Dumbbell, Utensils, Trophy, Image as ImageIcon, Ticket, ArrowRight,
+  Users, Award, Dumbbell, Utensils, Trophy, Image as ImageIcon, Ticket, ArrowRight,
 } from "lucide-react";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { GlassCard } from "../../components/ui/GlassCard";
@@ -23,13 +24,13 @@ const USER_STATUS_TONE: Record<string, StatusTone> = { Active: "success", Inacti
 const ORDER_STATUS_TONE: Record<string, StatusTone> = { Booked: "info", Sent: "warning", Delivered: "success" };
 
 const QUICK_ACTIONS = [
-  { label: "Add User", icon: Users, path: "/users/new" },
-  { label: "Add Coach", icon: Award, path: "/coaches/new" },
-  { label: "Create Diet Plan", icon: Utensils, path: "/nutrition/freediets/new" },
-  { label: "Create Workout", icon: Dumbbell, path: "/fitness/workouts/new" },
-  { label: "Add Challenge", icon: Trophy, path: "/challenges/new" },
-  { label: "Add Banner", icon: ImageIcon, path: "/content/banners" },
-  { label: "Create Coupon", icon: Ticket, path: "/commerce/coupons" },
+  { label: "Add user", icon: Users, path: "/users/new" },
+  { label: "Add coach", icon: Award, path: "/coaches/new" },
+  { label: "Create diet plan", icon: Utensils, path: "/nutrition/freediets/new" },
+  { label: "Create workout", icon: Dumbbell, path: "/fitness/workouts/new" },
+  { label: "Add challenge", icon: Trophy, path: "/challenges/new" },
+  { label: "Add banner", icon: ImageIcon, path: "/content/banners" },
+  { label: "Create coupon", icon: Ticket, path: "/commerce/coupons" },
 ];
 
 export function DashboardPage() {
@@ -68,42 +69,42 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader title="Dashboard" description="Live snapshot of the GoGetFit business — mock data for prototype purposes." />
+      <PageHeader title="Dashboard" description={`${format(new Date(), "MMMM yyyy")} · sample data`} />
 
       <div className={styles.kpiGrid}>
-        <MetricCard label="Total Users" value={formatCompactNumber(kpis.totalUsers)} trend={{ value: "8.2%", direction: "up" }} comparison="vs last month" sparklineData={[40, 55, 48, 62, 70, 68, 82]} icon={<Users size={16} />} />
-        <MetricCard label="Active Coaches" value={String(kpis.activeCoaches)} trend={{ value: "3.1%", direction: "up" }} comparison="vs last month" sparklineData={[18, 19, 21, 20, 22, 23, 24]} icon={<Award size={16} />} />
-        <MetricCard label="Active Plans" value={String(kpis.activePlans)} trend={{ value: "1.4%", direction: "down" }} comparison="vs last month" sparklineData={[9, 10, 8, 9, 9, 8, 7]} icon={<ClipboardList size={16} />} />
-        <MetricCard label="Revenue (MTD)" value={formatCurrencyINR(kpis.revenueMTD)} trend={{ value: "12.6%", direction: "up" }} comparison="vs last month" sparklineData={[20, 35, 28, 42, 38, 50, 60]} icon={<Wallet size={16} />} />
+        <MetricCard label="Total users" value={formatCompactNumber(kpis.totalUsers)} trend={{ value: "8.2%", direction: "up" }} comparison="vs last month" />
+        <MetricCard label="Active coaches" value={String(kpis.activeCoaches)} trend={{ value: "3.1%", direction: "up" }} comparison="vs last month" />
+        <MetricCard label="Active plans" value={String(kpis.activePlans)} trend={{ value: "1.4%", direction: "down" }} comparison="vs last month" />
+        <MetricCard label="Revenue this month" value={formatCurrencyINR(kpis.revenueMTD)} trend={{ value: "12.6%", direction: "up" }} comparison="vs last month" />
       </div>
 
       <div className={styles.midGrid}>
         <GlassCard>
-          <p className="text-title" style={{ marginBottom: 16 }}>User Growth</p>
-          <LineChart data={growth} xKey="month" series={[{ key: "New Users", label: "New Users" }, { key: "Active Users", label: "Active Users" }]} height={260} />
+          <p className="text-title" style={{ marginBottom: 16 }}>User growth</p>
+          <LineChart data={growth} xKey="month" series={[{ key: "Active Users", label: "Active users" }, { key: "New Users", label: "New users" }]} height={300} />
         </GlassCard>
 
         <GlassCard>
-          <p className="text-title" style={{ marginBottom: 16 }}>Plan Overview</p>
-          <DonutChart data={plans} height={260} />
+          <p className="text-title" style={{ marginBottom: 16 }}>Plans by status</p>
+          <DonutChart data={plans} height={300} />
         </GlassCard>
       </div>
 
       <div className={styles.midGrid}>
         <GlassCard>
-          <p className="text-title" style={{ marginBottom: 14 }}>Needs Attention</p>
+          <p className="text-title" style={{ marginBottom: 12 }}>Needs attention</p>
           <div className={styles.alertList}>
             {OPERATIONAL_ALERTS.map((a) => (
               <button key={a.id} className={styles.alertItem} onClick={() => navigate(a.path)}>
                 <span>{a.label}</span>
-                <StatusBadge label={String(a.count)} tone={a.tone} dot={false} />
+                <span className={styles.count}>{a.count}</span>
               </button>
             ))}
           </div>
         </GlassCard>
 
         <GlassCard>
-          <p className="text-title" style={{ marginBottom: 14 }}>Quick Actions</p>
+          <p className="text-title" style={{ marginBottom: 12 }}>Quick actions</p>
           <div className={styles.quickGrid}>
             {QUICK_ACTIONS.map((qa) => (
               <button key={qa.label} className={styles.quickAction} onClick={() => navigate(qa.path)}>
@@ -116,13 +117,13 @@ export function DashboardPage() {
       </div>
 
       <SectionTable
-        title="Recent Users"
+        title="Recent users"
         onViewAll={() => navigate("/users")}
         table={<DataTable columns={userColumns} rows={users} getRowId={(u) => u.id} emptyTitle="No users yet" />}
       />
 
       <SectionTable
-        title="Recent Orders"
+        title="Recent orders"
         onViewAll={() => navigate("/commerce/orders")}
         table={<DataTable columns={orderColumns} rows={orders} getRowId={(o) => o.id} emptyTitle="No orders yet" />}
       />

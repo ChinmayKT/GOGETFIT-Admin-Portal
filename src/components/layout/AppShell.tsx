@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
-import { LiquidBackground } from "./LiquidBackground";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { cn } from "../../utils/cn";
@@ -17,7 +16,6 @@ export function AppShell() {
 
   return (
     <div className={styles.root}>
-      <LiquidBackground />
       <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
       <div className={cn(styles.main, collapsed && styles.mainCollapsed)}>
         <Topbar />

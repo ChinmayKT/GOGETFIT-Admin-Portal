@@ -113,7 +113,7 @@ export function ParticipantDetailPage() {
             <div
               style={{
                 position: "relative", height: 200, borderRadius: 12, overflow: "hidden",
-                background: "linear-gradient(135deg, var(--glass-fill-bright), var(--glass-fill))",
+                background: "var(--glass-fill-bright)",
                 display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
               }}
               role="button"

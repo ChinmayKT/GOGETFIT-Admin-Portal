@@ -8,7 +8,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { CHART_SERIES, CHART_GRID, CHART_AXIS_TEXT, tooltipStyle, tooltipLabelStyle } from "./chartTheme";
+import { CHART_SERIES, CHART_GRID, CHART_AXIS_TEXT, tooltipStyle, tooltipLabelStyle, legendFormatter } from "./chartTheme";
 import { formatCompactNumber } from "../../utils/format";
 
 interface Series {
@@ -41,7 +41,7 @@ export function LineChart({ data, xKey, series, height = 280, yDomain = "zero" }
           tickFormatter={(v: number) => formatCompactNumber(v)}
         />
         <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} cursor={{ stroke: CHART_GRID }} />
-        {series.length > 1 && <Legend wrapperStyle={{ fontSize: 12, color: CHART_AXIS_TEXT }} iconType="circle" iconSize={8} />}
+        {series.length > 1 && <Legend wrapperStyle={{ fontSize: 12, color: CHART_AXIS_TEXT }} iconType="circle" iconSize={8} formatter={legendFormatter} />}
         {series.map((s, i) => (
           <Line
             key={s.key}

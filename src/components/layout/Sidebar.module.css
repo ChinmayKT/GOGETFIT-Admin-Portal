@@ -7,9 +7,8 @@
   z-index: var(--z-sidebar);
   display: flex;
   flex-direction: column;
-  background: rgba(10, 10, 10, 0.7);
+  background: var(--bg-base);
   border-right: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur));
   transition: width var(--duration-slow) var(--ease-out);
 }
 .collapsed {
@@ -69,10 +68,9 @@
 }
 
 .brandCaption {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: var(--fw-medium);
   color: var(--text-muted);
-  letter-spacing: 0.14em;
   white-space: nowrap;
 }
 
@@ -82,7 +80,7 @@
   padding: var(--space-4) var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
 .group {
@@ -91,38 +89,54 @@
   gap: 2px;
 }
 .groupLabel {
-  font-size: 10px;
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.08em;
-  color: var(--text-disabled);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
   padding: 0 var(--space-3);
-  margin-bottom: 6px;
-  text-transform: uppercase;
+  margin-bottom: var(--space-2);
 }
 
 .item {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
+  gap: 10px;
+  height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
   font-size: var(--fs-label);
   font-weight: var(--fw-medium);
-  /* Working modules read at full white; unbuilt ones are dimmed by .pending. */
-  color: var(--ggf-white);
+  /* Working modules read in secondary text; unbuilt ones are dimmed by .pending. */
+  color: var(--text-secondary);
   transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
   white-space: nowrap;
 }
+.item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke-width: 1.5;
+}
 .item:hover {
-  background: var(--glass-fill-bright);
+  background: var(--glass-fill);
   color: var(--text-primary);
 }
-.active {
-  background: var(--ggf-orange-dim);
-  color: var(--ggf-orange);
+/* Selected row: a surface step, white text, and the barbell marker from the logo. */
+.active,
+.active:hover {
+  background: var(--glass-fill-bright);
+  color: var(--text-primary);
+  opacity: 1;
 }
-.active svg {
-  color: var(--ggf-orange);
+.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ggf-orange);
 }
 
 /*
@@ -140,5 +154,13 @@
 .pending:hover {
   color: var(--text-secondary);
   opacity: 0.8;
+}
+/* The page you are on always reads clearly, built or not. */
+.pending.active {
+  color: var(--text-primary);
+  opacity: 1;
+}
+.pending.active svg {
+  opacity: 1;
 }
 
