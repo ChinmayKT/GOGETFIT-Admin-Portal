@@ -148,6 +148,60 @@ export async function removeCoachImage(id: string, slot: CoachImageSlot): Promis
   return data.coach;
 }
 
+/** Certificate files the backend accepts; it re-checks the actual bytes. */
+export const COACH_CERTIFICATE_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+/** Mirrors the backend's MAX_UPLOAD_BYTES default. */
+export const COACH_CERTIFICATE_MAX_BYTES = 5 * 1024 * 1024;
+
+/** A certification's details. Empty issuer/dates are sent as null (cleared). */
+/** What the admin enters for a certification: its name (the file travels separately). */
+export interface CoachCertificationDetails {
+  name: string;
+}
+
+/** Adds a certification: the file is the raw body, its details the query string. */
+export async function addCoachCertification(
+  id: string,
+  details: CoachCertificationDetails,
+  file: File,
+): Promise<CoachRecord> {
+  const data = await apiRequest<{ coach: CoachRecord }>(
+    `/admin/coaches/${id}/certifications${toQuery({ ...details })}`,
+    { method: "POST", file },
+  );
+  return data.coach;
+}
+
+/** Edits a certification's details only; its file stays. */
+export async function updateCoachCertification(
+  id: string,
+  certificationId: string,
+  details: Partial<CoachCertificationDetails>,
+): Promise<CoachRecord> {
+  const data = await apiRequest<{ coach: CoachRecord }>(`/admin/coaches/${id}/certifications/${certificationId}`, {
+    method: "PATCH",
+    body: details,
+  });
+  return data.coach;
+}
+
+/** Replaces a certification's file; its details stay. */
+export async function replaceCoachCertificationFile(id: string, certificationId: string, file: File): Promise<CoachRecord> {
+  const data = await apiRequest<{ coach: CoachRecord }>(`/admin/coaches/${id}/certifications/${certificationId}/file`, {
+    method: "PUT",
+    file,
+  });
+  return data.coach;
+}
+
+/** Deletes one certification; the others are untouched. */
+export async function removeCoachCertification(id: string, certificationId: string): Promise<CoachRecord> {
+  const data = await apiRequest<{ coach: CoachRecord }>(`/admin/coaches/${id}/certifications/${certificationId}`, {
+    method: "DELETE",
+  });
+  return data.coach;
+}
+
 /** Where one enrollment stands - the backend's own status rule. */
 export type CoachEnrollmentStatus = "active" | "inactive" | "not_started" | "deleted";
 

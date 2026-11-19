@@ -6,147 +6,161 @@ import { GlassCard } from "../../components/ui/GlassCard";
 import { Button } from "../../components/ui/Button";
 import { Field } from "../../components/forms/Field";
 import { Input } from "../../components/forms/Input";
-import { Select } from "../../components/forms/Select";
 import { Textarea } from "../../components/forms/Textarea";
 import { SkeletonForm } from "../../components/feedback/Skeleton";
+import { ErrorState } from "../../components/feedback/ErrorState";
 import { useToast } from "../../components/feedback/ToastProvider";
-import { getFaq, createFaq, updateFaq, nextFaqOrder } from "../../mock/faqs/repository";
-import { FAQ_CATEGORIES } from "../../mock/faqs/data";
-import type { FaqCategory, FaqStatus } from "../../types/faq";
+import { ApiError } from "../../api/client";
+import { createFaq, getFaq, updateFaq } from "../../api/faqs";
+import { FAQ_ANSWER_MAX, FAQ_QUESTION_MAX, type FaqInput } from "../../types/faq";
 import styles from "../users/UserFormPage.module.css";
 
-interface FormState {
-  question: string;
-  answer: string;
-  category: FaqCategory;
-  status: FaqStatus;
-  order: string;
+type Errors = Partial<Record<keyof FaqInput, string>>;
+
+function validate(form: FaqInput): Errors {
+  const errors: Errors = {};
+  if (!form.question.trim()) errors.question = "Question is required";
+  else if (form.question.trim().length > FAQ_QUESTION_MAX) errors.question = `At most ${FAQ_QUESTION_MAX} characters`;
+  if (!form.answer.trim()) errors.answer = "Answer is required";
+  else if (form.answer.trim().length > FAQ_ANSWER_MAX) errors.answer = `At most ${FAQ_ANSWER_MAX} characters`;
+  return errors;
 }
 
-const EMPTY: FormState = {
-  question: "",
-  answer: "",
-  category: "General",
-  status: "Published",
-  order: "1",
-};
+/** Text for a failed save: the backend's own message when it gave one. */
+function saveError(cause: unknown, fallback: string) {
+  if (!(cause instanceof ApiError)) return fallback;
+  if (cause.status === 401) return "Your session has expired. Please sign in again.";
+  if (cause.status === 403) return "You need admin access to manage FAQs.";
+  if (cause.status === 404) return "FAQ not found.";
+  return cause.message || fallback;
+}
 
+/**
+ * Create or edit one FAQ: the question and its answer, saved together in one
+ * request. Then back to the list, which loads again.
+ */
 export function FaqFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
   const { show } = useToast();
-  const [form, setForm] = useState<FormState>(EMPTY);
+  const [form, setForm] = useState<FaqInput>({ question: "", answer: "" });
+  const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(isEdit);
+  const [loadError, setLoadError] = useState<"notFound" | "failed" | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (id) {
-      getFaq(id).then((f) => {
-        if (!f) return;
-        setForm({
-          question: f.question,
-          answer: f.answer,
-          category: f.category,
-          status: f.status,
-          order: String(f.order),
-        });
+    if (!id) return;
+    let stale = false;
+    setLoading(true);
+    setLoadError(null);
+    getFaq(id)
+      .then((f) => {
+        if (stale) return;
+        setForm({ question: f.question, answer: f.answer });
+        setLoading(false);
+      })
+      .catch((cause) => {
+        if (stale) return;
+        setLoadError(cause instanceof ApiError && cause.status === 404 ? "notFound" : "failed");
         setLoading(false);
       });
-    } else {
-      nextFaqOrder().then((order) => {
-        setForm((f) => ({ ...f, order: String(order) }));
-      });
-    }
-  }, [id]);
+    return () => {
+      stale = true;
+    };
+  }, [id, attempt]);
 
-  function set<K extends keyof FormState>(key: K, value: FormState[K]) {
+  function set(key: keyof FaqInput, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
-  }
-
-  function validate(): boolean {
-    const next: Partial<Record<keyof FormState, string>> = {};
-    if (!form.question.trim()) next.question = "Question is required";
-    if (!form.answer.trim()) next.answer = "Answer is required";
-    if (!form.order.trim() || Number.isNaN(Number(form.order))) next.order = "Enter a valid order number";
-    setErrors(next);
-    return Object.keys(next).length === 0;
+    if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
   }
 
   async function handleSubmit() {
-    if (!validate()) return;
+    const next = validate(form);
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
     setSaving(true);
+    setFormError(null);
+    const input = { question: form.question.trim(), answer: form.answer.trim() };
     try {
-      const payload = {
-        question: form.question.trim(),
-        answer: form.answer.trim(),
-        category: form.category,
-        status: form.status,
-        order: Number(form.order) || 1,
-      };
       if (isEdit && id) {
-        await updateFaq(id, payload);
+        await updateFaq(id, input);
         show("FAQ updated");
       } else {
-        await createFaq(payload);
+        await createFaq(input);
         show("FAQ created");
       }
       navigate("/content/faqs");
+    } catch (cause) {
+      setFormError(saveError(cause, `Could not ${isEdit ? "update" : "create"} the FAQ. Please try again.`));
     } finally {
       setSaving(false);
     }
   }
 
-  if (loading) return <GlassCard><SkeletonForm fields={5} /></GlassCard>;
-
-  return (
+  const header = (
     <>
-      <button className={styles.backLink} onClick={() => navigate(-1)}>
+      <button className={styles.backLink} onClick={() => navigate("/content/faqs")}>
         <ArrowLeft size={14} /> Back
       </button>
       <PageHeader
-        title={isEdit ? "Edit FAQ" : "Add FAQ"}
-        breadcrumb={[{ label: "Content", path: "/content/faqs" }, { label: "FAQs", path: "/content/faqs" }, { label: isEdit ? "Edit" : "Add" }]}
+        title={isEdit ? "Edit FAQ" : "Create FAQ"}
+        breadcrumb={[{ label: "Content", path: "/content/faqs" }, { label: "FAQs", path: "/content/faqs" }, { label: isEdit ? "Edit" : "Create" }]}
       />
+    </>
+  );
 
+  if (loading) return <GlassCard><SkeletonForm fields={2} /></GlassCard>;
+  if (loadError) {
+    return (
+      <>
+        {header}
+        {loadError === "notFound"
+          ? <ErrorState title="FAQ not found" description="This FAQ does not exist." />
+          : <ErrorState description="We couldn't load this FAQ." onRetry={() => setAttempt((n) => n + 1)} />}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {header}
       <div className={styles.sections}>
         <GlassCard>
-          <p className="text-title" style={{ marginBottom: 20 }}>FAQ Details</p>
+          <p className="text-title" style={{ marginBottom: 20 }}>FAQ</p>
           <Field label="Question" required error={errors.question}>
-            <Textarea rows={2} value={form.question} error={!!errors.question} onChange={(e) => set("question", e.target.value)} />
+            <Input
+              value={form.question}
+              maxLength={FAQ_QUESTION_MAX}
+              error={!!errors.question}
+              placeholder="Enter the question"
+              onChange={(e) => set("question", e.target.value)}
+            />
           </Field>
           <div style={{ marginTop: 16 }}>
-            <Field label="Answer" required error={errors.answer}>
-              <Textarea rows={5} value={form.answer} error={!!errors.answer} onChange={(e) => set("answer", e.target.value)} />
-            </Field>
-          </div>
-          <div className={styles.grid} style={{ marginTop: 16 }}>
-            <Field label="Category" required>
-              <Select
-                value={form.category}
-                onChange={(e) => set("category", e.target.value as FaqCategory)}
-                options={FAQ_CATEGORIES.map((c) => ({ label: c, value: c }))}
+            <Field label="Answer" required error={errors.answer} helperText={`${form.answer.length}/${FAQ_ANSWER_MAX}`}>
+              <Textarea
+                rows={6}
+                value={form.answer}
+                maxLength={FAQ_ANSWER_MAX}
+                error={!!errors.answer}
+                placeholder="Enter the answer"
+                onChange={(e) => set("answer", e.target.value)}
               />
             </Field>
-            <Field label="Status" required>
-              <Select
-                value={form.status}
-                onChange={(e) => set("status", e.target.value as FaqStatus)}
-                options={[
-                  { label: "Published", value: "Published" },
-                  { label: "Archived", value: "Archived" },
-                ]}
-              />
-            </Field>
-            <Field label="Order" required error={errors.order} helperText="Controls display order in the help center">
-              <Input type="number" value={form.order} error={!!errors.order} onChange={(e) => set("order", e.target.value)} />
-            </Field>
           </div>
+          {formError && (
+            <p role="alert" className="text-caption" style={{ color: "var(--color-danger, #ff4d3a)", marginTop: 12 }}>
+              {formError}
+            </p>
+          )}
         </GlassCard>
 
         <div className={styles.footer}>
-          <Button variant="ghost" onClick={() => navigate(-1)}>Cancel</Button>
+          <Button variant="ghost" onClick={() => navigate("/content/faqs")} disabled={saving}>Cancel</Button>
           <Button variant="primary" loading={saving} onClick={handleSubmit}>
             {isEdit ? "Update FAQ" : "Create FAQ"}
           </Button>

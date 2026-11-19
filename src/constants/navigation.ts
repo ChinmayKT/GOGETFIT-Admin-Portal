@@ -36,6 +36,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Free Diet Plans", path: "/nutrition/freediets", module: "nutrition", built: true },
       { label: "Food Database", path: "/nutrition/foods", module: "nutrition", built: true },
       { label: "Workouts", path: "/fitness/workouts", module: "workouts", built: true },
+      { label: "Introductory Videos", path: "/fitness/intro-videos", module: "workouts", built: true },
       { label: "Food Requests", path: "/nutrition/requests", module: "nutrition" },
       { label: "Food Log", path: "/nutrition/log", module: "nutrition" },
       { label: "Challenges", path: "/challenges", module: "challenges" },
@@ -54,7 +55,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Articles", path: "/content/articles", module: "content" },
       { label: "Banners", path: "/content/banners", module: "content" },
-      { label: "FAQs", path: "/content/faqs", module: "content" },
+      { label: "FAQs", path: "/content/faqs", module: "content", built: true },
       { label: "Quotes", path: "/content/quotes", module: "content" },
       { label: "Media Library", path: "/content/media", module: "content" },
       { label: "GOGETFIT Plans", path: "/content/gogetfit-plans", module: "content", built: true },

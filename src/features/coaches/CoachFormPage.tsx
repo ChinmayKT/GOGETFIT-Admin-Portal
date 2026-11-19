@@ -13,6 +13,7 @@ import { ErrorState } from "../../components/feedback/ErrorState";
 import { useToast } from "../../components/feedback/ToastProvider";
 import { ApiError } from "../../api/client";
 import {
+  addCoachCertification,
   createCoach,
   getCoach,
   removeCoachImage,
@@ -33,6 +34,7 @@ import {
 import { CoachCapacityCard } from "./CoachCapacityCard";
 import { CoachUserCard, toCoachUserSummary } from "./CoachUserCard";
 import { CoachImageField, type CoachImageBusy } from "./CoachImageField";
+import { CoachCertificationsField, type PendingCertification } from "./CoachCertificationsField";
 import { planCountLabel, useLevelPlans } from "./CoachLevelPlans";
 import styles from "../users/UserFormPage.module.css";
 
@@ -189,6 +191,7 @@ function AddCoach() {
   const [selected, setSelected] = useState<CoachUserSummary | null>(null);
   // Chosen before the coach exists; uploaded right after it is created.
   const [pending, setPending] = useState<Partial<Record<CoachImageSlot, File>>>({});
+  const [pendingCertifications, setPendingCertifications] = useState<PendingCertification[]>([]);
   const previews = useMemo(() => {
     const out: Partial<Record<CoachImageSlot, string>> = {};
     for (const slot of SLOTS) {
@@ -266,18 +269,21 @@ function AddCoach() {
           savingLabel="Creating Coach..."
           onCancel={() => setSelected(null)}
           pictures={
-            <CoachPicturesCard>
-              {SLOTS.map((slot) => (
-                <CoachImageField
-                  key={slot}
-                  label={SLOT_LABELS[slot]}
-                  shape={slot === "profilePicture" ? "avatar" : "cover"}
-                  imageUrl={previews[slot] ?? null}
-                  onSelect={(file) => setPending((p) => ({ ...p, [slot]: file }))}
-                  onRemove={() => setPending((p) => ({ ...p, [slot]: undefined }))}
-                />
-              ))}
-            </CoachPicturesCard>
+            <>
+              <CoachPicturesCard>
+                {SLOTS.map((slot) => (
+                  <CoachImageField
+                    key={slot}
+                    label={SLOT_LABELS[slot]}
+                    shape={slot === "profilePicture" ? "avatar" : "cover"}
+                    imageUrl={previews[slot] ?? null}
+                    onSelect={(file) => setPending((p) => ({ ...p, [slot]: file }))}
+                    onRemove={() => setPending((p) => ({ ...p, [slot]: undefined }))}
+                  />
+                ))}
+              </CoachPicturesCard>
+              <CoachCertificationsField mode="pending" items={pendingCertifications} onChange={setPendingCertifications} />
+            </>
           }
           onSubmit={async (form) => {
             const coach = await createCoach(selected.id, toProfileInput(form));
@@ -291,6 +297,18 @@ function AddCoach() {
               } catch {
                 failed.push(SLOT_LABELS[slot].replace("Coach ", "").toLowerCase());
               }
+            }
+            // Then the certifications, one by one, through their own endpoint.
+            let certificationsFailed = 0;
+            for (const item of pendingCertifications) {
+              try {
+                await addCoachCertification(coach.id, item.details, item.file);
+              } catch {
+                certificationsFailed += 1;
+              }
+            }
+            if (certificationsFailed > 0) {
+              failed.push(certificationsFailed === 1 ? "1 certification" : `${certificationsFailed} certifications`);
             }
             if (failed.length > 0) {
               show(`Coach created, but the ${failed.join(" and ")} could not be uploaded. Try again here.`, "error");
@@ -487,20 +505,31 @@ function EditCoach({ id }: { id: string }) {
         initial={fromCoach(coach)}
         showStatus
         pictures={
-          <CoachPicturesCard>
-            {SLOTS.map((slot) => (
-              <CoachImageField
-                key={slot}
-                label={SLOT_LABELS[slot]}
-                shape={slot === "profilePicture" ? "avatar" : "cover"}
-                imageUrl={resolveMediaUrl(coach.profile[slot]?.url)}
-                busy={busy[slot]}
-                error={imageErrors[slot]}
-                onSelect={(file) => void changeImage(slot, file)}
-                onRemove={() => void changeImage(slot, null)}
-              />
-            ))}
-          </CoachPicturesCard>
+          <>
+            <CoachPicturesCard>
+              {SLOTS.map((slot) => (
+                <CoachImageField
+                  key={slot}
+                  label={SLOT_LABELS[slot]}
+                  shape={slot === "profilePicture" ? "avatar" : "cover"}
+                  imageUrl={resolveMediaUrl(coach.profile[slot]?.url)}
+                  busy={busy[slot]}
+                  error={imageErrors[slot]}
+                  onSelect={(file) => void changeImage(slot, file)}
+                  onRemove={() => void changeImage(slot, null)}
+                />
+              ))}
+            </CoachPicturesCard>
+            {/* Saved at once through their own endpoints - never by Save Changes below. */}
+            <CoachCertificationsField
+              mode="live"
+              coachId={id}
+              certifications={coach.certifications ?? []}
+              onCoachChange={(updated) =>
+                setCoach((current) => (current ? { ...current, certifications: updated.certifications ?? [] } : updated))
+              }
+            />
+          </>
         }
         submitLabel="Save Changes"
         savingLabel="Saving..."

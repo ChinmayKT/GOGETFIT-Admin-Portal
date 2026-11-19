@@ -89,12 +89,26 @@ export interface CoachProfile {
   monthlySlots: number | null;
 }
 
+/** One certification of a coach: its details and its stored file (image or PDF). */
+export interface CoachCertification {
+  id: string;
+  name: string;
+  issuer: string | null;
+  /** Calendar days, YYYY-MM-DD. */
+  issueDate: string | null;
+  expiryDate: string | null;
+  file: { url: string; storageKey: string | null; type: "image" | "pdf"; mimeType: string | null };
+  uploadedAt: string | null;
+}
+
 export interface CoachRecord {
   id: string;
   userId: string;
   /** Null only if the linked user has been removed. */
   user: CoachUserSummary | null;
   profile: CoachProfile;
+  /** Kept apart from the profile: a profile save never sends or changes them. */
+  certifications?: CoachCertification[];
   status: CoachProfileStatus;
   createdBy: string | null;
   updatedBy: string | null;
