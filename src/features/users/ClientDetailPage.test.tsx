@@ -34,6 +34,7 @@ const user: AdminUser = {
 const row = (id: string, overrides: Partial<EnrolledClientRow> = {}): EnrolledClientRow => ({
   id,
   status: "inactive",
+  isCurrent: false,
   client: { id: "u1", name: "Chethan Kumar", phone: "918867507983", email: null, legacyUserId: 298 },
   coach: null,
   legacyCoachId: 13,
@@ -91,6 +92,7 @@ const renderAt = (path: string) => {
 const rows = [
   row("e2", {
     status: "active",
+    isCurrent: true,
     coach: { id: "c1", name: "Siri Shankar C", level: "LEVEL 1", profilePicture: "http://10.0.2.2:3000/uploads/coaches/c1/profile/siri.jpg" },
     plan: { id: "p2", name: "24 WEEKS GOGETFIT PLAN", planType: "Renewal", durationWeeks: 24 },
     amount: 8999,
@@ -178,6 +180,14 @@ describe("Clients → Client detail", () => {
     expect(stat("Current Plan")).toBe("24 WEEKS GOGETFIT PLAN");
     // The current plan's card, not the older one.
     expect(screen.getAllByText(/WEEKS GOGETFIT PLAN/, { selector: "p" }).map((p) => p.textContent)).toEqual(["24 WEEKS GOGETFIT PLAN"]);
+  });
+
+  it("Overview: a plan dated ahead without a coach Start is not the current plan", async () => {
+    const futureOnly = [row("e9", { status: "active", isCurrent: false, startDate: "2030-01-01T00:00:00.000Z", endDate: "2030-03-25T00:00:00.000Z" }), row("e1")];
+    stubFetch((url) => (url.includes("/admin/users/") ? ok({ user }) : page(futureOnly)));
+    renderAt("/users/clients/u1");
+    expect(await screen.findByText("No active plan")).toBeTruthy();
+    expect(screen.queryByText("Active plan")).toBeNull();
   });
 
   it("Profile: the member's details", async () => {

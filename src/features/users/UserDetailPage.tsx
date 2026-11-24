@@ -14,7 +14,7 @@ import { ErrorState } from "../../components/feedback/ErrorState";
 import { EmptyState } from "../../components/feedback/EmptyState";
 import { getAdminUser } from "../../api/adminUsers";
 import { ApiError } from "../../api/client";
-import { formatCalendarDay, formatDate } from "../../utils/format";
+import { formatCalendarDay, formatDate, formatUserPhone } from "../../utils/format";
 import type { AccountStatus, AdminUser } from "../../types/admin";
 import { UserFreeDietPlanTab, useUserFreeDietPlan } from "./UserFreeDietPlan";
 import styles from "./UserDetailPage.module.css";
@@ -138,7 +138,7 @@ export function UserDetailPage() {
         <div className={styles.headerInfo}>
           <h1 className={styles.name}>{displayName}</h1>
           <div className={styles.metaRow}>
-            <span className="text-caption">{dash(user.phone.normalized)}</span>
+            <span className="text-caption">{formatUserPhone(user.phone)}</span>
             {user.status && <StatusBadge label={user.status[0].toUpperCase() + user.status.slice(1)} tone={STATUS_TONE[user.status]} />}
             {/* Additive roles - all of them, not a single persona. */}
             <RoleBadges roles={user.roles} />
@@ -180,6 +180,12 @@ export function UserDetailPage() {
               <Stat label="Email Verified" value={user.profile.isEmailVerified ? "Yes" : "No"} />
               <Stat label="Date of Birth" value={formatCalendarDay(user.profile.dateOfBirth)} />
               <Stat label="Profile" value={user.profileCompleted ? "Complete" : "Incomplete"} />
+              <Stat label="Phone" value={formatUserPhone(user.phone)} />
+              <Stat
+                label="Country"
+                value={user.phone.countryName ? `${user.phone.countryName} (${user.phone.countryIso})` : "—"}
+              />
+              <Stat label="Calling Code" value={user.phone.countryCode ? `+${user.phone.countryCode}` : "—"} />
               <Stat label="Phone (raw)" value={dash(user.phone.raw)} />
               <Stat label="Last Updated" value={user.updatedAt ? formatDate(user.updatedAt) : "—"} />
               {/* Migration aid: which legacy MariaDB row this account came from. */}

@@ -140,7 +140,8 @@ export function ClientDetailPage() {
   const photo = resolveMediaUrl(user.profile.profilePicture);
   const fitness = user.profile.fitnessProfile;
   const live = enrollments.filter((e) => e.status !== "deleted");
-  const current = live.find((e) => e.status === "active") ?? null;
+  // The backend decides which plan is current (a plan dated ahead without a coach Start is not).
+  const current = live.find((e) => e.isCurrent) ?? null;
   const dated = live.filter((e) => e.enrollDate).map((e) => e.enrollDate as string).sort();
   const firstEnrolled = dated[0] ?? null;
   const latestEnrolled = dated[dated.length - 1] ?? null;

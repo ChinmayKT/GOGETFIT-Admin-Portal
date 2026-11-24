@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { formatDate } from "../../utils/format";
+import { formatDate, formatUserPhone } from "../../utils/format";
 import { useNavigate } from "react-router-dom";
 import { Plus, Download, Eye, Pencil } from "lucide-react";
 import { PageHeader } from "../../components/layout/PageHeader";
@@ -67,7 +67,10 @@ export function UserListPage() {
           />
           <div>
             <div style={{ fontWeight: 600 }}>{u.profile.name ?? "—"}</div>
-            <div className="text-caption">{u.phone.normalized ?? "—"}</div>
+            <div className="text-caption">
+              {formatUserPhone(u.phone)}
+              {u.phone.countryName && ` · ${u.phone.countryName}`}
+            </div>
           </div>
         </div>
       ),

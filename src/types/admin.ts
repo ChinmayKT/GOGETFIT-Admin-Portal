@@ -52,7 +52,20 @@ export interface AdminUserProfile {
 
 export interface AdminUser {
   id: string;
-  phone: { raw: string | null; normalized: string | null };
+  /**
+   * normalized is the login identity (E.164 digits, no "+"). The country
+   * fields come from the validated number; they are null on older records
+   * that were never re-parsed, and are never guessed.
+   */
+  phone: {
+    raw: string | null;
+    normalized: string | null;
+    e164?: string | null;
+    countryIso?: string | null;
+    countryName?: string | null;
+    countryCode?: string | null;
+    formatted?: string | null;
+  };
   profile: AdminUserProfile;
   profileCompleted: boolean;
   /** Additive - render every entry, never just the first. */

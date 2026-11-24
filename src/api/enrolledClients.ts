@@ -14,6 +14,8 @@ export type EnrollmentStatus = "active" | "inactive" | "not_started" | "deleted"
 export interface EnrolledClientRow {
   id: string;
   status: EnrollmentStatus;
+  /** The member's current plan, as the backend's plan-access rule decides (never from dates here). */
+  isCurrent: boolean;
   client: {
     id: string;
     name: string | null;

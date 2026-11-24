@@ -8,6 +8,7 @@ import type { EnrolledClientRow } from "../../api/enrolledClients";
 /** One row of GET /api/admin/enrolled-clients, in the shape the backend returns. */
 const makeRow = (id: string, overrides: Partial<EnrolledClientRow> = {}): EnrolledClientRow => ({
   id,
+  isCurrent: false,
   status: "active",
   client: {
     id: `user-${id}`,

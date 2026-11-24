@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCalendarDay, formatDate, formatDateTime } from "./format";
+import { formatCalendarDay, formatDate, formatDateTime, formatUserPhone } from "./format";
 
 describe("dates are shown as DD/MM/YYYY", () => {
   it("formatDate", () => {
@@ -20,5 +20,13 @@ describe("dates are shown as DD/MM/YYYY", () => {
   it("formatCalendarDay reads yyyy-mm-dd without any timezone shift", () => {
     expect(formatCalendarDay("2026-12-25")).toBe("25/12/2026");
     expect(formatCalendarDay("")).toBe("—");
+  });
+});
+
+describe("formatUserPhone", () => {
+  it("prefers the stored international format, else + and the digits", () => {
+    expect(formatUserPhone({ normalized: "447400123456", formatted: "+44 7400 123456" })).toBe("+44 7400 123456");
+    expect(formatUserPhone({ normalized: "919000000001" })).toBe("+919000000001");
+    expect(formatUserPhone({ normalized: null, formatted: null })).toBe("—");
   });
 });

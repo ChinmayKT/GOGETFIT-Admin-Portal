@@ -47,3 +47,13 @@ export function formatCompactNumber(value: number): string {
 export function age(dob: string): number {
   return new Date().getFullYear() - new Date(dob).getFullYear();
 }
+
+/**
+ * A member's phone as people read it: the stored international format
+ * ("+44 7400 123456"), else "+" and the login digits. Never re-derives a
+ * country the record does not have.
+ */
+export function formatUserPhone(phone: { normalized: string | null; formatted?: string | null }): string {
+  if (phone.formatted) return phone.formatted;
+  return phone.normalized ? `+${phone.normalized}` : "—";
+}

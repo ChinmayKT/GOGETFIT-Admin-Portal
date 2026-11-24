@@ -88,6 +88,41 @@ describe("UserListPage", () => {
     expect(capturedUrls[0]).toContain("/admin/users");
   });
 
+  it("shows each member's number in international format with its country, never assuming India", async () => {
+    const au = makeUser("1", {
+      phone: {
+        raw: "+61412345678",
+        normalized: "61412345678",
+        e164: "+61412345678",
+        countryIso: "AU",
+        countryName: "Australia",
+        countryCode: "61",
+        formatted: "+61 412 345 678",
+      },
+    });
+    const ca = makeUser("2", {
+      phone: {
+        raw: "+14165550123",
+        normalized: "14165550123",
+        countryIso: "CA",
+        countryName: "Canada",
+        countryCode: "1",
+        formatted: "+1 416 555 0123",
+      },
+    });
+    // An older record with no country fields: "+" and its digits, no country.
+    const legacy = makeUser("3");
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(listResponse([au, ca, legacy]))));
+
+    renderPage();
+
+    await waitFor(() => expect(screen.getByText("User 1")).toBeTruthy());
+    expect(screen.getByText("+61 412 345 678 · Australia")).toBeTruthy();
+    expect(screen.getByText("+1 416 555 0123 · Canada")).toBeTruthy();
+    expect(screen.getByText("+91900000003")).toBeTruthy();
+    expect(screen.queryByText(/India/)).toBeNull();
+  });
+
   it("shows Verified / Not verified under the email from isEmailVerified", async () => {
     const unverified = makeUser("2");
     unverified.profile = { ...unverified.profile, isEmailVerified: false };
