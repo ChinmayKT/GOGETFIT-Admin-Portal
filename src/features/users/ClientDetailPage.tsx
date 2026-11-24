@@ -373,7 +373,9 @@ function PurchaseCard({ e }: { e: EnrolledClientRow }) {
         <Stat label="Coupon" value={dash(couponCode(e))} />
         <Stat label="Enrolled" value={day(e.enrollDate)} />
         <Stat label="Start Date" value={day(e.startDate)} />
-        <Stat label="End Date" value={day(e.endDate)} />
+        <Stat label={e.stoppedAt ? "Scheduled End" : "End Date"} value={day(e.endDate)} />
+        {e.stoppedAt && <Stat label="Stopped On" value={day(e.stoppedAt)} />}
+        {e.stoppedAt && <Stat label="Stopped By" value={`Coach ${dash(coachName(e))}`} />}
         <Stat label="Coach" value={dash(coachName(e))} />
         {e.transactionId || !e.paymentReference ? (
           <Stat label="Transaction ID" value={dash(e.transactionId)} mono />

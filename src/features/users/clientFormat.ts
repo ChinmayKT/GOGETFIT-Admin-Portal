@@ -6,6 +6,7 @@ export const STATUS_TONE: Record<EnrollmentStatus, StatusTone> = {
   active: "success",
   inactive: "neutral",
   not_started: "warning",
+  stopped: "orange",
   deleted: "error",
 };
 

@@ -190,6 +190,28 @@ describe("Clients → Client detail", () => {
     expect(screen.queryByText("Active plan")).toBeNull();
   });
 
+  it("Plans: a stopped plan reads Stopped (not Expired) with its stop day, scheduled end and coach; never the current plan", async () => {
+    const stopped = row("e5", {
+      status: "stopped",
+      isCurrent: false,
+      coach: { id: "c1", name: "Siri Shankar C", level: "LEVEL 1" },
+      startDate: "2026-11-18T18:30:00.000Z",
+      endDate: "2027-02-09T18:30:00.000Z",
+      stoppedAt: "2026-11-25T05:30:00.000Z",
+      stoppedBy: "cu1",
+    });
+    stubFetch((url) => (url.includes("/admin/users/") ? ok({ user }) : page([stopped, row("e1")])));
+    renderAt("/users/clients/u1");
+    expect(await screen.findByText("No active plan")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: /^Plans/ }));
+    const card = cardOf(screen.getAllByText("Stopped")[0]);
+    const stat = (label: string) => within(card).getByText(label).nextElementSibling?.textContent;
+    expect(stat("Stopped On")).toMatch(/25/);
+    expect(stat("Scheduled End")).toMatch(/2027/);
+    expect(stat("Stopped By")).toBe("Coach Siri Shankar C");
+    expect(within(card).queryByText("Expired")).toBeNull();
+  });
+
   it("Profile: the member's details", async () => {
     stubFetch((url) => (url.includes("/admin/users/") ? ok({ user }) : page(rows)));
     renderAt("/users/clients/u1");

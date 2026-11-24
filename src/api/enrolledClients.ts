@@ -9,7 +9,8 @@ import { apiRequest } from "./client";
  * fields the migrated legacy data actually supports are exposed here.
  */
 
-export type EnrollmentStatus = "active" | "inactive" | "not_started" | "deleted";
+/** "stopped": the coach ended the plan for good (Stop Plan) - never active or expired again. */
+export type EnrollmentStatus = "active" | "inactive" | "not_started" | "stopped" | "deleted";
 
 export interface EnrolledClientRow {
   id: string;
@@ -46,7 +47,12 @@ export interface EnrolledClientRow {
   paymentStatus: string | null;
   enrollDate: string | null;
   startDate: string | null;
+  /** The scheduled last day; a stop never moves it. */
   endDate: string | null;
+  /** When the coach stopped the plan, else null. */
+  stoppedAt?: string | null;
+  /** The user id of the coach who stopped it (always the enrollment's own coach), else null. */
+  stoppedBy?: string | null;
   hasStarted: boolean;
   legacyEnrollmentId: number | null;
   /** "admin_manual" for enrollments created in the portal; null for migrated rows. */
@@ -165,7 +171,7 @@ export async function createEnrolledClient(input: ManualEnrollmentInput) {
 }
 
 /**
- * The four states the backend can actually report, with the labels this portal
+ * The states the backend can actually report, with the labels this portal
  * already uses. There is deliberately no "Pending Renewal" or "Cancelled": the
  * legacy system never recorded either, so neither can be shown honestly.
  */
@@ -173,5 +179,6 @@ export const STATUS_LABELS: Record<EnrollmentStatus, string> = {
   active: "Active",
   inactive: "Expired",
   not_started: "Not Started",
+  stopped: "Stopped",
   deleted: "Deleted",
 };

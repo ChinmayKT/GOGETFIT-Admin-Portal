@@ -134,6 +134,7 @@ export function ClientListPage() {
             { label: "Active", value: "active" },
             { label: "Expired", value: "inactive" },
             { label: "Not Started", value: "not_started" },
+            { label: "Stopped", value: "stopped" },
             { label: "Deleted", value: "deleted" },
           ]}
         />

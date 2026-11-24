@@ -203,7 +203,7 @@ export async function removeCoachCertification(id: string, certificationId: stri
 }
 
 /** Where one enrollment stands - the backend's own status rule. */
-export type CoachEnrollmentStatus = "active" | "inactive" | "not_started" | "deleted";
+export type CoachEnrollmentStatus = "active" | "inactive" | "not_started" | "stopped" | "deleted";
 
 /** One enrollment with the coach: the member, the plan, the dates and legacy ids. */
 export interface CoachEnrollmentRow {
