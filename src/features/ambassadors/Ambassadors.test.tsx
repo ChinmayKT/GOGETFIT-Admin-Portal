@@ -33,7 +33,7 @@ const ambassador = (i: number, overrides: Partial<Ambassador> = {}): Ambassador 
 const CHINMAY = ambassador(1, {
   name: "Chinmay K T",
   email: "chinmay@example.com",
-  couponCode: "CHI0001",
+  couponCode: "GGF0001",
   commissionPercent: 8,
   successfulReferrals: 13,
   salesAmount: 123500,
@@ -49,7 +49,7 @@ const referral = (overrides: Partial<ReferralOrder> = {}): ReferralOrder => ({
   customerUserId: "u-rahul",
   email: "rahul@example.com",
   mobile: "+919000000002",
-  couponCode: "CHI0001",
+  couponCode: "GGF0001",
   planName: "12 WEEKS GOGETFIT PLAN",
   planId: "p1",
   orderId: "o1",
@@ -198,7 +198,7 @@ describe("Brand Ambassadors list", () => {
   it("shows the server's rows and summary", async () => {
     renderAt("/ambassadors");
     expect(await screen.findByText("Chinmay K T")).toBeTruthy();
-    expect(screen.getByText("CHI0001")).toBeTruthy();
+    expect(screen.getByText("GGF0001")).toBeTruthy();
     expect(screen.getByText("Total Ambassadors")).toBeTruthy();
     expect(await screen.findByText("12")).toBeTruthy();
     // The summary card and Chinmay's row both show the server's figure.
@@ -209,8 +209,8 @@ describe("Brand Ambassadors list", () => {
     renderAt("/ambassadors");
     await screen.findByText("Chinmay K T");
 
-    fireEvent.change(screen.getByLabelText(/Search by name/), { target: { value: "CHI0001" } });
-    await waitFor(() => expect(lastQuery("/api/admin/ambassadors")?.get("query")).toBe("CHI0001"));
+    fireEvent.change(screen.getByLabelText(/Search by name/), { target: { value: "GGF0001" } });
+    await waitFor(() => expect(lastQuery("/api/admin/ambassadors")?.get("query")).toBe("GGF0001"));
     await waitFor(() => expect(screen.queryByText("Ambassador 2")).toBeNull());
 
     fireEvent.change(screen.getByLabelText(/Search by name/), { target: { value: "" } });

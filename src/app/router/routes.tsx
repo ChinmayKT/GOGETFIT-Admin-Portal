@@ -27,6 +27,8 @@ import { WorkoutListPage } from "../../features/workouts/WorkoutListPage";
 import { WorkoutFormPage } from "../../features/workouts/WorkoutFormPage";
 import { IntroVideoListPage } from "../../features/introVideos/IntroVideoListPage";
 import { IntroVideoFormPage } from "../../features/introVideos/IntroVideoFormPage";
+import { TalksListPage } from "../../features/talks/TalksListPage";
+import { TalkFormPage } from "../../features/talks/TalkFormPage";
 import { ChallengeListPage } from "../../features/challenges/ChallengeListPage";
 import { ChallengeFormPage } from "../../features/challenges/ChallengeFormPage";
 import { ChallengeDetailPage } from "../../features/challenges/ChallengeDetailPage";
@@ -128,6 +130,9 @@ export const router = createBrowserRouter([
       { path: "fitness/intro-videos", element: <IntroVideoListPage /> },
       { path: "fitness/intro-videos/new", element: <IntroVideoFormPage /> },
       { path: "fitness/intro-videos/:id/edit", element: <IntroVideoFormPage /> },
+      { path: "content/talks", element: <TalksListPage /> },
+      { path: "content/talks/new", element: <TalkFormPage /> },
+      { path: "content/talks/:id/edit", element: <TalkFormPage /> },
 
       { path: "challenges", element: <ChallengeListPage /> },
       { path: "challenges/new", element: <ChallengeFormPage /> },
