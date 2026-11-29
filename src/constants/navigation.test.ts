@@ -18,6 +18,7 @@ const BUILT = [
   "/content/gogetfit-plans",
   "/commerce/coupons",
   "/commerce/in-cart",
+  "/commerce/calls-requested",
 ];
 
 const allItems = NAV_GROUPS.flatMap((group) => group.items);

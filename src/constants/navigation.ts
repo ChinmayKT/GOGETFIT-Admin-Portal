@@ -70,6 +70,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Orders", path: "/commerce/orders", module: "commerce" },
       { label: "Coupons", path: "/commerce/coupons", module: "commerce", built: true },
       { label: "In cart", path: "/commerce/in-cart", module: "commerce", built: true },
+      { label: "Calls Requested", path: "/commerce/calls-requested", module: "commerce", built: true },
     ],
   },
   {

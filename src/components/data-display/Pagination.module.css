@@ -20,3 +20,27 @@
   min-width: 100px;
   text-align: center;
 }
+.pageNumber {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  cursor: pointer;
+}
+.pageNumber:hover {
+  background: var(--glass-fill-bright);
+  color: var(--text-primary);
+}
+.pageNumber[aria-current="page"] {
+  border-color: var(--ggf-orange);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.gap {
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+}
