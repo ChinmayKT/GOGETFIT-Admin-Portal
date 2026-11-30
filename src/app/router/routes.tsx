@@ -35,7 +35,6 @@ import { ChallengeDetailPage } from "../../features/challenges/ChallengeDetailPa
 import { ParticipantsListPage } from "../../features/challenges/ParticipantsListPage";
 import { ParticipantDetailPage } from "../../features/challenges/ParticipantDetailPage";
 import { RewardsPage } from "../../features/rewards/RewardsPage";
-import { TransformationsPage } from "../../features/progress/TransformationsPage";
 import { MeasurementsPage } from "../../features/progress/MeasurementsPage";
 import { FaqListPage } from "../../features/content/FaqListPage";
 import { FaqFormPage } from "../../features/content/FaqFormPage";
@@ -144,7 +143,6 @@ export const router = createBrowserRouter([
 
       { path: "rewards", element: <RewardsPage /> },
 
-      { path: "progress/transformations", element: <TransformationsPage /> },
       { path: "progress/measurements", element: <MeasurementsPage /> },
 
       { path: "content/articles", element: <ArticleListPage /> },

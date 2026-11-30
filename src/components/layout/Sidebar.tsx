@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard, Users, UserCheck, Award, Link2, Utensils, Apple, Inbox, ClipboardList,
-  Dumbbell, Trophy, Gift, Sparkles, Ruler, FileText, Image, HelpCircle, Quote, Folder,
+  Dumbbell, Trophy, Gift, Ruler, FileText, Image, HelpCircle, Quote, Folder,
   Package, Boxes, ShoppingCart, Ticket, Bell, BarChart3, UserCog, ShieldCheck, History,
   Settings, ToggleLeft, Handshake, Clapperboard, PhoneCall,
   Wallet, CreditCard, ArrowLeftRight, RotateCcw, TrendingUp, RefreshCw, Crown, Tag,
@@ -37,7 +37,6 @@ const ICONS: Record<string, typeof LayoutDashboard> = {
   "/fitness/intro-videos": Clapperboard,
   "/challenges": Trophy,
   "/rewards": Gift,
-  "/progress/transformations": Sparkles,
   "/progress/measurements": Ruler,
   "/content/articles": FileText,
   "/content/banners": Image,

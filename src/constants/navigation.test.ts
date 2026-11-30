@@ -12,7 +12,6 @@ const BUILT = [
   "/nutrition/foods",
   "/fitness/workouts",
   "/fitness/intro-videos",
-  "/progress/transformations",
   "/content/talks",
   "/content/faqs",
   "/content/gogetfit-plans",
