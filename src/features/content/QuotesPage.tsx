@@ -1,4 +1,8 @@
 import { useMemo, useState } from "react";
+import { FilterBar } from "../../components/data-display/FilterBar";
+import { SearchInput } from "../../components/data-display/SearchInput";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { ApiError } from "../../api/client";
 import { Plus, Pencil, Trash2, Check, X } from "lucide-react";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { DataTable, type Column } from "../../components/data-display/DataTable";
@@ -8,18 +12,28 @@ import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { Field } from "../../components/forms/Field";
 import { Textarea } from "../../components/forms/Textarea";
 import { useToast } from "../../components/feedback/ToastProvider";
-import { useCurrentAdmin } from "../../app/providers/AuthProvider";
-import { listQuotes, createQuote, updateQuote, deleteQuote } from "../../mock/quotes/repository";
+import { listQuotes, createQuote, updateQuote, deleteQuote } from "../../api/quotes";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { formatDateTime } from "../../utils/format";
-import type { Quote } from "../../types/quote";
+import { QUOTE_TEXT_MAX, type Quote } from "../../types/quote";
 
+/** The server's own message (validation, duplicate, not found), else [fallback]. */
+function messageOf(cause: unknown, fallback: string) {
+  return cause instanceof ApiError && cause.message ? cause.message : fallback;
+}
+
+/**
+ * Quotes on the real API (/api/admin/quotes): the legacy quotes and any added
+ * here, inline add / edit, delete after confirming, search by text or id.
+ * The app picks one at random per launch from this list, so a change shows on
+ * the next app launch - no app update.
+ */
 export function QuotesPage() {
   const { show } = useToast();
-  const admin = useCurrentAdmin();
-
-  const params = useMemo(() => ({}), []);
-  const { rows, loading, error, retry } = usePagedQuery(listQuotes, params);
+  const [query, setQuery] = useState("");
+  const search = useDebouncedValue(query);
+  const params = useMemo(() => ({ search: search.trim() || undefined }), [search]);
+  const { rows, total, loading, error, retry } = usePagedQuery(listQuotes, params);
 
   const [newDraft, setNewDraft] = useState<Quote | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -36,8 +50,10 @@ export function QuotesPage() {
     const draft: Quote = {
       id: `new_${Date.now()}`,
       text: "",
-      updatedBy: admin.name,
-      updatedAt: new Date().toISOString(),
+      legacyQuoteId: null,
+      updatedBy: null,
+      createdAt: null,
+      updatedAt: null,
     };
     setNewDraft(draft);
     setEditingId(draft.id);
@@ -60,23 +76,27 @@ export function QuotesPage() {
   }
 
   async function saveEdit(q: Quote) {
-    if (!draftText.trim()) {
+    const text = draftText.trim();
+    if (!text) {
       setValidationError(true);
       return;
     }
     setSaving(true);
     try {
       if (newDraft && q.id === newDraft.id) {
-        await createQuote({ text: draftText.trim(), updatedBy: admin.name });
+        await createQuote(text);
         show("Quote added");
         setNewDraft(null);
       } else {
-        await updateQuote(q.id, { text: draftText.trim(), updatedBy: admin.name });
+        await updateQuote(q.id, text);
         show("Quote updated");
       }
       setEditingId(null);
       setValidationError(false);
       retry();
+    } catch (cause) {
+      // The row stays in edit mode with the text kept, so nothing is lost.
+      show(messageOf(cause, "Couldn't save the quote. Try again."), "error");
     } finally {
       setSaving(false);
     }
@@ -90,12 +110,21 @@ export function QuotesPage() {
       show("Quote deleted", "info");
       setDeleteTarget(null);
       retry();
+    } catch (cause) {
+      // Never removed from the list unless the server deleted it.
+      show(messageOf(cause, "Couldn't delete the quote. Try again."), "error");
     } finally {
       setDeleting(false);
     }
   }
 
   const columns: Column<Quote>[] = [
+    {
+      key: "legacyQuoteId",
+      header: "ID",
+      width: "80px",
+      render: (q) => (q.legacyQuoteId === null ? <span title={q.id}>New</span> : String(q.legacyQuoteId)),
+    },
     {
       key: "text",
       header: "Quote",
@@ -107,6 +136,8 @@ export function QuotesPage() {
               rows={2}
               autoFocus
               value={draftText}
+              maxLength={QUOTE_TEXT_MAX}
+              aria-label="Quote text"
               error={validationError}
               onChange={(e) => {
                 setDraftText(e.target.value);
@@ -119,22 +150,42 @@ export function QuotesPage() {
           <span>{q.text}</span>
         ),
     },
-    { key: "updatedBy", header: "Updated By", width: "180px" },
-    { key: "updatedAt", header: "Updated On", width: "200px", render: (q) => formatDateTime(q.updatedAt) },
+    { key: "createdAt", header: "Created On", width: "170px", render: (q) => (q.createdAt ? formatDateTime(q.createdAt) : "—") },
+    {
+      key: "updatedAt",
+      header: "Updated",
+      width: "200px",
+      render: (q) =>
+        q.updatedAt ? (
+          <span>
+            {formatDateTime(q.updatedAt)}
+            {q.updatedBy ? <><br /><small>by {q.updatedBy}</small></> : null}
+          </span>
+        ) : (
+          "—"
+        ),
+    },
   ];
+  const searching = !!search.trim();
 
   return (
     <>
       <PageHeader
         title="Quotes"
         breadcrumb={[{ label: "Content" }, { label: "Quotes" }]}
-        description="Motivational quotes shown to users across the app. Edit any row inline."
+        description={`Motivational quotes - the app shows one at random on each launch (Daily Welcome and the end of Home). Edit any row inline.${
+          loading ? "" : ` ${total} ${searching ? "matching" : "in total"}.`
+        }`}
         actions={
           <Button variant="primary" icon={<Plus size={15} />} onClick={handleAddClick} disabled={!!editingId}>
             Add Quote
           </Button>
         }
       />
+
+      <FilterBar>
+        <SearchInput value={query} onChange={setQuery} placeholder="Search by quote text or ID..." />
+      </FilterBar>
 
       <DataTable
         columns={columns}
@@ -143,12 +194,16 @@ export function QuotesPage() {
         loading={loading}
         error={error}
         onRetry={retry}
-        emptyTitle="No quotes yet"
-        emptyDescription="Add your first quote to display it in the app."
+        emptyTitle={searching ? "No quotes found" : "No quotes yet"}
+        emptyDescription={
+          searching ? `Nothing matches "${search.trim()}".` : "Add your first quote to display it in the app."
+        }
         emptyAction={
-          <Button variant="primary" icon={<Plus size={15} />} onClick={handleAddClick}>
-            Add Quote
-          </Button>
+          searching ? undefined : (
+            <Button variant="primary" icon={<Plus size={15} />} onClick={handleAddClick}>
+              Add Quote
+            </Button>
+          )
         }
         rowActions={(q) =>
           editingId === q.id ? (
