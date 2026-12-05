@@ -14,6 +14,7 @@ import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { useToast } from "../../components/feedback/ToastProvider";
 import { archiveFood, listFoods } from "../../api/foods";
 import { resolveMediaUrl } from "../../api/media";
+import { formatDate } from "../../utils/format";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { FOOD_TYPES, FOOD_UNITS, type FoodRow } from "../../types/food";
@@ -31,10 +32,10 @@ import { describeRules, toSortParam, type SortMetric, type SortRule } from "./fo
 
 /** Sort choices, mapped onto the backend's allow-listed keys. */
 const SORT_OPTIONS = [
-  { label: "Name (A-Z)", value: "name:asc" },
-  { label: "Name (Z-A)", value: "name:desc" },
   { label: "Newest first", value: "createdAt:desc" },
   { label: "Oldest first", value: "createdAt:asc" },
+  { label: "Name (A-Z)", value: "name:asc" },
+  { label: "Name (Z-A)", value: "name:desc" },
   { label: "Calories (high to low)", value: "calories:desc" },
   { label: "Calories (low to high)", value: "calories:asc" },
 ];
@@ -47,7 +48,7 @@ export function FoodListPage() {
   const [query, setQuery] = useState("");
   const [foodType, setFoodType] = useState("");
   const [unit, setUnit] = useState("");
-  const [sort, setSort] = useState("name:asc");
+  const [sort, setSort] = useState("createdAt:desc");
   // The applied nutrition rules (null = none), and the drawer that edits a copy.
   // In page state like the other filters: a refresh starts from the default.
   const [sortRules, setSortRules] = useState<SortRule[] | null>(null);
@@ -149,10 +150,11 @@ export function FoodListPage() {
     { key: "protein", header: "Protein (g)", subheader: ruleUnder("protein"), render: (f) => number(f.protein, 1) },
     { key: "carbs", header: "Carbs (g)", subheader: ruleUnder("carbs"), render: (f) => number(f.carbs, 1) },
     { key: "fat", header: "Fat (g)", subheader: ruleUnder("fat"), render: (f) => number(f.fat, 1) },
+    { key: "createdAt", header: "Added", render: (f) => formatDate(f.createdAt) },
   ];
 
   const filtered = Boolean(search || foodType || unit);
-  const sortLabel = SORT_OPTIONS.find((o) => o.value === sort)?.label ?? "Name (A-Z)";
+  const sortLabel = SORT_OPTIONS.find((o) => o.value === sort)?.label ?? "Newest first";
 
   function openSort() {
     setSortSession((n) => n + 1);

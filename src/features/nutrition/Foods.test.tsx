@@ -177,12 +177,15 @@ describe("Food list", () => {
     renderAt("/nutrition/foods");
     await screen.findByText("Paneer Cubes");
 
-    expect(latestList().url).toContain("sortKey=name");
-    expect(latestList().url).toContain("sortDir=asc");
-
-    fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "createdAt:desc" } });
-    await waitFor(() => expect(latestList().url).toContain("sortKey=createdAt"));
+    // Newest first by default, so a food just added is at the top - with the day it was added.
+    expect(screen.getByRole("columnheader", { name: "Added" })).toBeTruthy();
+    expect(screen.getByText("01/10/2026")).toBeTruthy();
+    expect(latestList().url).toContain("sortKey=createdAt");
     expect(latestList().url).toContain("sortDir=desc");
+
+    fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "name:asc" } });
+    await waitFor(() => expect(latestList().url).toContain("sortKey=name"));
+    expect(latestList().url).toContain("sortDir=asc");
 
     // A flat backend sort key, not a nested path.
     fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "calories:asc" } });

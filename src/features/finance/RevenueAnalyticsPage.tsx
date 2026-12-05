@@ -8,17 +8,15 @@ import { RevenueTrendSection } from "./revenue-sections/RevenueTrendSection";
 import { ByPackageSection } from "./revenue-sections/ByPackageSection";
 import { ByCoachSection } from "./revenue-sections/ByCoachSection";
 import { ByBusinessTypeSection } from "./revenue-sections/ByBusinessTypeSection";
-import { ByAcquisitionSection } from "./revenue-sections/ByAcquisitionSection";
 import { NewVsRenewalSection } from "./revenue-sections/NewVsRenewalSection";
 import { RefundImpactSection } from "./revenue-sections/RefundImpactSection";
 import styles from "./RevenueAnalyticsPage.module.css";
 
 const SECTIONS = [
   { key: "trend", label: "Revenue Trend" },
-  { key: "package", label: "By Package" },
+  { key: "package", label: "By Plan" },
   { key: "coach", label: "By Coach" },
   { key: "businessType", label: "By Business Type" },
-  { key: "acquisition", label: "By Acquisition Source" },
   { key: "newVsRenewal", label: "New vs Renewal" },
   { key: "refunds", label: "Refund Impact" },
 ] as const;
@@ -34,7 +32,7 @@ export function RevenueAnalyticsPage() {
       <PageHeader
         title="Revenue Analytics"
         breadcrumb={[{ label: "Finance" }, { label: "Revenue Analytics" }]}
-        description="Revenue by month, package, coach, business type and source, with refunds · sample data"
+        description="Revenue by month, plan, coach and business type, new vs renewal, and refunds"
         actions={
           <div className={styles.toolbar}>
             <Button
@@ -59,7 +57,6 @@ export function RevenueAnalyticsPage() {
       {active === "package" && <ByPackageSection />}
       {active === "coach" && <ByCoachSection />}
       {active === "businessType" && <ByBusinessTypeSection />}
-      {active === "acquisition" && <ByAcquisitionSection />}
       {active === "newVsRenewal" && <NewVsRenewalSection />}
       {active === "refunds" && <RefundImpactSection />}
     </>

@@ -1,5 +1,5 @@
 import type {
-  RevenuePoint, RevenueByCategory, RevenueByPackage, FinanceOverviewKpis, BusinessHealth,
+  RevenuePoint, RevenueByCategory, FinanceOverviewKpis, BusinessHealth,
   FinanceInsight, SubscriptionsSummary, CoachFinancialPerformance, CoachAcquisition, CoachFunnelStage,
 } from "../../types/finance";
 import { MOCK_PAYMENTS, MOCK_REFUNDS, MOCK_SUBSCRIPTIONS } from "./data";
@@ -106,17 +106,6 @@ export function revenueByBusinessType(): RevenueByCategory[] {
     })
     .filter((c) => c.value > 0)
     .sort((a, b) => b.value - a.value);
-}
-
-export function revenueByPackage(): RevenueByPackage[] {
-  const recognized = recognizedPayments();
-  const map = new Map<string, RevenueByPackage>();
-  recognized.forEach((p) => {
-    const existing = map.get(p.packageId);
-    if (existing) existing.revenue += p.netAmount;
-    else map.set(p.packageId, { packageId: p.packageId, packageName: p.packageName, revenue: p.netAmount });
-  });
-  return Array.from(map.values()).sort((a, b) => b.revenue - a.revenue);
 }
 
 function newClientCountForCoach(coachId: string): number {

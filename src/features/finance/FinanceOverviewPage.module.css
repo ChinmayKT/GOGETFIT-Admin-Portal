@@ -67,60 +67,6 @@
   color: var(--text-primary);
 }
 
-.packageList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.packageRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-.packageRank {
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--glass-fill-bright);
-  color: var(--text-muted);
-  font-size: var(--fs-caption);
-  font-weight: var(--fw-semibold);
-}
-.packageInfo {
-  flex: 1;
-  min-width: 0;
-}
-.packageTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: 6px;
-}
-.packageName {
-  font-size: var(--fs-label);
-  color: var(--text-primary);
-  font-weight: var(--fw-medium);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.packageBarTrack {
-  height: 6px;
-  border-radius: var(--radius-full);
-  background: var(--glass-fill-bright);
-  overflow: hidden;
-}
-.packageBarFill {
-  height: 100%;
-  border-radius: var(--radius-full);
-  background: var(--ggf-orange);
-}
-
 .healthHeader {
   display: flex;
   align-items: center;

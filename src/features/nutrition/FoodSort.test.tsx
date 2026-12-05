@@ -137,7 +137,7 @@ describe("Food Database → Sort By drawer", () => {
     expect(inDrawer().queryByRole("button", { name: /Add sort rule/ })).toBeNull();
     expect(inDrawer().queryByRole("button", { name: /Remove/ })).toBeNull();
     expect(inDrawer().getByText("0 active")).toBeTruthy();
-    expect(preview()).toBe("No nutrition sort: Name (A-Z)");
+    expect(preview()).toBe("No nutrition sort: Newest first");
     expect(screen.getByRole("button", { name: /^Sort By/ }).getAttribute("aria-expanded")).toBe("true");
   });
 
@@ -156,7 +156,7 @@ describe("Food Database → Sort By drawer", () => {
     ]);
     expect(inDrawer().getByText("4 active")).toBeTruthy();
     expect(preview()).toBe("Example order: Calories ↓ → Protein ↓ → Fat ↑ → Carbs ↓");
-    expect(inDrawer().getByText(/tied on every rule follow the list's sort: Name \(A-Z\)/)).toBeTruthy();
+    expect(inDrawer().getByText(/tied on every rule follow the list's sort: Newest first/)).toBeTruthy();
 
     choose("Calories", "none");
     expect(table()[0]).toEqual(["Calories", "–", "Not sorted"]);
@@ -285,7 +285,7 @@ describe("Food Database → Sort By drawer", () => {
     fireEvent.click(inDrawer().getByRole("button", { name: "Reset" }));
     await drawerGone();
     await waitFor(() => expect(latest().searchParams.has("sort")).toBe(false));
-    expect([latest().searchParams.get("search"), latest().searchParams.get("unit"), latest().searchParams.get("sortKey")]).toEqual(["an", "Grams", "name"]);
+    expect([latest().searchParams.get("search"), latest().searchParams.get("unit"), latest().searchParams.get("sortKey")]).toEqual(["an", "Grams", "createdAt"]);
     await waitFor(() => expect(screen.getAllByText(/^(Apple|Banana|Chicken)$/).map((n) => n.textContent)).toEqual(["Apple", "Banana", "Chicken"]));
 
     // Reopening after a reset: every nutrient on None.

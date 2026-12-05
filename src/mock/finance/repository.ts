@@ -1,6 +1,6 @@
 import { MOCK_PAYMENTS, MOCK_FINANCE_TRANSACTIONS, MOCK_REFUNDS, MOCK_SUBSCRIPTIONS } from "./data";
 import {
-  financeOverviewKpis, revenueTrend, revenueByBusinessType, revenueByPackage,
+  financeOverviewKpis, revenueTrend, revenueByBusinessType,
   coachFinancialPerformanceList, coachAcquisitionList, coachFunnel, subscriptionsSummary,
   businessHealth, financeInsights,
 } from "./aggregates";
@@ -89,8 +89,6 @@ export async function financeOverview() {
   return delay({
     kpis: financeOverviewKpis(),
     trend: revenueTrend(6),
-    byBusinessType: revenueByBusinessType(),
-    byPackage: revenueByPackage().slice(0, 6),
     health: businessHealth(),
     insights: financeInsights(),
   }, 500);
@@ -111,4 +109,4 @@ export async function subscriptionsOverview() {
   return delay({ summary: subscriptionsSummary(), rows: MOCK_SUBSCRIPTIONS }, 400);
 }
 
-export { revenueTrend, revenueByBusinessType, revenueByPackage, coachFinancialPerformanceList, coachAcquisitionList, coachFunnel };
+export { revenueTrend, revenueByBusinessType, coachFinancialPerformanceList, coachAcquisitionList, coachFunnel };
