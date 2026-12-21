@@ -200,7 +200,7 @@ export function ClientDetailPage() {
     { key: "enrollDate", header: "Date", render: (e) => day(e.enrollDate) },
     { key: "plan", header: "Plan", render: (e) => dash(e.plan?.name ?? null) },
     { key: "amount", header: "Amount", render: (e) => money(e.amount, e.currency) },
-    { key: "paymentStatus", header: "Payment", render: (e) => dash(e.paymentStatus) },
+    { key: "paymentStatus", header: "Payment", render: (e) => (e.groupPurchaseId ? "Covered by group plan" : dash(e.paymentStatus)) },
     { key: "method", header: "Method", render: (e) => dash(e.paymentMethod ? METHOD_LABELS[e.paymentMethod] : null) },
     { key: "coupon", header: "Coupon", render: (e) => dash(couponCode(e)) },
     { key: "transactionId", header: "Transaction / Reference", render: (e) => dash(e.transactionId ?? e.paymentReference ?? null) },

@@ -61,6 +61,8 @@ export interface EnrolledClientRow {
   paymentMethod?: PaymentMethod | null;
   /** A manual payment's receipt / UTR / bank reference. */
   paymentReference?: string | null;
+  /** Set when this is a member added to someone else's group plan: no payment of their own. */
+  groupPurchaseId?: string | null;
   /** groupBy=user only: how many enrollments the member has (this row is their current/latest). */
   enrollmentCount?: number;
 }

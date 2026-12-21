@@ -135,10 +135,16 @@ const renderAt = (path = "/users/clients/add") => {
     { initialEntries: [path] },
   );
   render(<RouterProvider router={router} />);
+  if (path === "/users/clients/add") chooseNormal();
   return router;
 };
 
 const cont = () => screen.getByRole("button", { name: /Continue/ });
+/** Add Client opens on the enrollment type; every flow below is the Normal one. */
+const chooseNormal = () => {
+  fireEvent.click(screen.getByRole("radio", { name: "Normal Enrollment" }));
+  fireEvent.click(cont());
+};
 const search = (q: string) => fireEvent.change(screen.getByPlaceholderText("Search by name, phone or email"), { target: { value: q } });
 const selectUser = async (name = "Rahul Sharma") => {
   search(name.split(" ")[0]);
@@ -184,6 +190,7 @@ describe("Add Client (real API)", () => {
     const router = renderAt("/users/clients");
     fireEvent.click(await screen.findByRole("button", { name: "Add Client" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/users/clients/add"));
+    chooseNormal();
     await screen.findByPlaceholderText("Search by name, phone or email");
     const urls = calls.map((c) => c.url);
     expect(urls.some((u) => u.includes("/admin/gogetfit-plans?status=active"))).toBe(true);

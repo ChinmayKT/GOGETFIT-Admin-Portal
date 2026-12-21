@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, UserPlus, Users } from "lucide-react";
 import { PageHeader } from "../../../components/layout/PageHeader";
 import { GlassCard } from "../../../components/ui/GlassCard";
 import { Button } from "../../../components/ui/Button";
@@ -24,11 +24,91 @@ import {
   type StepIndex,
 } from "./draft";
 import { EnrollmentStep, PaymentStep, PaymentSummary, ReviewStep, UserStep, coachName, formatDay, userName } from "./AddClientSteps";
+import { MultiMemberEnrollment } from "./MultiMemberEnrollment";
+import { Stepper } from "./Stepper";
 import { useReferenceData } from "./useReferenceData";
 import styles from "./AddClientPage.module.css";
+import typeStyles from "./MultiMemberEnrollment.module.css";
+
+type EnrollmentType = "normal" | "multi";
+
+/** Add Client: first how the client is enrolled, then that flow. */
+export function AddClientPage() {
+  const navigate = useNavigate();
+  const [choice, setChoice] = useState<EnrollmentType>("normal");
+  const [flow, setFlow] = useState<EnrollmentType | null>(null);
+  const backToChoice = () => setFlow(null);
+
+  return (
+    <>
+      <button className={styles.backLink} onClick={() => navigate("/users/clients")}>
+        <ArrowLeft size={14} /> Back to Clients
+      </button>
+      <PageHeader
+        title="Add Client"
+        description={
+          flow === "normal"
+            ? "Manually onboard an existing user as a client."
+            : flow === "multi"
+              ? "Assign members to a multi-member plan that is already purchased."
+              : "Choose how this client will be enrolled."
+        }
+        breadcrumb={[{ label: "People", path: "/users" }, { label: "Clients", path: "/users/clients" }, { label: "Add" }]}
+      />
+      {flow === null && <EnrollmentTypeChoice value={choice} onChange={setChoice} onContinue={() => setFlow(choice)} />}
+      {flow === "normal" && <NormalEnrollment onExit={backToChoice} />}
+      {flow === "multi" && <MultiMemberEnrollment onExit={backToChoice} />}
+    </>
+  );
+}
+
+const TYPES = [
+  { value: "normal", icon: UserPlus, title: "Normal Enrollment", text: "Enroll client in a new plan and record payment.", pill: "Current Flow" },
+  { value: "multi", icon: Users, title: "Multi-Member Plan", text: "Assign multiple members to an existing purchased plan.", pill: "For 2 / 3 / 4 Members" },
+] as const;
+
+function EnrollmentTypeChoice({ value, onChange, onContinue }: { value: EnrollmentType; onChange: (v: EnrollmentType) => void; onContinue: () => void }) {
+  return (
+    <GlassCard>
+      <div className={typeStyles.types} role="radiogroup" aria-label="Enrollment type">
+        {TYPES.map(({ value: type, icon: Icon, title, text, pill }) => {
+          const active = type === value;
+          return (
+            <button
+              key={type}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              aria-label={title}
+              className={cn(typeStyles.type, active && typeStyles.typeActive)}
+              onClick={() => onChange(type)}
+            >
+              <Icon size={32} aria-hidden="true" />
+              {active && (
+                <span className={typeStyles.typeCheck} aria-hidden="true">
+                  <Check size={14} strokeWidth={3} />
+                </span>
+              )}
+              <span className={typeStyles.typeTitle}>{title}</span>
+              <span className={typeStyles.typeText}>{text}</span>
+              <span className={typeStyles.typePill}>{pill}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className={styles.footer}>
+        <div className={styles.footerActions}>
+          <Button variant="primary" onClick={onContinue}>
+            Continue <ArrowRight size={15} />
+          </Button>
+        </div>
+      </div>
+    </GlassCard>
+  );
+}
 
 /**
- * Add Client - an admin enrolls an EXISTING user (cash / UPI / bank transfer /
+ * Normal Enrollment - an admin enrolls an EXISTING user (cash / UPI / bank transfer /
  * other), creating one document in enrolledclients via
  * POST /api/admin/enrolled-clients.
  *
@@ -36,7 +116,7 @@ import styles from "./AddClientPage.module.css";
  * the coupon discount and the payment status are previewed here but decided by
  * the server; only ids and the admin's own entries are sent.
  */
-export function AddClientPage() {
+function NormalEnrollment({ onExit }: { onExit: () => void }) {
   const navigate = useNavigate();
   const data = useReferenceData();
   const [draft, setDraft] = useState<Draft>(() => emptyDraft());
@@ -75,109 +155,63 @@ export function AddClientPage() {
     setSubmitError(null);
   };
 
-  const header = (
-    <>
-      <button className={styles.backLink} onClick={() => navigate("/users/clients")}>
-        <ArrowLeft size={14} /> Back to Clients
-      </button>
-      <PageHeader
-        title="Add Client"
-        description="Manually onboard an existing user as a client."
-        breadcrumb={[{ label: "People", path: "/users" }, { label: "Clients", path: "/users/clients" }, { label: "Add" }]}
-      />
-    </>
-  );
-
   if (created) {
     const { draft: done, pricing: price } = created;
     return (
-      <>
-        {header}
-        <GlassCard className={styles.success}>
-          <CheckCircle2 size={40} className={styles.successIcon} aria-hidden="true" />
-          <h2 className={styles.successTitle}>Client Added Successfully</h2>
-          <p className="text-caption">{done.user ? userName(done.user) : "The user"} is now enrolled as a client.</p>
-          <div className={styles.successFacts}>
-            <div>
-              <span className={styles.pairLabel}>Plan</span>
-              <span className={styles.pairValue}>{done.plan?.name ?? "—"}</span>
-            </div>
-            <div>
-              <span className={styles.pairLabel}>Coach</span>
-              <span className={styles.pairValue}>{done.coach ? coachName(done.coach) : "—"}</span>
-            </div>
-            <div>
-              <span className={styles.pairLabel}>Payment</span>
-              <span className={styles.pairValue}>
-                {inr(price.amountReceived)} · {methodLabel(done.method)}
+      <GlassCard className={styles.success}>
+        <CheckCircle2 size={40} className={styles.successIcon} aria-hidden="true" />
+        <h2 className={styles.successTitle}>Client Added Successfully</h2>
+        <p className="text-caption">{done.user ? userName(done.user) : "The user"} is now enrolled as a client.</p>
+        <div className={styles.successFacts}>
+          <div>
+            <span className={styles.pairLabel}>Plan</span>
+            <span className={styles.pairValue}>{done.plan?.name ?? "—"}</span>
+          </div>
+          <div>
+            <span className={styles.pairLabel}>Coach</span>
+            <span className={styles.pairValue}>{done.coach ? coachName(done.coach) : "—"}</span>
+          </div>
+          <div>
+            <span className={styles.pairLabel}>Payment</span>
+            <span className={styles.pairValue}>
+              {inr(price.amountReceived)} · {methodLabel(done.method)}
+            </span>
+            {done.coupon && (
+              <span className="text-caption">
+                {done.coupon.code} · {price.discountPercent}% off
               </span>
-              {done.coupon && (
-                <span className="text-caption">
-                  {done.coupon.code} · {price.discountPercent}% off
-                </span>
-              )}
-            </div>
+            )}
           </div>
-          <div className={styles.successActions}>
-            <Button variant="primary" onClick={() => done.user && navigate(`/users/clients/${done.user.id}`)}>
-              View Client
-            </Button>
-            <Button variant="secondary" onClick={startOver}>
-              Add Another Client
-            </Button>
-            <Button variant="ghost" onClick={() => navigate("/users/clients")}>
-              Back to Clients
-            </Button>
-          </div>
-        </GlassCard>
-      </>
+        </div>
+        <div className={styles.successActions}>
+          <Button variant="primary" onClick={() => done.user && navigate(`/users/clients/${done.user.id}`)}>
+            View Client
+          </Button>
+          <Button variant="secondary" onClick={startOver}>
+            Add Another Client
+          </Button>
+          <Button variant="ghost" onClick={() => navigate("/users/clients")}>
+            Back to Clients
+          </Button>
+        </div>
+      </GlassCard>
     );
   }
 
   if (data.loading) {
     return (
-      <>
-        {header}
-        <GlassCard>
-          <SkeletonForm fields={4} />
-        </GlassCard>
-      </>
+      <GlassCard>
+        <SkeletonForm fields={4} />
+      </GlassCard>
     );
   }
   if (data.error) {
-    return (
-      <>
-        {header}
-        <ErrorState description="We couldn't load plans, coaches and coupons." onRetry={data.retry} />
-      </>
-    );
+    return <ErrorState description="We couldn't load plans, coaches and coupons." onRetry={data.retry} />;
   }
 
   return (
     <>
-      {header}
-
-      <ol className={styles.stepper} aria-label="Progress">
-        {STEPS.map((label, i) => {
-          const done = i < step;
-          const current = i === step;
-          return (
-            <li key={label} className={styles.stepItem}>
-              <button
-                type="button"
-                className={cn(styles.stepButton, current && styles.stepCurrent, done && styles.stepDone)}
-                aria-current={current ? "step" : undefined}
-                disabled={!reachable(i)}
-                onClick={() => setStep(i as StepIndex)}
-              >
-                <span className={styles.stepDot}>{done ? <Check size={12} strokeWidth={3} /> : i + 1}</span>
-                <span>{label}</span>
-              </button>
-              {i < STEPS.length - 1 && <span className={cn(styles.stepLine, done && styles.stepLineDone)} aria-hidden="true" />}
-            </li>
-          );
-        })}
-      </ol>
+      <Stepper steps={STEPS} step={step} reachable={reachable} onSelect={(s) => setStep(s as StepIndex)} />
 
       <div className={cn(styles.layout, step === 3 && styles.layoutFull)}>
         <GlassCard className={styles.main}>
@@ -195,11 +229,9 @@ export function AddClientPage() {
           <div className={styles.footer}>
             <span className="text-caption">{!valid && step < 3 ? "Complete the required fields to continue." : ""}</span>
             <div className={styles.footerActions}>
-              {step > 0 && (
-                <Button variant="ghost" icon={<ArrowLeft size={15} />} onClick={() => setStep((step - 1) as StepIndex)}>
-                  Back
-                </Button>
-              )}
+              <Button variant="ghost" icon={<ArrowLeft size={15} />} onClick={() => (step === 0 ? onExit() : setStep((step - 1) as StepIndex))}>
+                Back
+              </Button>
               {step < 3 ? (
                 <Button variant="primary" disabled={!valid} onClick={() => setStep((step + 1) as StepIndex)}>
                   Continue <ArrowRight size={15} />

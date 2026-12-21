@@ -513,7 +513,7 @@ function ReviewSection({ title, onEdit, children }: { title: string; onEdit: () 
 
 // --- shared bits ----------------------------------------------------------------------
 
-function StepHeading({ title, helper }: { title: string; helper: string }) {
+export function StepHeading({ title, helper }: { title: string; helper: string }) {
   return (
     <div className={styles.stepHeading}>
       <h2 className="text-title">{title}</h2>
