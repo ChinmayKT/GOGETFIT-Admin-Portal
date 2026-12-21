@@ -21,4 +21,25 @@ describe("usePagedQuery", () => {
     expect(result.current.rows).toEqual(["only-ab"]);
     expect(result.current.total).toBe(1);
   });
+
+  it("refresh reloads without the loading state, so the table never blinks; retry still shows it", async () => {
+    let answer: (rows: string[]) => void = () => {};
+    const fetcher = () => new Promise<{ rows: string[]; total: number }>((resolve) => {
+      answer = (rows) => resolve({ rows, total: rows.length });
+    });
+    const { result } = renderHook(() => usePagedQuery(fetcher, {}));
+    await act(async () => answer(["off"]));
+    expect(result.current.loading).toBe(false);
+
+    act(() => result.current.refresh());
+    expect(result.current.loading).toBe(false);
+    expect(result.current.rows).toEqual(["off"]);
+    await act(async () => answer(["on"]));
+    expect(result.current.rows).toEqual(["on"]);
+
+    act(() => result.current.retry());
+    expect(result.current.loading).toBe(true);
+    await act(async () => answer(["on"]));
+    expect(result.current.loading).toBe(false);
+  });
 });

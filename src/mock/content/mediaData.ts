@@ -10,11 +10,6 @@ interface AssetSeed {
 }
 
 const SEEDS: AssetSeed[] = [
-  { fileName: "banner-summer-sale.jpg", category: "Images", module: "Banners" },
-  { fileName: "banner-new-year-challenge.jpg", category: "Images", module: "Banners" },
-  { fileName: "banner-coach-launch.png", category: "Images", module: "Banners" },
-  { fileName: "banner-store-clearance.jpg", category: "Images", module: "Banners" },
-  { fileName: "banner-referral-program.png", category: "Images", module: "Banners" },
   { fileName: "coach-karthik-profile.jpg", category: "Images", module: "Coaches" },
   { fileName: "coach-priya-profile.jpg", category: "Images", module: "Coaches" },
   { fileName: "coach-ananya-profile.jpg", category: "Images", module: "Coaches" },

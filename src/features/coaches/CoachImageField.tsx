@@ -21,6 +21,9 @@ interface CoachImageFieldProps {
   disabled?: boolean;
   /** Replaces the default size/format line under the control. */
   hint?: string;
+  /** A "cover" other than the coach header's 3:1 (width / height), and its exported width. */
+  aspect?: number;
+  outputWidth?: number;
 }
 
 /**
@@ -51,6 +54,8 @@ export function CoachImageField({
   onRemove,
   disabled,
   hint,
+  aspect = 3,
+  outputWidth = 1500,
 }: CoachImageFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -64,7 +69,7 @@ export function CoachImageField({
       <p className="text-label" style={{ fontWeight: 600, marginBottom: 10 }}>{label}</p>
       <div
         style={{
-          aspectRatio: isAvatar ? "1 / 1" : COVER_ASPECT_RATIO,
+          aspectRatio: isAvatar ? "1 / 1" : aspect === 3 ? COVER_ASPECT_RATIO : String(aspect),
           width: isAvatar ? 120 : "100%",
           borderRadius: isAvatar ? "50%" : "var(--radius-lg)",
           overflow: "hidden",
@@ -148,9 +153,9 @@ export function CoachImageField({
       <ImageCropDialog
         file={cropping}
         title={`Adjust ${label}`}
-        aspect={isAvatar ? 1 : 3}
+        aspect={isAvatar ? 1 : aspect}
         round={isAvatar}
-        outputWidth={isAvatar ? 800 : 1500}
+        outputWidth={isAvatar ? 800 : outputWidth}
         onCancel={() => setCropping(null)}
         onApply={(cropped) => {
           setCropping(null);

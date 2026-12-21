@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { Checkbox } from "../forms/Checkbox";
 import { SkeletonTable } from "../feedback/Skeleton";
 import { EmptyState } from "../feedback/EmptyState";
@@ -41,6 +41,10 @@ interface DataTableProps<T> {
    * counting across pages. 0 for unpaginated tables.
    */
   rowOffset?: number;
+  /** Leave out the SL NO column, for tables whose own first column numbers the rows. */
+  hideSerial?: boolean;
+  /** Extra attributes for a row's <tr>, e.g. drag-and-drop handlers. */
+  rowProps?: (row: T, index: number) => HTMLAttributes<HTMLTableRowElement>;
 }
 
 export function DataTable<T>({
@@ -62,6 +66,8 @@ export function DataTable<T>({
   onSortChange,
   rowActions,
   rowOffset = 0,
+  rowProps,
+  hideSerial,
 }: DataTableProps<T>) {
   if (loading) {
     return (
@@ -110,7 +116,7 @@ export function DataTable<T>({
           <thead>
             <tr>
               {/* Every table's first column: the row's serial number. */}
-              <th className={styles.serialCell}>SL NO</th>
+              {!hideSerial && <th className={styles.serialCell}>SL NO</th>}
               {selectable && (
                 <th className={styles.checkboxCell}>
                   <Checkbox checked={allSelected} onChange={toggleAll} />
@@ -141,8 +147,9 @@ export function DataTable<T>({
                   key={id}
                   className={cn(onRowClick && styles.clickable)}
                   onClick={() => onRowClick?.(row)}
+                  {...rowProps?.(row, index)}
                 >
-                  <td className={styles.serialCell}>{rowOffset + index + 1}</td>
+                  {!hideSerial && <td className={styles.serialCell}>{rowOffset + index + 1}</td>}
                   {selectable && (
                     <td className={styles.checkboxCell} onClick={(e) => e.stopPropagation()}>
                       <Checkbox checked={selectedIds?.has(id) ?? false} onChange={() => toggleRow(id)} />

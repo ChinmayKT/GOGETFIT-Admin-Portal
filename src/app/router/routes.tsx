@@ -43,7 +43,6 @@ import { ArticleListPage } from "../../features/content/ArticleListPage";
 import { ArticleFormPage } from "../../features/content/ArticleFormPage";
 import { BannerListPage } from "../../features/content/BannerListPage";
 import { BannerFormPage } from "../../features/content/BannerFormPage";
-import { BannerViewPage } from "../../features/content/BannerViewPage";
 import { MediaLibraryPage } from "../../features/content/MediaLibraryPage";
 import { GogetfitPlansPage } from "../../features/content/GogetfitPlansPage";
 import { GogetfitPlanFormPage } from "../../features/content/GogetfitPlanFormPage";
@@ -150,7 +149,6 @@ export const router = createBrowserRouter([
       { path: "content/articles/:id/edit", element: <ArticleFormPage /> },
       { path: "content/banners", element: <BannerListPage /> },
       { path: "content/banners/new", element: <BannerFormPage /> },
-      { path: "content/banners/:id", element: <BannerViewPage /> },
       { path: "content/banners/:id/edit", element: <BannerFormPage /> },
       { path: "content/faqs", element: <FaqListPage /> },
       { path: "content/faqs/new", element: <FaqFormPage /> },
