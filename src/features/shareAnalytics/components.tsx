@@ -73,11 +73,12 @@ interface KpiCardProps {
   textValue?: boolean;
   /** App Selected, the primary KPI: value and icon in its green. */
   primary?: boolean;
+  className?: string;
 }
 
-export function KpiCard({ icon, label, value, info, delta, inverse, foot, textValue, primary }: KpiCardProps) {
+export function KpiCard({ icon, label, value, info, delta, inverse, foot, textValue, primary, className }: KpiCardProps) {
   return (
-    <GlassCard padding="sm" className={cn(styles.kpi, primary && styles.kpiPrimary)} data-testid={`kpi-${label}`}>
+    <GlassCard padding="sm" className={cn(styles.kpi, primary && styles.kpiPrimary, className)} data-testid={`kpi-${label}`}>
       <span className={styles.kpiIcon} aria-hidden="true">
         {icon}
       </span>

@@ -1,0 +1,125 @@
+/*
+ * App Analytics - only what the shared analytics styles
+ * (shareAnalytics/ShareAnalytics.module.css) do not already provide.
+ */
+
+/* Four cards in one row on desktop, two on tablet, one on narrow screens. */
+.kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 1200px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .kpis { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* MAU: the headline card, outlined in the portal's orange. */
+.kpiHero {
+  border-color: rgba(255, 106, 0, 0.45);
+  background: linear-gradient(180deg, var(--ggf-orange-dim), transparent 70%), var(--glass-fill);
+}
+
+/* Title and the DAU / WAU / MAU switch: side by side, the switch wraps below on narrow screens. */
+.trendPanel > :first-child {
+  flex-wrap: wrap;
+  row-gap: var(--space-3);
+}
+
+.donut {
+  display: flex;
+  align-items: center;
+  min-height: 300px;
+}
+.donut > * {
+  width: 100%;
+}
+
+/* Key Highlights */
+.highlights {
+  margin-bottom: var(--space-4);
+}
+.highlightsTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-medium);
+  margin-bottom: var(--space-4);
+}
+.highlightsTitle > svg {
+  color: var(--ggf-orange);
+}
+.highlightGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.highlight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2) var(--space-5);
+  border-left: 1px solid var(--glass-border);
+}
+.highlight:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+.highlightIcon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ggf-orange);
+  background: var(--ggf-orange-dim);
+}
+.highlightText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.highlightValue {
+  font-size: var(--fs-numeric);
+  line-height: 1.15;
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.highlightLabel {
+  font-size: var(--fs-label);
+  color: var(--text-secondary);
+}
+@media (max-width: 1200px) {
+  .highlightGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-4);
+  }
+  .highlight:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+@media (max-width: 560px) {
+  .highlightGrid { grid-template-columns: minmax(0, 1fr); }
+  .highlight {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+/* The trend's empty state keeps the chart's height, so the layout does not jump. */
+.chartEmpty {
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.highlightsUnavailable {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-body);
+}
