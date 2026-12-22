@@ -4,7 +4,7 @@ import {
   Dumbbell, Trophy, Gift, Ruler, FileText, Image, HelpCircle, Quote, Folder,
   Package, Boxes, ShoppingCart, Ticket, Bell, BarChart3, UserCog, ShieldCheck, History,
   Settings, ToggleLeft, Handshake, Clapperboard, PhoneCall,
-  Wallet, CreditCard, ArrowLeftRight, RotateCcw, TrendingUp, RefreshCw, Crown, Tag,
+  Wallet, CreditCard, ArrowLeftRight, RotateCcw, TrendingUp, RefreshCw, Crown, Tag, ChartLine,
 } from "lucide-react";
 import logo from "../../assets/brand/gogetfit-logo-transparent.png";
 import favicon from "../../assets/brand/favicon.png";
@@ -28,6 +28,7 @@ const ICONS: Record<string, typeof LayoutDashboard> = {
   "/users/clients": UserCheck,
   "/coaches": Award,
   "/ambassadors": Handshake,
+  "/ambassador-analytics": ChartLine,
   "/assignments": Link2,
   "/nutrition/freediets": Utensils,
   "/nutrition/foods": Apple,

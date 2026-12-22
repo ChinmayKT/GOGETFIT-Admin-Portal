@@ -13,6 +13,7 @@ const BUILT = [
   "/fitness/workouts",
   "/fitness/intro-videos",
   "/content/talks",
+  "/ambassador-analytics",
   "/content/banners",
   "/content/faqs",
   "/content/quotes",

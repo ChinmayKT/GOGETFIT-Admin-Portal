@@ -50,6 +50,8 @@ export interface ReferralOrder {
   paymentId: string | null;
   gatewayReference: string | null;
   paymentStatus: ReferralPaymentStatus;
+  /** The order's state: active, notStarted, stopped or cancelled (deleted). */
+  enrollmentStatus?: "active" | "notStarted" | "stopped" | "cancelled";
   /** 'simulated' until a payment gateway exists: the app's own purchase call marked it paid. */
   paymentVerification: "simulated" | "gateway";
   referralStatus: ReferralStatus;

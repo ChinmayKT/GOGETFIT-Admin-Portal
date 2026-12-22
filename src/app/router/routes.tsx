@@ -29,6 +29,7 @@ import { IntroVideoListPage } from "../../features/introVideos/IntroVideoListPag
 import { IntroVideoFormPage } from "../../features/introVideos/IntroVideoFormPage";
 import { TalksListPage } from "../../features/talks/TalksListPage";
 import { TalkFormPage } from "../../features/talks/TalkFormPage";
+import { AmbassadorAnalyticsPage } from "../../features/ambassadorAnalytics/AmbassadorAnalyticsPage";
 import { ChallengeListPage } from "../../features/challenges/ChallengeListPage";
 import { ChallengeFormPage } from "../../features/challenges/ChallengeFormPage";
 import { ChallengeDetailPage } from "../../features/challenges/ChallengeDetailPage";
@@ -105,6 +106,7 @@ export const router = createBrowserRouter([
 
       { path: "ambassadors", element: <AmbassadorListPage /> },
       { path: "ambassadors/:id", element: <AmbassadorDetailPage /> },
+      { path: "ambassador-analytics", element: <AmbassadorAnalyticsPage /> },
       { path: "coaches", element: <CoachListPage /> },
       { path: "coaches/new", element: <CoachFormPage /> },
       { path: "coaches/:id", element: <CoachDetailPage /> },
