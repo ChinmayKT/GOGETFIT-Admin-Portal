@@ -23,10 +23,12 @@ import {
   listBanners,
   updateBanner,
   uploadBannerImage,
+  uploadBannerMedia,
 } from "../../api/banners";
 import { CoachImageField } from "../coaches/CoachImageField";
-import { BANNER_DESTINATIONS, type BannerDestinationChoice, type BannerInput } from "../../types/content";
+import { BANNER_DESTINATIONS, BANNER_MEDIA_TYPES, type BannerDestinationChoice, type BannerInput, type BannerMediaType } from "../../types/content";
 import { BannerTalkPicker } from "./BannerTalkPicker";
+import { BannerMediaField } from "./BannerMediaField";
 import styles from "../users/UserFormPage.module.css";
 import segment from "../users/AddUserPage.module.css";
 import { cn } from "../../utils/cn";
@@ -54,7 +56,9 @@ type Errors = Partial<Record<keyof FormState | "image", string>>;
 
 const EMPTY: FormState = { name: "", isActive: true, isAlwaysVisible: false, startDate: "", endDate: "", displayOrder: "", destination: "none", targetId: "" };
 
-export function validateBannerForm(form: FormState, hasImage: boolean): Errors {
+const MEDIA_NOUN: Record<BannerMediaType, string> = { image: "image", gif: "GIF", video: "video" };
+
+export function validateBannerForm(form: FormState, hasImage: boolean, mediaType: BannerMediaType = "image"): Errors {
   const errors: Errors = {};
   if (!form.name.trim()) errors.name = "Banner name is required";
   else if (form.name.trim().length > 100) errors.name = "At most 100 characters";
@@ -67,7 +71,7 @@ export function validateBannerForm(form: FormState, hasImage: boolean): Errors {
   if (!/^\d+$/.test(form.displayOrder.trim()) || order < 1 || order > 10000) errors.displayOrder = "Enter a whole number from 1 to 10000";
   const target = TARGET[form.destination];
   if (target && !form.targetId) errors.targetId = target === "Talk" ? "Choose a video" : `Choose a ${target.toLowerCase()}`;
-  if (!hasImage) errors.image = "A banner image is required";
+  if (!hasImage) errors.image = `A banner ${MEDIA_NOUN[mediaType]} is required`;
   return errors;
 }
 
@@ -95,6 +99,11 @@ export function BannerFormPage() {
   const [initial, setInitial] = useState<FormState>(EMPTY);
   const [savedImage, setSavedImage] = useState<string | null>(null);
   const [pendingImage, setPendingImage] = useState<File | null>(null);
+  // The media type chosen, and the one the saved file is. A file only counts
+  // for the type it was picked for.
+  const [mediaType, setMediaType] = useState<BannerMediaType>("image");
+  const [savedMediaType, setSavedMediaType] = useState<BannerMediaType>("image");
+  const savedForType = savedMediaType === mediaType ? savedImage : null;
   const [loading, setLoading] = useState(isEdit);
   const [loadError, setLoadError] = useState<"notFound" | "failed" | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -122,6 +131,8 @@ export function BannerFormPage() {
           setForm(loaded);
           setInitial(loaded);
           setSavedImage(b.imageUrl);
+          setSavedMediaType(b.mediaType ?? "image");
+          setMediaType(b.mediaType ?? "image");
           setLoading(false);
         })
         .catch((cause) => {
@@ -163,6 +174,18 @@ export function BannerFormPage() {
     setErrors((e) => ({ ...e, startDate: undefined, endDate: undefined }));
   }
 
+  function chooseMediaType(next: BannerMediaType) {
+    if (next === mediaType) return;
+    // A file picked for the old type never uploads as the new one; the saved
+    // media stays until a file of the new type replaces it on save.
+    setMediaType(next);
+    setPendingImage(null);
+    setErrors((e) => ({ ...e, image: undefined }));
+  }
+
+  const upload = (bannerId: string, file: File) =>
+    mediaType === "image" ? uploadBannerImage(bannerId, file) : uploadBannerMedia(bannerId, mediaType, file);
+
   function setDestination(destination: BannerDestinationChoice) {
     // A coach or talk chosen for the old destination never travels with the new one.
     setForm((f) => ({ ...f, destination, targetId: "" }));
@@ -170,7 +193,7 @@ export function BannerFormPage() {
   }
 
   async function handleSubmit() {
-    const next = validateBannerForm(form, Boolean(pendingImage || savedImage));
+    const next = validateBannerForm(form, Boolean(pendingImage || savedForType), mediaType);
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -186,11 +209,11 @@ export function BannerFormPage() {
         if (Object.keys(patch).length > 0) await updateBanner(id, patch);
         if (pendingImage) {
           try {
-            await uploadBannerImage(id, pendingImage);
+            await upload(id, pendingImage);
           } catch (cause) {
-            // The details are saved; the old image stays until a new one uploads.
+            // The details are saved; the old media stays until a new one uploads.
             setInitial(form);
-            setFormError(message(cause, "Banner details saved, but the new image could not be uploaded. The previous image is kept - try again."));
+            setFormError(message(cause, `Banner details saved, but the new ${MEDIA_NOUN[mediaType]} could not be uploaded. The previous ${MEDIA_NOUN[savedMediaType]} is kept - try again.`));
             return;
           }
         }
@@ -198,11 +221,11 @@ export function BannerFormPage() {
       } else {
         const created = await createBanner(toInput(form));
         try {
-          await uploadBannerImage(created.id, pendingImage!);
+          await upload(created.id, pendingImage!);
         } catch (cause) {
-          // Never leave a banner without its image: undo the create and let the admin retry.
+          // Never leave a banner without its media: undo the create and let the admin retry.
           await deleteBanner(created.id).catch(() => undefined);
-          setFormError(message(cause, "The image could not be uploaded, so the banner was not created. Please try again."));
+          setFormError(message(cause, `The ${MEDIA_NOUN[mediaType]} could not be uploaded, so the banner was not created. Please try again.`));
           return;
         }
         show("Banner created");
@@ -248,21 +271,45 @@ export function BannerFormPage() {
       {header}
       <div className={styles.sections}>
         <GlassCard>
-          <p className="text-title" style={{ marginBottom: 16 }}>Banner Image</p>
-          <CoachImageField
-            label="Banner Image"
-            shape="cover"
-            aspect={BANNER_ASPECT}
-            outputWidth={BANNER_OUTPUT_WIDTH}
-            jpeg
-            imageUrl={pendingPreview ?? resolveMediaUrl(savedImage)}
-            error={errors.image}
-            hint={IMAGE_HINT}
-            onSelect={(file) => { setPendingImage(file); setErrors((e) => ({ ...e, image: undefined })); }}
-            onRemove={() => { setPendingImage(null); if (!pendingImage) setSavedImage(null); }}
-          />
+          <p className="text-title" style={{ marginBottom: 16 }}>Banner Media</p>
+          <div style={{ maxWidth: 260, marginBottom: 16 }}>
+            <Field label="Banner Media Type" required>
+              <Select
+                aria-label="Banner Media Type"
+                value={mediaType}
+                onChange={(e) => chooseMediaType(e.target.value as BannerMediaType)}
+                options={BANNER_MEDIA_TYPES}
+              />
+            </Field>
+          </div>
+          {mediaType === "image" ? (
+            <CoachImageField
+              label="Banner Image"
+              shape="cover"
+              aspect={BANNER_ASPECT}
+              outputWidth={BANNER_OUTPUT_WIDTH}
+              jpeg
+              imageUrl={pendingPreview ?? resolveMediaUrl(savedForType)}
+              error={errors.image}
+              hint={IMAGE_HINT}
+              onSelect={(file) => { setPendingImage(file); setErrors((e) => ({ ...e, image: undefined })); }}
+              onRemove={() => { setPendingImage(null); if (!pendingImage) setSavedImage(null); }}
+            />
+          ) : (
+            <BannerMediaField
+              type={mediaType}
+              file={pendingImage}
+              savedUrl={resolveMediaUrl(savedForType)}
+              error={errors.image}
+              onSelect={setPendingImage}
+              onError={(problem) => setErrors((e) => ({ ...e, image: problem ?? undefined }))}
+            />
+          )}
           {pendingImage && savedImage && (
-            <p className="text-caption" style={{ marginTop: 6 }}>The new image replaces the current one when you save.</p>
+            <p className="text-caption" style={{ marginTop: 6 }}>The new {MEDIA_NOUN[mediaType]} replaces the current {MEDIA_NOUN[savedMediaType]} when you save.</p>
+          )}
+          {!pendingImage && savedImage && !savedForType && (
+            <p className="text-caption" style={{ marginTop: 6 }}>Upload {mediaType === "image" ? "an" : "a"} {MEDIA_NOUN[mediaType]} - it replaces the current {MEDIA_NOUN[savedMediaType]} when you save.</p>
           )}
         </GlassCard>
 

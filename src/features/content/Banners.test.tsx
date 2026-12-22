@@ -6,15 +6,20 @@ import { BannerFormPage, validateBannerForm } from "./BannerFormPage";
 import { ToastProvider } from "../../components/feedback/ToastProvider";
 import { tokenStore, setUnauthorizedHandler } from "../../api/client";
 import { cropToBlob, loadImage } from "../../components/media/cropImage";
+import { readVideoSeconds } from "../../components/media/videoDuration";
 
 // jsdom cannot decode images or draw on a canvas; the crop passes the bytes through.
 vi.mock("../../components/media/cropImage", () => ({ loadImage: vi.fn(), cropToBlob: vi.fn() }));
+// jsdom cannot play video: the length a real browser would read is given per test.
+vi.mock("../../components/media/videoDuration", () => ({ readVideoSeconds: vi.fn() }));
 let lastPicked: File | null = null;
 
 const banner = (overrides: Record<string, unknown> = {}) => ({
   id: "b1",
   name: "Diwali offer",
   imageUrl: "http://10.0.2.2:3000/uploads/banners/b1/a.jpg",
+  mediaType: "image",
+  mediaDurationSeconds: null,
   isActive: true,
   isAlwaysVisible: false,
   isLive: true,
@@ -306,8 +311,8 @@ describe("Banner form", () => {
           : ok(page([banner()], 4)));
     const router = renderAt("/content/banners/new");
     await waitFor(() => expect((screen.getByLabelText(/Display Order/) as HTMLInputElement).value).toBe("5"));
-    const titles = screen.getAllByText(/^Banner (Image|Details)$/, { selector: "p.text-title" }).map((e) => e.textContent);
-    expect(titles).toEqual(["Banner Image", "Banner Details"]); // upload first, then details
+    const titles = screen.getAllByText(/^Banner (Media|Details)$/, { selector: "p.text-title" }).map((e) => e.textContent);
+    expect(titles).toEqual(["Banner Media", "Banner Details"]); // upload first, then details
     const empty = screen.getByRole("img", { name: "No banner image" });
     expect((empty.parentElement as HTMLElement).style.aspectRatio).toContain(String(849 / 450));
 
@@ -340,6 +345,95 @@ describe("Banner form", () => {
     expect(await screen.findByText("Image is larger than the 5 MB limit")).toBeTruthy();
     expect(writes()).toEqual(["POST /admin/banners", "PUT /admin/banners/new1/image", "DELETE /admin/banners/new1"]);
     expect(router.state.location.pathname).toBe("/content/banners/new");
+  });
+
+  describe("GIF and video media", () => {
+    const gifFile = () => new File([new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61])], "promo.gif", { type: "image/gif" });
+    const mp4File = () => new File([new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70])], "promo.mp4", { type: "video/mp4" });
+    const choose = (file: File, label: string) => fireEvent.change(screen.getByLabelText(label), { target: { files: [file] } });
+    const createStub = () =>
+      stubFetch((_url, method) =>
+        method === "POST" ? ok({ banner: banner({ id: "new1", imageUrl: null }) }, 201)
+          : method === "PUT" ? ok({ banner: banner({ id: "new1" }) })
+            : ok(page([banner()], 4)));
+
+    it("offers Image, GIF and Video; Image keeps the crop field", async () => {
+      stubFetch(() => ok(page([])));
+      renderAt("/content/banners/new");
+      const select = screen.getByLabelText("Banner Media Type") as HTMLSelectElement;
+      expect([...select.options].map((o) => o.textContent)).toEqual(["Image", "GIF", "Video"]);
+      expect(select.value).toBe("image");
+      expect(screen.getByLabelText("Banner Image file")).toBeTruthy();
+    });
+
+    it("uploads a GIF as is - no crop - with an animated preview", async () => {
+      createStub();
+      renderAt("/content/banners/new");
+      fill("Banner Media Type", "gif");
+      expect(screen.queryByLabelText("Banner Image file")).toBeNull();
+      const file = gifFile();
+      choose(file, "Banner GIF file");
+      const preview = await screen.findByAltText("Banner GIF preview");
+      expect(preview.getAttribute("src")).toBe("blob:preview");
+      expect(vi.mocked(cropToBlob)).not.toHaveBeenCalled();
+      fillDetails();
+      fireEvent.click(screen.getByRole("button", { name: "Create Banner" }));
+      await waitFor(() => expect(writes()).toEqual(["POST /admin/banners", "PUT /admin/banners/new1/media?type=gif"]));
+      expect(captured.find((c) => c.method === "PUT")!.file).toBe(file);
+    });
+
+    it("takes a 3-5 s MP4 with a playable muted preview; refuses other lengths and types", async () => {
+      createStub();
+      renderAt("/content/banners/new");
+      fill("Banner Media Type", "video");
+
+      vi.mocked(readVideoSeconds).mockResolvedValueOnce(7.2);
+      choose(mp4File(), "Banner MP4 video file");
+      expect(await screen.findByText("A banner video must be 3 to 5 seconds long (this one is 7.2 s).")).toBeTruthy();
+      expect(screen.queryByLabelText("Banner video preview")).toBeNull();
+
+      choose(gifFile(), "Banner MP4 video file");
+      expect(await screen.findByText("Choose a MP4 video file.")).toBeTruthy();
+
+      vi.mocked(readVideoSeconds).mockResolvedValueOnce(4);
+      const file = mp4File();
+      choose(file, "Banner MP4 video file");
+      const preview = (await screen.findByLabelText("Banner video preview")) as HTMLVideoElement;
+      expect(preview.muted).toBe(true);
+      expect(preview.loop).toBe(true);
+      expect(preview.controls).toBe(true);
+
+      fillDetails();
+      fireEvent.click(screen.getByRole("button", { name: "Create Banner" }));
+      await waitFor(() => expect(writes()).toEqual(["POST /admin/banners", "PUT /admin/banners/new1/media?type=video"]));
+      expect(captured.find((c) => c.method === "PUT")!.file).toBe(file);
+    });
+
+    it("requires media of the chosen type; switching type drops a file picked for the other", async () => {
+      stubFetch(() => ok(page([])));
+      renderAt("/content/banners/new");
+      fill("Banner Media Type", "gif");
+      choose(gifFile(), "Banner GIF file");
+      await screen.findByAltText("Banner GIF preview");
+      fill("Banner Media Type", "video");
+      fireEvent.click(screen.getByRole("button", { name: "Create Banner" }));
+      expect(await screen.findByText("A banner video is required")).toBeTruthy();
+      expect(writes()).toEqual([]);
+    });
+
+    it("editing loads the saved video; a new image must be uploaded to switch to Image", async () => {
+      const saved = banner({ mediaType: "video", mediaDurationSeconds: 4, imageUrl: "http://10.0.2.2:3000/uploads/banners/b1/v.mp4" });
+      stubFetch((_url, method) => (method === "GET" ? ok({ banner: saved }) : ok({ banner: saved })));
+      renderAt("/content/banners/b1/edit");
+      await waitFor(() => expect((screen.getByLabelText("Banner Media Type") as HTMLSelectElement).value).toBe("video"));
+      expect((screen.getByLabelText("Banner video preview") as HTMLVideoElement).getAttribute("src")).toContain("/uploads/banners/b1/v.mp4");
+
+      fill("Banner Media Type", "image");
+      expect(screen.getByText("Upload an image - it replaces the current video when you save.")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: /Save|Update/ }));
+      expect(await screen.findByText("A banner image is required")).toBeTruthy();
+      expect(writes()).toEqual([]);
+    });
   });
 
   it("requires an image and the fields before calling the server", async () => {

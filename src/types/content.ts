@@ -41,11 +41,24 @@ export const BANNER_DESTINATIONS: { value: BannerDestinationChoice; label: strin
 ];
 
 /** A Home carousel banner as /api/admin/banners returns it. Dates are calendar days (yyyy-mm-dd), both inclusive. */
+export type BannerMediaType = "image" | "gif" | "video";
+
+export const BANNER_MEDIA_TYPES: { value: BannerMediaType; label: string }[] = [
+  { value: "image", label: "Image" },
+  { value: "gif", label: "GIF" },
+  { value: "video", label: "Video" },
+];
+
 export interface Banner {
   id: string;
   /** Admin-only reference; the app shows just the image. */
   name: string;
+  /** The banner's media - image, GIF or video (see mediaType). */
   imageUrl: string | null;
+  /** "image" for every banner saved before GIF and video. */
+  mediaType: BannerMediaType;
+  /** A video's length; null otherwise. */
+  mediaDurationSeconds: number | null;
   isActive: boolean;
   /** Shown whenever it is active - no dates. False = a date range (also every banner saved before this existed). */
   isAlwaysVisible: boolean;

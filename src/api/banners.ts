@@ -54,6 +54,14 @@ export async function deleteBanner(id: string): Promise<void> {
   await apiRequest(`/admin/banners/${id}`, { method: "DELETE" });
 }
 
+/** A video banner is 3 to 5 seconds long (the server checks it too). */
+export const BANNER_VIDEO_SECONDS = { min: 3, max: 5 };
+
+/** A GIF or an MP4, uploaded as is (no crop) - its bytes must match [type]. */
+export async function uploadBannerMedia(id: string, type: "gif" | "video", file: Blob): Promise<Banner> {
+  return (await apiRequest<One>(`/admin/banners/${id}/media?type=${type}`, { method: "PUT", file })).banner;
+}
+
 export async function uploadBannerImage(id: string, file: Blob): Promise<Banner> {
   return (await apiRequest<One>(`/admin/banners/${id}/image`, { method: "PUT", file })).banner;
 }

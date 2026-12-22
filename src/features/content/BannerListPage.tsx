@@ -165,6 +165,14 @@ export function BannerListPage() {
       render: (b) => {
         const box = { width: 76, aspectRatio: "849 / 450", borderRadius: 6, overflow: "hidden", background: "var(--glass-fill-bright)", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, border: 0 } as const;
         if (!b.imageUrl) return <div style={box}><ImageIcon size={16} color="var(--text-muted)" aria-label="No image" /></div>;
+        // A video plays muted in its cell; a click on the row opens the editor.
+        if (b.mediaType === "video") {
+          return (
+            <div style={box}>
+              <video src={resolveMediaUrl(b.imageUrl) ?? undefined} aria-label={`${b.name} video`} muted loop autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            </div>
+          );
+        }
         // The image opens full screen; the rest of the row opens the editor.
         return (
           <button type="button" style={{ ...box, cursor: "zoom-in" }} aria-label={`View ${b.name} full screen`}
