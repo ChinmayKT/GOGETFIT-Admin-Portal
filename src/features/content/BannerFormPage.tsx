@@ -31,7 +31,7 @@ import styles from "../users/UserFormPage.module.css";
 import segment from "../users/AddUserPage.module.css";
 import { cn } from "../../utils/cn";
 
-const IMAGE_HINT = "Recommended 1698 × 900 px (849:450, the app's banner shape). JPEG, PNG or WEBP. You can position and zoom before saving.";
+const IMAGE_HINT = "Recommended 1698 × 900 px (849:450, the app's banner shape). JPEG, PNG or WEBP - saved as JPEG so the app loads it fast. You can position and zoom before saving.";
 const LIST = "/content/banners";
 
 /** Which destinations open one record, and what the picker is called. */
@@ -254,6 +254,7 @@ export function BannerFormPage() {
             shape="cover"
             aspect={BANNER_ASPECT}
             outputWidth={BANNER_OUTPUT_WIDTH}
+            jpeg
             imageUrl={pendingPreview ?? resolveMediaUrl(savedImage)}
             error={errors.image}
             hint={IMAGE_HINT}

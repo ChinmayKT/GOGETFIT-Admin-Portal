@@ -15,6 +15,8 @@ interface ImageCropDialogProps {
   round?: boolean;
   /** Largest width the result is encoded at (never upscaled beyond the source). */
   outputWidth: number;
+  /** Always encode JPEG (photos shown on a dark card): a PNG banner is ~10x heavier. */
+  jpeg?: boolean;
   onCancel: () => void;
   onApply: (cropped: File) => void;
 }
@@ -36,7 +38,7 @@ interface Offset {
  * image always covers the whole frame, so there are never empty edges. Only the
  * framed area is uploaded.
  */
-export function ImageCropDialog({ file, title, aspect, round, outputWidth, onCancel, onApply }: ImageCropDialogProps) {
+export function ImageCropDialog({ file, title, aspect, round, outputWidth, jpeg, onCancel, onApply }: ImageCropDialogProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [image, setImage] = useState<LoadedImage | null>(null);
   const [src, setSrc] = useState<string | null>(null);
@@ -172,7 +174,7 @@ export function ImageCropDialog({ file, title, aspect, round, outputWidth, onCan
         width,
         height,
       };
-      const blob = await cropToBlob(image, area, outputWidth, file.type);
+      const blob = await cropToBlob(image, area, outputWidth, jpeg ? "image/jpeg" : file.type);
       const extension = blob.type === "image/png" ? "png" : "jpg";
       const name = file.name.replace(/\.[^.]+$/, "") + `-cropped.${extension}`;
       onApply(new File([blob], name, { type: blob.type }));

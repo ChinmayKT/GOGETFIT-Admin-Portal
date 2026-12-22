@@ -66,8 +66,9 @@ const renderAt = (path: string) => {
 };
 
 const jpeg = () => new File([new Uint8Array([0xff, 0xd8, 0xff, 1])], "b.jpg", { type: "image/jpeg" });
-const pick = async () => {
-  lastPicked = jpeg();
+const png = () => new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], "b.png", { type: "image/png" });
+const pick = async (file = jpeg()) => {
+  lastPicked = file;
   fireEvent.change(screen.getByLabelText("Banner Image file"), { target: { files: [lastPicked] } });
   const dialog = await screen.findByRole("dialog");
   await within(dialog).findByAltText("Image being cropped");
@@ -310,8 +311,10 @@ describe("Banner form", () => {
     const empty = screen.getByRole("img", { name: "No banner image" });
     expect((empty.parentElement as HTMLElement).style.aspectRatio).toContain(String(849 / 450));
 
-    await pick();
+    await pick(png());
     expect(vi.mocked(cropToBlob).mock.calls[0][2]).toBe(1698);
+    // A picked PNG is still saved as JPEG: a 1698 px PNG banner was ~2.7 MB.
+    expect(vi.mocked(cropToBlob).mock.calls[0][3]).toBe("image/jpeg");
     expect(screen.getByAltText("Banner Image preview").getAttribute("src")).toBe("blob:preview");
     expect(writes()).toEqual([]);
 

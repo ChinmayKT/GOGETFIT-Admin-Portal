@@ -24,6 +24,8 @@ interface CoachImageFieldProps {
   /** A "cover" other than the coach header's 3:1 (width / height), and its exported width. */
   aspect?: number;
   outputWidth?: number;
+  /** Crop to JPEG whatever was picked (see ImageCropDialog). */
+  jpeg?: boolean;
 }
 
 /**
@@ -56,6 +58,7 @@ export function CoachImageField({
   hint,
   aspect = 3,
   outputWidth = 1500,
+  jpeg,
 }: CoachImageFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -156,6 +159,7 @@ export function CoachImageField({
         aspect={isAvatar ? 1 : aspect}
         round={isAvatar}
         outputWidth={isAvatar ? 800 : outputWidth}
+        jpeg={jpeg}
         onCancel={() => setCropping(null)}
         onApply={(cropped) => {
           setCropping(null);
