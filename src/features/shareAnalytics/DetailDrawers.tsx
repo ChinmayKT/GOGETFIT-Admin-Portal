@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { GlassDrawer } from "../../components/ui/GlassDrawer";
 import { Avatar } from "../../components/ui/Avatar";
+import { userPicture } from "./dataset";
 import { Button } from "../../components/ui/Button";
 import { EmptyState } from "../../components/feedback/EmptyState";
 import { formatDate, formatDateTime } from "../../utils/format";
@@ -138,7 +139,7 @@ export function ContentDetailDrawer({ ctx, contentId, onClose }: { ctx: ShareCtx
                         <tr key={u.id} className={styles.clickRow} onClick={() => ctx.openUser(u.id)}>
                           <td>
                             <span className={styles.cellMain}>
-                              <Avatar name={u.name} size="xs" />
+                              <Avatar name={u.name} src={userPicture(u.id)} size="xs" />
                               {u.name}
                             </span>
                           </td>
@@ -184,7 +185,7 @@ export function UserDetailDrawer({ ctx, userId, onClose }: { ctx: ShareCtx; user
       {user && (
         <>
           <div className={`${styles.drawerSection} ${styles.drawerMeta}`}>
-            <Avatar name={user.name} size="md" />
+            <Avatar name={user.name} src={userPicture(user.id)} size="md" />
             <TypeTag label={user.type === "client" ? "Client" : "User"} color={USER_TYPE_COLOR[user.type]} />
             <TypeTag label={PLATFORM_LABEL[user.platform]} color={PLATFORM_COLOR[user.platform]} />
             <span className={styles.muted}>Joined {formatDate(user.joinedAt)}</span>

@@ -49,7 +49,7 @@ const fixture = (over: Partial<AmbassadorAnalytics> = {}): AmbassadorAnalytics =
   },
   ambassadors: [
     row("a1", "Chinmay K T", "GGF0001", { couponUses: 4, uniqueCouponUsers: 4, enrollments: 4, paidEnrollments: 3, revenue: 28500 }),
-    row("a2", "Asha Rao", "GGF0002", { couponUses: 3, uniqueCouponUsers: 2, enrollments: 2, paidEnrollments: 2, revenue: 38000 }),
+    { ...row("a2", "Asha Rao", "GGF0002", { couponUses: 3, uniqueCouponUsers: 2, enrollments: 2, paidEnrollments: 2, revenue: 38000 }), profilePicture: "https://cdn.example/uploads/a2.jpg" },
     row("a3", "Dev Patel", "GGF0003", {}),
   ],
   daily: [{ day: today, ...metrics({ couponUses: 7, enrollments: 6, paidEnrollments: 5, revenue: 47500 }) }],
@@ -187,6 +187,20 @@ describe("Brand Ambassador Analytics page", () => {
     expect(within(table).getByText("Rahul Verma")).toBeTruthy();
     expect(within(table).getByText("Not started")).toBeTruthy();
     expect(history).toHaveBeenCalledWith("a2", expect.objectContaining({ from: addDays(today, -29), to: today, page: 1 }));
+  });
+
+  it("shows an ambassador's profile picture in the ranking and drawer, initials otherwise", async () => {
+    renderPage("/ambassador-analytics?tab=ambassadors");
+    await screen.findByRole("region", { name: "Top Brand Ambassadors" });
+    const pictures = screen.getAllByAltText("Asha Rao") as HTMLImageElement[];
+    expect(pictures.length).toBeGreaterThan(0);
+    for (const img of pictures) expect(img.getAttribute("src")).toMatch(/\/uploads\/a2\.jpg$/);
+    expect(screen.queryAllByAltText("Dev Patel")).toHaveLength(0);
+
+    fireEvent.change(screen.getByPlaceholderText("Search ambassadors or coupon codes"), { target: { value: "GGF0002" } });
+    fireEvent.click(screen.getByRole("button", { name: "View Details" }));
+    const drawer = await screen.findByRole("dialog");
+    expect(within(drawer).getByAltText("Asha Rao").getAttribute("src")).toMatch(/\/uploads\/a2\.jpg$/);
   });
 
   it("shows an error with Retry when the API fails", async () => {

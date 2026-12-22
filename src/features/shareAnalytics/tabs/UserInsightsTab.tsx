@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Activity, BarChart3, Lightbulb, RefreshCw, Share2, UserPlus, Users } from "lucide-react";
 import { Avatar } from "../../../components/ui/Avatar";
+import { userPicture } from "../dataset";
 import {
   ACTIVITY_BUCKETS,
   CONTENT_TYPES,
@@ -206,7 +207,7 @@ export function UserInsightsTab({ ctx }: { ctx: ShareCtx }) {
                         <td>
                           {t.top && (
                             <button type="button" className={styles.linkButton} style={{ padding: 0 }} onClick={() => ctx.openUser(t.top!.id)}>
-                              <Avatar name={t.top.name} size="xs" /> {t.top.name} ({fmtNumber(t.topShares)})
+                              <Avatar name={t.top.name} src={userPicture(t.top.id)} size="xs" /> {t.top.name} ({fmtNumber(t.topShares)})
                             </button>
                           )}
                         </td>
@@ -223,7 +224,7 @@ export function UserInsightsTab({ ctx }: { ctx: ShareCtx }) {
 
       <div className={styles.fullRow}>
         <Panel title="Top 10 Users Sharing Most" subtitle="Members with the most app selections">
-          <RankBars items={top10.map((u) => ({ id: u.id, label: u.name, value: u.shared, icon: <Avatar name={u.name} size="xs" /> }))} onSelect={ctx.openUser} />
+          <RankBars items={top10.map((u) => ({ id: u.id, label: u.name, value: u.shared, icon: <Avatar name={u.name} src={userPicture(u.id)} size="xs" /> }))} onSelect={ctx.openUser} />
         </Panel>
       </div>
 

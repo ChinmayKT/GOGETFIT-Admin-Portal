@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { CircleCheck, IndianRupee, Info, Lightbulb, MousePointerClick, Percent, ShoppingBag, Ticket, UserCheck, Users, UsersRound } from "lucide-react";
 import { Avatar } from "../../components/ui/Avatar";
+import { resolveMediaUrl } from "../../api/media";
 import { fmtNumber, fmtPct, pct } from "../shareAnalytics/analytics";
 import { DonutWithLegend, EmptyPanel, InsightList, KpiCard, KpiRow, Panel, RankBars, Segmented, TrendChart, ViewAll } from "../shareAnalytics/components";
 import shareStyles from "../shareAnalytics/ShareAnalytics.module.css";
@@ -193,7 +194,7 @@ export function OverviewTab({ ctx }: { ctx: AmbCtx }) {
           ) : (
             <RankBars
               unit="enrollments"
-              items={top10.map((r) => ({ id: r.id, label: `${ambassadorLabel(r)} · ${r.couponCode}`, value: r.enrollments, icon: <Avatar name={ambassadorLabel(r)} size="xs" /> }))}
+              items={top10.map((r) => ({ id: r.id, label: `${ambassadorLabel(r)} · ${r.couponCode}`, value: r.enrollments, icon: <Avatar name={ambassadorLabel(r)} src={resolveMediaUrl(r.profilePicture) ?? undefined} size="xs" /> }))}
               onSelect={ctx.openAmbassador}
             />
           )}

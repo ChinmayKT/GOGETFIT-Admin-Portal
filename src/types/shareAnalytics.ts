@@ -33,6 +33,8 @@ export type ShareOutcome = "notOpened" | "cancelled" | "shared";
 export interface ShareUser {
   id: string;
   name: string;
+  /** The user's own avatar URL (User.profile.profilePicture), or null. */
+  profilePicture?: string | null;
   type: ShareUserType;
   platform: SharePlatform;
   /** ISO date the account was created. */

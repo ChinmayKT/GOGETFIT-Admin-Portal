@@ -5,6 +5,7 @@ import { Pagination } from "../../components/data-display/Pagination";
 import { SearchInput } from "../../components/data-display/SearchInput";
 import { Select } from "../../components/forms/Select";
 import { Avatar } from "../../components/ui/Avatar";
+import { resolveMediaUrl } from "../../api/media";
 import { Button } from "../../components/ui/Button";
 import type { AmbassadorAnalyticsRow } from "../../types/ambassadorAnalytics";
 import { fmtNumber, fmtPct, pct } from "../shareAnalytics/analytics";
@@ -56,7 +57,7 @@ export function RankingTab({ ctx }: { ctx: AmbCtx }) {
       sortable: true,
       render: (r) => (
         <span className={shareStyles.cellMain}>
-          <Avatar name={r.label} size="xs" />
+          <Avatar name={r.label} src={resolveMediaUrl(r.profilePicture) ?? undefined} size="xs" />
           <span style={r.rank <= 3 && r[rankBy] > 0 ? { color: "var(--ggf-orange)" } : undefined}>{r.label}</span>
         </span>
       ),
@@ -135,7 +136,7 @@ export function RankingTab({ ctx }: { ctx: AmbCtx }) {
           {top10.length === 0 ? (
             <EmptyPanel text="No coupon activity in this period." />
           ) : (
-            <RankBars unit={m.unit} format={m.format} items={top10.map((r) => ({ id: r.id, label: `${r.label} · ${r.couponCode}`, value: r[rankBy], icon: <Avatar name={r.label} size="xs" /> }))} onSelect={ctx.openAmbassador} />
+            <RankBars unit={m.unit} format={m.format} items={top10.map((r) => ({ id: r.id, label: `${r.label} · ${r.couponCode}`, value: r[rankBy], icon: <Avatar name={r.label} src={resolveMediaUrl(r.profilePicture) ?? undefined} size="xs" /> }))} onSelect={ctx.openAmbassador} />
           )}
         </Panel>
       </div>

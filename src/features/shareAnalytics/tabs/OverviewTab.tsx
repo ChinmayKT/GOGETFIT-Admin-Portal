@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { CalendarDays, CircleCheck, CircleX, Copy, MessageCircle, MousePointerClick, Percent, Share2, TrendingUp, Trophy, Users } from "lucide-react";
 import { Avatar } from "../../../components/ui/Avatar";
+import { userPicture } from "../dataset";
 import {
   DESTINATIONS,
   PLATFORMS,
@@ -109,7 +110,7 @@ export function OverviewTab({ ctx }: { ctx: ShareCtx }) {
 
       <div className={styles.fullRow}>
         <Panel title="Top 10 Users Sharing Most" subtitle="Members with the most app selections" footer={m.topUsers.length > 0 && <ViewAll onClick={() => ctx.goTo("users", "top")} />}>
-          <RankBars items={m.topUsers.map((u) => ({ id: u.id, label: u.name, value: u.shared, icon: <Avatar name={u.name} size="xs" /> }))} onSelect={ctx.openUser} />
+          <RankBars items={m.topUsers.map((u) => ({ id: u.id, label: u.name, value: u.shared, icon: <Avatar name={u.name} src={userPicture(u.id)} size="xs" /> }))} onSelect={ctx.openUser} />
         </Panel>
       </div>
 

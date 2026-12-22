@@ -4,6 +4,7 @@
  * succeeds; the aggregation helpers read these live bindings.
  */
 import type { ShareAnalyticsDataset, ShareContent, ShareEvent, ShareUser } from "../../types/shareAnalytics";
+import { resolveMediaUrl } from "../../api/media";
 
 const DAY_MS = 86_400_000;
 // Day indexes count from here; only their order and spacing matter.
@@ -35,4 +36,9 @@ export function setShareDataset(data: ShareAnalyticsDataset) {
   SHARE_LAST_DAY = dateToDay(data.today);
   SHARE_FIRST_DAY = Math.min(SHARE_EVENTS[0]?.day ?? SHARE_LAST_DAY, SHARE_LAST_DAY);
   SHARE_UPDATED_AT = data.updatedAt;
+}
+
+/** A user's avatar URL as the portal loads it, or undefined (Avatar shows initials). */
+export function userPicture(userId: string): string | undefined {
+  return resolveMediaUrl(SHARE_USER_BY_ID.get(userId)?.profilePicture) ?? undefined;
 }

@@ -4,6 +4,7 @@ import { DataTable, type Column } from "../../components/data-display/DataTable"
 import { Pagination } from "../../components/data-display/Pagination";
 import { SearchInput } from "../../components/data-display/SearchInput";
 import { Avatar } from "../../components/ui/Avatar";
+import { userPicture } from "./dataset";
 import { CONTENT_TYPE_SHORT, fmtNumber, fmtPct, rankByShares, type ContentRow, type UserRow } from "./analytics";
 import { TypeTag } from "./components";
 import { useTableState } from "./useTableState";
@@ -97,7 +98,7 @@ export function UserTable({ rows, onOpen, label }: UserTableProps) {
       sortable: true,
       render: (r) => (
         <span className={styles.cellMain}>
-          <Avatar name={r.name} size="xs" />
+          <Avatar name={r.name} src={userPicture(r.id)} size="xs" />
           {r.name}
         </span>
       ),

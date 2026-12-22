@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { cn } from "../../utils/cn";
 import styles from "./Avatar.module.css";
 
@@ -14,9 +15,17 @@ function initials(name: string) {
 }
 
 export function Avatar({ name, src, size = "md", className }: AvatarProps) {
+  // The src that failed to load, if any: its initials show instead. Keyed by
+  // src so a new picture gets its own chance.
+  const [failed, setFailed] = useState<string | null>(null);
+  const showImage = !!src && failed !== src;
   return (
     <span className={cn(styles.root, styles[size], className)}>
-      {src ? <img src={src} alt={name} /> : <span className={styles.initials}>{initials(name)}</span>}
+      {showImage ? (
+        <img src={src} alt={name} loading="lazy" decoding="async" onError={() => setFailed(src)} />
+      ) : (
+        <span className={styles.initials}>{initials(name)}</span>
+      )}
     </span>
   );
 }

@@ -38,7 +38,7 @@ const dataset = (events: Raw[]): ShareAnalyticsDataset => ({
   today: "2026-12-22",
   events,
   users: [
-    { id: "u1", name: "Asha", type: "client", platform: "android", joinedAt: "2026-01-01T00:00:00.000Z" },
+    { id: "u1", name: "Asha", profilePicture: "https://cdn.example/uploads/u1.jpg", type: "client", platform: "android", joinedAt: "2026-01-01T00:00:00.000Z" },
     { id: "u2", name: "Ravi", type: "user", platform: "ios", joinedAt: "2026-01-01T00:00:00.000Z" },
   ],
   contents: [{ id: "feed:p1", type: "feed", title: "My GOGETFIT Journey" }],
@@ -148,5 +148,18 @@ describe("zero-count insights are hidden", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Content Performance" }));
     await screen.findByTestId("kpi-Content App Selections");
     expect(document.body.textContent).not.toMatch(/drive the most app selections/);
+  });
+});
+
+describe("User pictures", () => {
+  it("shows a user's profile picture, and initials for a user without one", async () => {
+    api.mockResolvedValue(
+      dataset([ev({ outcome: "shared", destination: "whatsapp" }), ev({ userId: "u2", platform: "ios", userType: "user", outcome: "shared", destination: "whatsapp" })]),
+    );
+    renderPage("/content/share-analytics?tab=users");
+    const pictures = (await screen.findAllByAltText("Asha")) as HTMLImageElement[];
+    for (const img of pictures) expect(img.getAttribute("src")).toMatch(/\/uploads\/u1\.jpg$/);
+    expect(screen.getAllByText("Ravi").length).toBeGreaterThan(0);
+    expect(screen.queryAllByAltText("Ravi")).toHaveLength(0);
   });
 });

@@ -29,6 +29,8 @@ export interface CouponMetrics {
 export interface AmbassadorAnalyticsRow extends CouponMetrics {
   id: string;
   name: string | null;
+  /** The ambassador's own avatar URL (User.profile.profilePicture), or null. */
+  profilePicture?: string | null;
   couponCode: string;
   status: "Active" | "Inactive";
   registeredAt: string | null;

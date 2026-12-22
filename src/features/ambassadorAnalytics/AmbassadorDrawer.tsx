@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { GlassDrawer } from "../../components/ui/GlassDrawer";
 import { Avatar } from "../../components/ui/Avatar";
+import { resolveMediaUrl } from "../../api/media";
 import { Button } from "../../components/ui/Button";
 import { SkeletonBlock } from "../../components/feedback/Skeleton";
 import { listReferralOrders } from "../../api/ambassadors";
@@ -66,7 +67,7 @@ function DrawerBody({ ctx, row }: { ctx: AmbCtx; row: AmbassadorAnalyticsRow }) 
   return (
     <>
       <div className={styles.profile}>
-        <Avatar name={ambassadorLabel(row)} size="lg" />
+        <Avatar name={ambassadorLabel(row)} src={resolveMediaUrl(row.profilePicture) ?? undefined} size="lg" />
         <div>
           <div className={styles.profileName}>{ambassadorLabel(row)}</div>
           <div className={styles.profileMeta}>
