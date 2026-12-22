@@ -30,6 +30,7 @@ import { IntroVideoFormPage } from "../../features/introVideos/IntroVideoFormPag
 import { TalksListPage } from "../../features/talks/TalksListPage";
 import { TalkFormPage } from "../../features/talks/TalkFormPage";
 import { AmbassadorAnalyticsPage } from "../../features/ambassadorAnalytics/AmbassadorAnalyticsPage";
+import { ShareAnalyticsPage } from "../../features/shareAnalytics/ShareAnalyticsPage";
 import { ChallengeListPage } from "../../features/challenges/ChallengeListPage";
 import { ChallengeFormPage } from "../../features/challenges/ChallengeFormPage";
 import { ChallengeDetailPage } from "../../features/challenges/ChallengeDetailPage";
@@ -134,6 +135,7 @@ export const router = createBrowserRouter([
       { path: "content/talks", element: <TalksListPage /> },
       { path: "content/talks/new", element: <TalkFormPage /> },
       { path: "content/talks/:id/edit", element: <TalkFormPage /> },
+      { path: "content/share-analytics", element: <ShareAnalyticsPage /> },
 
       { path: "challenges", element: <ChallengeListPage /> },
       { path: "challenges/new", element: <ChallengeFormPage /> },
