@@ -71,11 +71,13 @@ interface KpiCardProps {
   foot?: string;
   /** A word or name rather than a number. */
   textValue?: boolean;
+  /** App Selected, the primary KPI: value and icon in its green. */
+  primary?: boolean;
 }
 
-export function KpiCard({ icon, label, value, info, delta, inverse, foot, textValue }: KpiCardProps) {
+export function KpiCard({ icon, label, value, info, delta, inverse, foot, textValue, primary }: KpiCardProps) {
   return (
-    <GlassCard padding="sm" className={styles.kpi} data-testid={`kpi-${label}`}>
+    <GlassCard padding="sm" className={cn(styles.kpi, primary && styles.kpiPrimary)} data-testid={`kpi-${label}`}>
       <span className={styles.kpiIcon} aria-hidden="true">
         {icon}
       </span>
@@ -289,7 +291,7 @@ export interface DonutItem {
   icon?: ReactNode;
 }
 
-export function DonutWithLegend({ items, centerValue, centerLabel, format = fmtNumber }: { items: DonutItem[]; centerValue: string; centerLabel: string; format?: (v: number) => string }) {
+export function DonutWithLegend({ items, centerValue, centerLabel, format = fmtNumber, primary }: { items: DonutItem[]; centerValue: string; centerLabel: string; format?: (v: number) => string; /** The centre total is App Selected: shown in its green. */ primary?: boolean }) {
   const total = items.reduce((s, i) => s + i.value, 0);
   if (total === 0) return <EmptyPanel />;
   return (
@@ -306,7 +308,7 @@ export function DonutWithLegend({ items, centerValue, centerLabel, format = fmtN
           </PieChart>
         </ResponsiveContainer>
         <div className={styles.donutCenter}>
-          <span className={styles.donutValue}>{centerValue}</span>
+          <span className={cn(styles.donutValue, primary && styles.appSelected)}>{centerValue}</span>
           <span className={styles.donutCaption}>{centerLabel}</span>
         </div>
       </div>

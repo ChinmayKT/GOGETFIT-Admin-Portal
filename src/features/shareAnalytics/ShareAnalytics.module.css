@@ -717,3 +717,20 @@
 .fullRow {
   margin-bottom: var(--space-4);
 }
+
+/* App Selected - the primary KPI - in its green (see APP_SELECTED_COLOR). */
+.kpiPrimary {
+  box-shadow: inset 0 0 0 1px var(--color-success-border);
+}
+.kpiPrimary .kpiIcon {
+  color: var(--color-success);
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+}
+.kpiPrimary .kpiValue {
+  color: var(--color-success);
+}
+.appSelected {
+  color: var(--color-success);
+  font-weight: var(--fw-semibold);
+}

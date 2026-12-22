@@ -14,11 +14,17 @@ import styles from "./ShareAnalytics.module.css";
 
 
 function num<T extends ShareFunnel>(key: "clicks" | "opened" | "cancelled" | "shared", header: string): Column<T> {
-  return { key, header, sortable: true, align: "right", render: (r) => fmtNumber(r[key]) };
+  return {
+    key,
+    header,
+    sortable: true,
+    align: "right",
+    render: (r) => (key === "shared" ? <span className={styles.appSelected}>{fmtNumber(r[key])}</span> : fmtNumber(r[key])),
+  };
 }
 
 function completion<T extends ShareFunnel>(): Column<T> {
-  return { key: "completionRate", header: "Selection Rate", sortable: true, align: "right", render: (r) => fmtPct(r.completionRate) };
+  return { key: "completionRate", header: "Selection Rate", sortable: true, align: "right", render: (r) => <span className={styles.appSelected}>{fmtPct(r.completionRate)}</span> };
 }
 
 interface ContentTableProps {

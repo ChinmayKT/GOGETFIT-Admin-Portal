@@ -27,6 +27,7 @@ import { ContentTypeIcon } from "../meta";
 import { UserTable } from "../tables";
 import type { ShareCtx } from "../context";
 import { cn } from "../../../utils/cn";
+import { APP_SELECTED_COLOR } from "../palette";
 import styles from "../ShareAnalytics.module.css";
 
 type Sub = "top" | "activity" | "byType";
@@ -88,8 +89,8 @@ export function UserInsightsTab({ ctx }: { ctx: ShareCtx }) {
 
       <KpiRow>
         <KpiCard icon={<Users size={20} />} label="Unique Sharers" value={fmtNumber(m.sharers)} info={KPI_INFO.sharers} delta={changePct(m.sharers, m.prevSharers)} foot={ctx.comparison} />
-        <KpiCard icon={<Share2 size={20} />} label="App Selected" value={fmtNumber(m.cur.shared)} info={KPI_INFO.shared} delta={changePct(m.cur.shared, m.prev.shared)} foot={ctx.comparison} />
-        <KpiCard icon={<BarChart3 size={20} />} label="Avg. App Selections per User" value={fmtDecimal(avg)} info="App selections ÷ unique sharers." delta={changePct(avg, prevAvg)} foot={ctx.comparison} />
+        <KpiCard icon={<Share2 size={20} />} label="App Selected" primary value={fmtNumber(m.cur.shared)} info={KPI_INFO.shared} delta={changePct(m.cur.shared, m.prev.shared)} foot={ctx.comparison} />
+        <KpiCard icon={<BarChart3 size={20} />} label="Avg. App Selections per User" primary value={fmtDecimal(avg)} info="App selections ÷ unique sharers." delta={changePct(avg, prevAvg)} foot={ctx.comparison} />
         <KpiCard
           icon={<RefreshCw size={20} />}
           label="Repeat Sharers"
@@ -202,8 +203,8 @@ export function UserInsightsTab({ ctx }: { ctx: ShareCtx }) {
                           </span>
                         </td>
                         <td className={styles.num}>{fmtNumber(t.sharers)}</td>
-                        <td className={styles.num}>{fmtNumber(t.shares)}</td>
-                        <td className={styles.num}>{fmtDecimal(t.shares / Math.max(1, t.sharers))}</td>
+                        <td className={cn(styles.num, styles.appSelected)}>{fmtNumber(t.shares)}</td>
+                        <td className={cn(styles.num, styles.appSelected)}>{fmtDecimal(t.shares / Math.max(1, t.sharers))}</td>
                         <td>
                           {t.top && (
                             <button type="button" className={styles.linkButton} style={{ padding: 0 }} onClick={() => ctx.openUser(t.top!.id)}>
@@ -224,7 +225,7 @@ export function UserInsightsTab({ ctx }: { ctx: ShareCtx }) {
 
       <div className={styles.fullRow}>
         <Panel title="Top 10 Users Sharing Most" subtitle="Members with the most app selections">
-          <RankBars items={top10.map((u) => ({ id: u.id, label: u.name, value: u.shared, icon: <Avatar name={u.name} src={userPicture(u.id)} size="xs" /> }))} onSelect={ctx.openUser} />
+          <RankBars items={top10.map((u) => ({ id: u.id, label: u.name, value: u.shared, icon: <Avatar name={u.name} src={userPicture(u.id)} size="xs" /> }))} color={APP_SELECTED_COLOR} onSelect={ctx.openUser} />
         </Panel>
       </div>
 

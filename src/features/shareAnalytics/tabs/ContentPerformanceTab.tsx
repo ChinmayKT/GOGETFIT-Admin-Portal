@@ -17,6 +17,7 @@ import {
 import { DonutWithLegend, EmptyPanel, GroupedBars, InsightList, KpiCard, KpiRow, Panel, SubTabs, TrendChart } from "../components";
 import { ContentTypeIcon } from "../meta";
 import { CONTENT_TYPE_COLOR, FUNNEL_COLOR, OTHERS_COLOR } from "../palette";
+import { cn } from "../../../utils/cn";
 import { ContentTable } from "../tables";
 import { rankedTypes, sharesByTypeSeries } from "./shared";
 import type { ShareCtx } from "../context";
@@ -73,9 +74,9 @@ export function ContentPerformanceTab({ ctx }: { ctx: ShareCtx }) {
       </div>
 
       <KpiRow>
-        <KpiCard icon={<Layers size={20} />} label="Content App Selections" value={fmtNumber(cur.shared)} info={KPI_INFO.shared} delta={changePct(cur.shared, prev.shared)} foot={ctx.comparison} />
+        <KpiCard icon={<Layers size={20} />} label="Content App Selections" primary value={fmtNumber(cur.shared)} info={KPI_INFO.shared} delta={changePct(cur.shared, prev.shared)} foot={ctx.comparison} />
         <KpiCard icon={<Share2 size={20} />} label="Unique Content Shared" value={fmtNumber(m.uniqueContent)} info="Distinct content items with at least one app selected." delta={changePct(m.uniqueContent, m.prevUniqueContent)} foot={ctx.comparison} />
-        <KpiCard icon={<BarChart3 size={20} />} label="Avg. App Selections per Content" value={fmtDecimal(avg, 1)} info="App selections ÷ unique content shared." delta={changePct(avg, prevAvg)} foot={ctx.comparison} />
+        <KpiCard icon={<BarChart3 size={20} />} label="Avg. App Selections per Content" primary value={fmtDecimal(avg, 1)} info="App selections ÷ unique content shared." delta={changePct(avg, prevAvg)} foot={ctx.comparison} />
         <KpiCard
           icon={<CircleCheck size={20} />}
           label="Top Performing Type"
@@ -84,7 +85,7 @@ export function ContentPerformanceTab({ ctx }: { ctx: ShareCtx }) {
           info="The content type with the most app selections."
           foot={topType ? `${fmtNumber(topType.shared)} app selections (${fmtPct((topType.shared / Math.max(1, cur.shared)) * 100)})` : undefined}
         />
-        <KpiCard icon={<Percent size={20} />} label="Avg. Selection Rate" value={fmtPct(cur.completionRate)} info={KPI_INFO.completion} delta={changePoints(cur.completionRate, prev.completionRate, prev.opened > 0)} foot={ctx.comparison} />
+        <KpiCard icon={<Percent size={20} />} label="Avg. Selection Rate" primary value={fmtPct(cur.completionRate)} info={KPI_INFO.completion} delta={changePoints(cur.completionRate, prev.completionRate, prev.opened > 0)} foot={ctx.comparison} />
       </KpiRow>
 
       <div className={styles.fullRow}>
@@ -95,7 +96,7 @@ export function ContentPerformanceTab({ ctx }: { ctx: ShareCtx }) {
 
       <div className={`${styles.row} ${styles.cols2}`}>
         <Panel title="Share Distribution by Content Type" subtitle="App selections">
-          <DonutWithLegend items={donut} centerValue={fmtNumber(cur.shared)} centerLabel="App Selected" />
+          <DonutWithLegend items={donut} centerValue={fmtNumber(cur.shared)} centerLabel="App Selected" primary />
         </Panel>
         <Panel title="Content Type Performance" >
           {m.types.length === 0 ? (
@@ -122,9 +123,9 @@ export function ContentPerformanceTab({ ctx }: { ctx: ShareCtx }) {
                         </span>
                       </td>
                       <td className={styles.num}>{fmtNumber(t.contentCount)}</td>
-                      <td className={styles.num}>{fmtNumber(t.shared)}</td>
+                      <td className={cn(styles.num, styles.appSelected)}>{fmtNumber(t.shared)}</td>
                       <td className={styles.num}>{fmtNumber(t.uniqueSharers)}</td>
-                      <td className={styles.num}>{fmtPct(t.completionRate)}</td>
+                      <td className={cn(styles.num, styles.appSelected)}>{fmtPct(t.completionRate)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -146,7 +147,7 @@ export function ContentPerformanceTab({ ctx }: { ctx: ShareCtx }) {
                 { key: "clicks", label: "Share Clicks", color: FUNNEL_COLOR.clicks },
                 { key: "opened", label: "Sheet Opened", color: "#e8e2d8" },
                 { key: "cancelled", label: "Cancelled", color: FUNNEL_COLOR.cancelled },
-                { key: "shared", label: "App Selected", color: "#4cc38a" },
+                { key: "shared", label: "App Selected", color: FUNNEL_COLOR.shared },
               ]}
             />
           </Panel>

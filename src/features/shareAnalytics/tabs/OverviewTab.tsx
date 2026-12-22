@@ -24,7 +24,8 @@ import {
 } from "../analytics";
 import { DonutWithLegend, EmptyPanel, InsightStrip, KpiCard, KpiRow, Panel, RankBars, TrendChart, ViewAll } from "../components";
 import { ContentTypeIcon, DestinationIcon } from "../meta";
-import { DESTINATION_COLOR, FUNNEL_COLOR, PLATFORM_COLOR } from "../palette";
+import { APP_SELECTED_COLOR, DESTINATION_COLOR, FUNNEL_COLOR, PLATFORM_COLOR } from "../palette";
+import { cn } from "../../../utils/cn";
 import type { ShareCtx } from "../context";
 import styles from "../ShareAnalytics.module.css";
 
@@ -61,10 +62,10 @@ export function OverviewTab({ ctx }: { ctx: ShareCtx }) {
         <KpiCard icon={<MousePointerClick size={20} />} label="Share Clicks" value={fmtNumber(cur.clicks)} info={KPI_INFO.clicks} delta={changePct(cur.clicks, prev.clicks)} foot={ctx.comparison} />
         <KpiCard icon={<Share2 size={20} />} label="Share Sheet Opened" value={fmtNumber(cur.opened)} info={KPI_INFO.opened} delta={changePct(cur.opened, prev.opened)} foot={ctx.comparison} />
         <KpiCard icon={<CircleX size={20} />} label="Share Cancelled" value={fmtNumber(cur.cancelled)} info={KPI_INFO.cancelled} delta={changePct(cur.cancelled, prev.cancelled)} inverse foot={ctx.comparison} />
-        <KpiCard icon={<CircleCheck size={20} />} label="App Selected" value={fmtNumber(cur.shared)} info={KPI_INFO.shared} delta={sharesDelta} foot={ctx.comparison} />
+        <KpiCard icon={<CircleCheck size={20} />} label="App Selected" primary value={fmtNumber(cur.shared)} info={KPI_INFO.shared} delta={sharesDelta} foot={ctx.comparison} />
         <KpiCard icon={<Copy size={20} />} label="Copied" value={fmtNumber(cur.copied)} info={KPI_INFO.copied} delta={changePct(cur.copied, prev.copied)} foot={ctx.comparison} />
         <KpiCard icon={<Users size={20} />} label="Unique Sharers" value={fmtNumber(m.sharers)} info={KPI_INFO.sharers} delta={changePct(m.sharers, m.prevSharers)} foot={ctx.comparison} />
-        <KpiCard icon={<Percent size={20} />} label="Selection Rate" value={fmtPct(cur.completionRate)} info={KPI_INFO.completion} delta={changePoints(cur.completionRate, prev.completionRate, hadPrev)} foot={ctx.comparison} />
+        <KpiCard icon={<Percent size={20} />} label="Selection Rate" primary value={fmtPct(cur.completionRate)} info={KPI_INFO.completion} delta={changePoints(cur.completionRate, prev.completionRate, hadPrev)} foot={ctx.comparison} />
       </KpiRow>
 
       <div className={styles.fullRow}>
@@ -103,6 +104,7 @@ export function OverviewTab({ ctx }: { ctx: ShareCtx }) {
         <Panel title="Top 10 Content Shared" subtitle="Content with the most app selections" footer={m.topContent.length > 0 && <ViewAll onClick={() => ctx.goTo("content", "top")} />}>
           <RankBars
             items={m.topContent.map((c) => ({ id: c.id, label: c.title, value: c.shared, icon: <span className={styles.thumb}><ContentTypeIcon type={c.type} /></span> }))}
+            color={APP_SELECTED_COLOR}
             onSelect={ctx.openContent}
           />
         </Panel>
@@ -110,7 +112,7 @@ export function OverviewTab({ ctx }: { ctx: ShareCtx }) {
 
       <div className={styles.fullRow}>
         <Panel title="Top 10 Users Sharing Most" subtitle="Members with the most app selections" footer={m.topUsers.length > 0 && <ViewAll onClick={() => ctx.goTo("users", "top")} />}>
-          <RankBars items={m.topUsers.map((u) => ({ id: u.id, label: u.name, value: u.shared, icon: <Avatar name={u.name} src={userPicture(u.id)} size="xs" /> }))} onSelect={ctx.openUser} />
+          <RankBars items={m.topUsers.map((u) => ({ id: u.id, label: u.name, value: u.shared, icon: <Avatar name={u.name} src={userPicture(u.id)} size="xs" /> }))} color={APP_SELECTED_COLOR} onSelect={ctx.openUser} />
         </Panel>
       </div>
 
@@ -143,8 +145,8 @@ export function OverviewTab({ ctx }: { ctx: ShareCtx }) {
                       <td className={styles.num}>{fmtNumber(t.clicks)}</td>
                       <td className={styles.num}>{fmtNumber(t.opened)}</td>
                       <td className={styles.num}>{fmtNumber(t.cancelled)}</td>
-                      <td className={styles.num}>{fmtNumber(t.shared)}</td>
-                      <td className={styles.num}>{fmtPct(t.completionRate)}</td>
+                      <td className={cn(styles.num, styles.appSelected)}>{fmtNumber(t.shared)}</td>
+                      <td className={cn(styles.num, styles.appSelected)}>{fmtPct(t.completionRate)}</td>
                     </tr>
                   ))}
                 </tbody>

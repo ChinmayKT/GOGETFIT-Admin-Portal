@@ -21,6 +21,7 @@ import {
 import { DeltaPill, DonutWithLegend, EmptyPanel, InsightList, KpiCard, KpiRow, Panel, TrendChart } from "../components";
 import { ContentTypeIcon } from "../meta";
 import { USER_TYPE_COLOR } from "../palette";
+import { cn } from "../../../utils/cn";
 import type { ShareCtx } from "../context";
 import styles from "../ShareAnalytics.module.css";
 
@@ -79,7 +80,7 @@ export function UserTypeInsightsTab({ ctx }: { ctx: ShareCtx }) {
         <span className={styles.muted} style={{ fontSize: "var(--fs-caption)" }}>
           {USER_TYPE_LABEL[type]}
         </span>
-        <span className={styles.kpiValue} style={{ display: "block" }}>
+        <span className={cn(styles.kpiValue, styles.appSelected)} style={{ display: "block" }}>
           {fmtNumber(s.f.shared)}
         </span>
         <span className={styles.muted} style={{ fontSize: "var(--fs-caption)" }}>
@@ -98,10 +99,11 @@ export function UserTypeInsightsTab({ ctx }: { ctx: ShareCtx }) {
       </div>
 
       <KpiRow>
-        <KpiCard icon={<Share2 size={20} />} label="App Selected" value={fmtNumber(total)} info={KPI_INFO.shared} delta={changePct(total, prev.shared)} foot={ctx.comparison} />
+        <KpiCard icon={<Share2 size={20} />} label="App Selected" primary value={fmtNumber(total)} info={KPI_INFO.shared} delta={changePct(total, prev.shared)} foot={ctx.comparison} />
         <KpiCard
           icon={<User size={20} />}
           label="Users (Logged In)"
+          primary
           value={fmtNumber(user.f.shared)}
           info="App selections by logged-in members who have not purchased a plan."
           delta={changePct(user.f.shared, user.pf.shared)}
@@ -110,13 +112,14 @@ export function UserTypeInsightsTab({ ctx }: { ctx: ShareCtx }) {
         <KpiCard
           icon={<Crown size={20} />}
           label="Clients (Plan Purchased)"
+          primary
           value={fmtNumber(client.f.shared)}
           info="App selections by members who have purchased a GoGetFit plan."
           delta={changePct(client.f.shared, client.pf.shared)}
           foot={`${fmtPct(sharePct(client.f.shared))} of total`}
         />
         <KpiCard icon={<Users size={20} />} label="Unique Sharers" value={fmtNumber(m.sharers)} info={KPI_INFO.sharers} delta={changePct(m.sharers, m.prevSharers)} foot={ctx.comparison} />
-        <KpiCard icon={<BadgeCheck size={20} />} label="App Selection Rate" value={fmtPct(cur.completionRate)} info={KPI_INFO.completion} delta={changePoints(cur.completionRate, prev.completionRate, prev.opened > 0)} foot={ctx.comparison} />
+        <KpiCard icon={<BadgeCheck size={20} />} label="App Selection Rate" primary value={fmtPct(cur.completionRate)} info={KPI_INFO.completion} delta={changePoints(cur.completionRate, prev.completionRate, prev.opened > 0)} foot={ctx.comparison} />
       </KpiRow>
 
       <div className={styles.fullRow}>
@@ -136,6 +139,7 @@ export function UserTypeInsightsTab({ ctx }: { ctx: ShareCtx }) {
           <DonutWithLegend
             centerValue={fmtNumber(total)}
             centerLabel="App Selected"
+            primary
             items={USER_TYPES.map((t) => ({ key: t.key, label: t.label, value: t.key === "client" ? client.f.shared : user.f.shared, color: USER_TYPE_COLOR[t.key] }))}
           />
         </Panel>
@@ -146,19 +150,19 @@ export function UserTypeInsightsTab({ ctx }: { ctx: ShareCtx }) {
             <tbody>
               <tr>
                 <td>Avg. App Selections per Client</td>
-                <td className={styles.num}>{fmtDecimal(client.avg)}</td>
+                <td className={cn(styles.num, styles.appSelected)}>{fmtDecimal(client.avg)}</td>
               </tr>
               <tr>
                 <td>Avg. App Selections per User</td>
-                <td className={styles.num}>{fmtDecimal(user.avg)}</td>
+                <td className={cn(styles.num, styles.appSelected)}>{fmtDecimal(user.avg)}</td>
               </tr>
               <tr>
                 <td>Client Selection Rate</td>
-                <td className={styles.num}>{fmtPct(client.f.completionRate)}</td>
+                <td className={cn(styles.num, styles.appSelected)}>{fmtPct(client.f.completionRate)}</td>
               </tr>
               <tr>
                 <td>User Selection Rate</td>
-                <td className={styles.num}>{fmtPct(user.f.completionRate)}</td>
+                <td className={cn(styles.num, styles.appSelected)}>{fmtPct(user.f.completionRate)}</td>
               </tr>
             </tbody>
           </table>
@@ -202,11 +206,11 @@ export function UserTypeInsightsTab({ ctx }: { ctx: ShareCtx }) {
                           {r.label}
                         </span>
                       </td>
-                      <td className={styles.num}>{fmtNumber(r.user.shared)}</td>
-                      <td className={styles.num}>{fmtPct(r.user.completionRate)}</td>
-                      <td className={styles.num}>{fmtNumber(r.client.shared)}</td>
-                      <td className={styles.num}>{fmtPct(r.client.completionRate)}</td>
-                      <td className={styles.num}>{fmtNumber(r.total)}</td>
+                      <td className={cn(styles.num, styles.appSelected)}>{fmtNumber(r.user.shared)}</td>
+                      <td className={cn(styles.num, styles.appSelected)}>{fmtPct(r.user.completionRate)}</td>
+                      <td className={cn(styles.num, styles.appSelected)}>{fmtNumber(r.client.shared)}</td>
+                      <td className={cn(styles.num, styles.appSelected)}>{fmtPct(r.client.completionRate)}</td>
+                      <td className={cn(styles.num, styles.appSelected)}>{fmtNumber(r.total)}</td>
                     </tr>
                   ))}
                 </tbody>

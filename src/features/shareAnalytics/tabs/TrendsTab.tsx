@@ -22,7 +22,7 @@ import {
   KPI_INFO,
 } from "../analytics";
 import { ColumnChart, InsightList, KpiCard, KpiRow, Panel, Segmented, TrendChart } from "../components";
-import { PLATFORM_COLOR } from "../palette";
+import { APP_SELECTED_COLOR, PLATFORM_COLOR } from "../palette";
 import { rankedTypes, sharesByTypeSeries } from "./shared";
 import type { ShareCtx } from "../context";
 import styles from "../ShareAnalytics.module.css";
@@ -123,9 +123,9 @@ export function TrendsTab({ ctx }: { ctx: ShareCtx }) {
       </div>
 
       <KpiRow>
-        <KpiCard icon={<TrendingUp size={20} />} label="App Selected" value={fmtNumber(cur.shared)} info={KPI_INFO.shared} delta={changePct(cur.shared, prev.shared)} foot={ctx.comparison} />
+        <KpiCard icon={<TrendingUp size={20} />} label="App Selected" primary value={fmtNumber(cur.shared)} info={KPI_INFO.shared} delta={changePct(cur.shared, prev.shared)} foot={ctx.comparison} />
         <KpiCard icon={<Users size={20} />} label="Unique Sharers" value={fmtNumber(m.sharers)} info={KPI_INFO.sharers} delta={changePct(m.sharers, m.prevSharers)} foot={ctx.comparison} />
-        <KpiCard icon={<Layers size={20} />} label="App Selection Rate" value={fmtPct(cur.completionRate)} info={KPI_INFO.completion} delta={changePoints(cur.completionRate, prev.completionRate, hadPrev)} foot={ctx.comparison} />
+        <KpiCard icon={<Layers size={20} />} label="App Selection Rate" primary value={fmtPct(cur.completionRate)} info={KPI_INFO.completion} delta={changePoints(cur.completionRate, prev.completionRate, hadPrev)} foot={ctx.comparison} />
         <KpiCard icon={<CircleX size={20} />} label="Cancellation Rate" value={fmtPct(cur.cancellationRate)} info={KPI_INFO.cancellation} delta={changePoints(cur.cancellationRate, prev.cancellationRate, hadPrev)} inverse foot={ctx.comparison} />
       </KpiRow>
 
@@ -134,7 +134,7 @@ export function TrendsTab({ ctx }: { ctx: ShareCtx }) {
           <TrendChart height={300}
             data={m.overall}
             series={[
-              { key: "current", label: `Current period (${fmtNumber(cur.shared)})`, color: "#ff6a00", area: true },
+              { key: "current", label: `Current period (${fmtNumber(cur.shared)})`, color: APP_SELECTED_COLOR, area: true },
               { key: "previous", label: `Previous period (${fmtNumber(m.prevTotal)})`, color: "#b8b0a4", dashed: true },
             ]}
           />
@@ -155,7 +155,7 @@ export function TrendsTab({ ctx }: { ctx: ShareCtx }) {
 
       <div className={styles.fullRow}>
         <Panel title="Monthly Share Trend" subtitle="App selections by month (the latest month may be partial)">
-          <ColumnChart data={m.monthly} color="#ff6a00" height={300} />
+          <ColumnChart data={m.monthly} color={APP_SELECTED_COLOR} height={300} />
         </Panel>
       </div>
 

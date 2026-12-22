@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { GlassDrawer } from "../../components/ui/GlassDrawer";
 import { Avatar } from "../../components/ui/Avatar";
+import { cn } from "../../utils/cn";
 import { userPicture } from "./dataset";
 import { Button } from "../../components/ui/Button";
 import { EmptyState } from "../../components/feedback/EmptyState";
@@ -34,14 +35,14 @@ import styles from "./ShareAnalytics.module.css";
 
 const OUTCOME_LABEL = { shared: "App selected", cancelled: "Cancelled", notOpened: "Sheet not opened" } as const;
 
-function FunnelGrid({ events, extra }: { events: ShareEvent[]; extra: { label: string; value: string } }) {
+function FunnelGrid({ events, extra }: { events: ShareEvent[]; extra: { label: string; value: string; primary?: boolean } }) {
   const f = funnel(events);
   const cells = [
     { label: "Share Clicks", value: fmtNumber(f.clicks) },
     { label: "Share Sheet Opened", value: fmtNumber(f.opened) },
     { label: "Share Cancelled", value: fmtNumber(f.cancelled) },
-    { label: "App Selected", value: fmtNumber(f.shared) },
-    { label: "Selection Rate", value: fmtPct(f.completionRate) },
+    { label: "App Selected", value: fmtNumber(f.shared), primary: true },
+    { label: "Selection Rate", value: fmtPct(f.completionRate), primary: true },
     extra,
   ];
   return (
@@ -49,7 +50,7 @@ function FunnelGrid({ events, extra }: { events: ShareEvent[]; extra: { label: s
       {cells.map((c) => (
         <div key={c.label} className={styles.drawerKpi}>
           <div className={styles.drawerKpiLabel}>{c.label}</div>
-          <div className={styles.drawerKpiValue}>{c.value}</div>
+          <div className={cn(styles.drawerKpiValue, c.primary && styles.appSelected)}>{c.value}</div>
         </div>
       ))}
     </div>
@@ -144,7 +145,7 @@ export function ContentDetailDrawer({ ctx, contentId, onClose }: { ctx: ShareCtx
                             </span>
                           </td>
                           <td className={styles.muted}>{u.typeLabel}</td>
-                          <td className={styles.num}>{fmtNumber(u.shared)} app selections</td>
+                          <td className={cn(styles.num, styles.appSelected)}>{fmtNumber(u.shared)} app selections</td>
                         </tr>
                       ))}
                     </tbody>
