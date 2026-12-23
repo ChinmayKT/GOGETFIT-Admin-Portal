@@ -2,10 +2,8 @@
  * Where the portal finds the GOGETFIT backend. The single source of truth for
  * every backend URL: the API client and stored-media links both read from here.
  *
- * VITE_API_BASE_URL is set per Vite mode:
- *   .env.development  -> http://localhost:3000        (npm run dev)
- *   .env.staging      -> http://13.233.157.200:3000   (npm run build -- --mode staging)
- * A personal override goes in .env.development.local / .env.staging.local.
+ * VITE_API_BASE_URL comes from .env - the production backend,
+ * https://rcapi.gogetfitonline.com - for `npm run dev` and `npm run build` alike.
  *
  * Only public URLs belong in VITE_* variables - Vite inlines them into the
  * shipped JavaScript, so a secret placed there is readable by anyone.

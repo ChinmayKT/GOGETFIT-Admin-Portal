@@ -1,7 +1,7 @@
+/// <reference types="node" />
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadEnv } from "vite";
 import { resolveApiBaseUrl, resolveApiConfig, resolveMediaBaseUrl } from "./config";
 
 const root = resolve(__dirname, "../..");
@@ -38,30 +38,22 @@ describe("resolveMediaBaseUrl", () => {
 });
 
 describe("environment selection", () => {
-  // loadEnv reads the same .env.<mode> files Vite uses for `vite` and `vite build --mode <mode>`.
-  const configFor = (mode: string) => resolveApiConfig(loadEnv(mode, root, "VITE_"));
+  // The values Vite reads from .env (read from the file itself: tests pin VITE_* to same-origin).
+  const fileEnv = Object.fromEntries(
+    readFileSync(resolve(root, ".env"), "utf8")
+      .split("\n")
+      .filter((line) => line.trim() && !line.trim().startsWith("#"))
+      .map((line) => [line.slice(0, line.indexOf("=")).trim(), line.slice(line.indexOf("=") + 1).trim()]),
+  );
 
-  it("development targets the local backend", () => {
-    expect(configFor("development")).toEqual({
-      apiBaseUrl: "http://localhost:3000/api",
-      mediaBaseUrl: "http://localhost:3000",
+  it("the build targets the production backend", () => {
+    expect(resolveApiConfig(fileEnv)).toEqual({
+      apiBaseUrl: "https://rcapi.gogetfitonline.com/api",
+      mediaBaseUrl: "https://rcapi.gogetfitonline.com",
     });
   });
 
-  it("staging targets the AWS staging backend", () => {
-    expect(configFor("staging")).toEqual({
-      apiBaseUrl: "http://13.233.157.200:3000/api",
-      mediaBaseUrl: "http://13.233.157.200:3000",
-    });
-  });
-
-  it("the committed mode files define only public VITE_API_BASE_URL values", () => {
-    for (const file of [".env.development", ".env.staging"]) {
-      const keys = readFileSync(resolve(root, file), "utf8")
-        .split("\n")
-        .filter((line) => line.trim() && !line.trim().startsWith("#"))
-        .map((line) => line.split("=")[0].trim());
-      expect(keys).toEqual(["VITE_API_BASE_URL"]);
-    }
+  it("the committed .env defines only the public VITE_API_BASE_URL", () => {
+    expect(Object.keys(fileEnv)).toEqual(["VITE_API_BASE_URL"]);
   });
 });

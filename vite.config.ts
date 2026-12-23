@@ -24,5 +24,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     include: ['src/**/*.test.{ts,tsx}'],
+    // Tests run same-origin (/api) and never against the production backend in .env.
+    env: { VITE_API_BASE_URL: '', VITE_MEDIA_BASE_URL: '' },
   },
 })

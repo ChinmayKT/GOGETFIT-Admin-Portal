@@ -37,3 +37,6 @@ dist-ssr
 !.env.example
 !.env.development
 !.env.staging
+
+# Production branch: the single committed env file.
+!.env
