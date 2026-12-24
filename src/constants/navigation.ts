@@ -54,6 +54,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Content",
     items: [
       { label: "Talks", path: "/content/talks", module: "content", built: true },
+      { label: "App Announcements", path: "/content/announcements", module: "content", built: true },
       { label: "Share Analytics", path: "/content/share-analytics", module: "content", built: true },
       { label: "App Analytics", path: "/app-analytics", module: "analytics", built: true },
       { label: "Articles", path: "/content/articles", module: "content" },

@@ -3,9 +3,12 @@
   display: inline-block;
 }
 .menu {
-  position: absolute;
-  top: calc(100% + 6px);
+  /* Placed by Dropdown.tsx on document.body (fixed), outside every clipping container. */
+  position: fixed;
   min-width: 180px;
+  max-width: calc(100vw - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: #1c1c1c;
   border: 1px solid var(--glass-border-bright);
   border-radius: var(--radius-md);
@@ -14,11 +17,8 @@
   z-index: var(--z-dropdown);
   animation: pop var(--duration-fast) var(--ease-out);
 }
-.alignRight {
-  right: 0;
-}
-.alignLeft {
-  left: 0;
+.above {
+  animation-name: popUp;
 }
 .item {
   display: flex;
@@ -37,6 +37,16 @@
 }
 .danger {
   color: var(--color-error);
+}
+@keyframes popUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes pop {
   from {

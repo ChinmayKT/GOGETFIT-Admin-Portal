@@ -40,6 +40,9 @@ export const BANNER_DESTINATIONS: { value: BannerDestinationChoice; label: strin
   { value: "none", label: "None" },
 ];
 
+/** Destinations that open one record, and what the admin picks for it (stored as targetId). */
+export const BANNER_DESTINATION_TARGET: Partial<Record<BannerDestinationChoice, "Coach" | "Talk">> = { coachProfile: "Coach", talkVideo: "Talk" };
+
 /** A Home carousel banner as /api/admin/banners returns it. Dates are calendar days (yyyy-mm-dd), both inclusive. */
 export type BannerMediaType = "image" | "gif" | "video";
 

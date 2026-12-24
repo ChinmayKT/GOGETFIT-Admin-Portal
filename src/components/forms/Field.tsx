@@ -3,7 +3,7 @@ import { cn } from "../../utils/cn";
 import styles from "./Field.module.css";
 
 interface FieldProps {
-  label?: string;
+  label?: ReactNode;
   required?: boolean;
   helperText?: string;
   error?: string;

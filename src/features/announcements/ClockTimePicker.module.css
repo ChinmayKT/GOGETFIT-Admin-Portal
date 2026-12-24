@@ -1,0 +1,177 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Header: big time, hour and minute switch the clock between them. */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+}
+.headPart {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 32px;
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+}
+.headPart:hover:not(.headOn) {
+  background: var(--glass-fill-bright);
+  color: var(--text-primary);
+}
+.headOn {
+  background: var(--ggf-orange-dim);
+  color: var(--ggf-orange);
+}
+.colon {
+  color: var(--text-muted);
+  font-size: 28px;
+  font-weight: var(--fw-semibold);
+}
+.period {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+}
+.periodBtn {
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  text-align: center;
+  cursor: pointer;
+}
+.periodOn {
+  background: var(--ggf-orange);
+  color: #000;
+}
+
+/* Face */
+.face {
+  position: relative;
+  flex: none;
+  border-radius: 50%;
+  background: #1f1f1f;
+  border: 1px solid var(--glass-border);
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+}
+.hand {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hand line {
+  stroke: var(--ggf-orange);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.hand circle {
+  fill: var(--ggf-orange);
+}
+.hand .arrow {
+  fill: var(--ggf-orange);
+  stroke: var(--ggf-orange);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.marks {
+  position: absolute;
+  inset: 0;
+  animation: swap 180ms var(--ease-out);
+}
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+.mark {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  color: var(--text-primary);
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.mark:hover:not(.markOn) {
+  background: var(--glass-fill-bright);
+}
+.markOn {
+  color: var(--ggf-orange);
+  font-weight: var(--fw-bold, 700);
+}
+.mark:focus-visible,
+.headPart:focus-visible,
+.periodBtn:focus-visible {
+  outline: 2px solid var(--ggf-orange);
+  outline-offset: 1px;
+}
+
+/* Typed time */
+.manual {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.inputBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+}
+.inputBox input {
+  width: 64px;
+  height: 38px;
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--fs-body);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.inputBox input:focus {
+  outline: none;
+  border-color: var(--ggf-orange);
+  box-shadow: 0 0 0 3px var(--ggf-orange-dim);
+}
+.inputBox input.invalid {
+  border-color: var(--color-error);
+}
+.colonSmall {
+  padding-bottom: 8px;
+  color: var(--text-muted);
+}
+.error {
+  color: var(--color-error);
+  font-size: var(--fs-caption);
+}
+
+@media (max-width: 380px) {
+  .face {
+    transform: scale(0.9);
+    margin: -10px 0;
+  }
+}

@@ -26,7 +26,7 @@ import {
   uploadBannerMedia,
 } from "../../api/banners";
 import { CoachImageField } from "../coaches/CoachImageField";
-import { BANNER_DESTINATIONS, BANNER_MEDIA_TYPES, type BannerDestinationChoice, type BannerInput, type BannerMediaType } from "../../types/content";
+import { BANNER_DESTINATION_TARGET, BANNER_DESTINATIONS, BANNER_MEDIA_TYPES, type BannerDestinationChoice, type BannerInput, type BannerMediaType } from "../../types/content";
 import { BannerTalkPicker } from "./BannerTalkPicker";
 import { BannerMediaField } from "./BannerMediaField";
 import styles from "../users/UserFormPage.module.css";
@@ -37,7 +37,7 @@ const IMAGE_HINT = "Recommended 1698 × 900 px (849:450, the app's banner shape)
 const LIST = "/content/banners";
 
 /** Which destinations open one record, and what the picker is called. */
-const TARGET: Partial<Record<BannerDestinationChoice, "Coach" | "Talk">> = { coachProfile: "Coach", talkVideo: "Talk" };
+const TARGET = BANNER_DESTINATION_TARGET;
 
 interface FormState {
   name: string;

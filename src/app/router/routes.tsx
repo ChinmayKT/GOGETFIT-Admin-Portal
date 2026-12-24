@@ -32,6 +32,9 @@ import { TalkFormPage } from "../../features/talks/TalkFormPage";
 import { AmbassadorAnalyticsPage } from "../../features/ambassadorAnalytics/AmbassadorAnalyticsPage";
 import { ShareAnalyticsPage } from "../../features/shareAnalytics/ShareAnalyticsPage";
 import { AppAnalyticsPage } from "../../features/appAnalytics/AppAnalyticsPage";
+import { AnnouncementListPage } from "../../features/announcements/AnnouncementListPage";
+import { AnnouncementFormPage } from "../../features/announcements/AnnouncementFormPage";
+import { AnnouncementAnalyticsPage } from "../../features/announcements/AnnouncementAnalyticsPage";
 import { ChallengeListPage } from "../../features/challenges/ChallengeListPage";
 import { ChallengeFormPage } from "../../features/challenges/ChallengeFormPage";
 import { ChallengeDetailPage } from "../../features/challenges/ChallengeDetailPage";
@@ -136,6 +139,10 @@ export const router = createBrowserRouter([
       { path: "content/talks", element: <TalksListPage /> },
       { path: "content/talks/new", element: <TalkFormPage /> },
       { path: "content/talks/:id/edit", element: <TalkFormPage /> },
+      { path: "content/announcements", element: <AnnouncementListPage /> },
+      { path: "content/announcements/new", element: <AnnouncementFormPage /> },
+      { path: "content/announcements/:id/edit", element: <AnnouncementFormPage /> },
+      { path: "content/announcements/:id/analytics", element: <AnnouncementAnalyticsPage /> },
       { path: "content/share-analytics", element: <ShareAnalyticsPage /> },
       { path: "app-analytics", element: <AppAnalyticsPage /> },
 
