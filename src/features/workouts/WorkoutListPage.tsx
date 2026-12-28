@@ -16,6 +16,7 @@ import { useToast } from "../../components/feedback/ToastProvider";
 import { archiveWorkout, getWorkout, listWorkouts, restoreWorkout } from "../../api/workouts";
 import { resolveMediaUrl } from "../../api/media";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
+import { PAGE_SIZE } from "../../constants/pagination";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { formatDate } from "../../utils/format";
 import {
@@ -66,6 +67,9 @@ interface PlayerState {
   laterPages: boolean;
 }
 
+/** Rows a page: the portal-wide standard (the server serves 25 whatever is asked). */
+const pageSize = PAGE_SIZE;
+
 export function WorkoutListPage() {
   const navigate = useNavigate();
   const { show } = useToast();
@@ -79,7 +83,6 @@ export function WorkoutListPage() {
   const [archiveTarget, setArchiveTarget] = useState<WorkoutRow | null>(null);
   const [busy, setBusy] = useState(false);
   const [player, setPlayer] = useState<PlayerState | null>(null);
-  const pageSize = 10;
 
   const search = useDebouncedValue(query);
 

@@ -86,7 +86,7 @@ describe("In cart", () => {
     renderPage();
 
     await screen.findByText("Rohit Sharma");
-    expect(latest().url).toContain("pageSize=10");
+    expect(latest().url).toContain("pageSize=25");
     expect(latest().url).toContain("page=1");
   });
 

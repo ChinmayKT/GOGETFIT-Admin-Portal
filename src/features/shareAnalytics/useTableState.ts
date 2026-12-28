@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
+import { PAGE_SIZE } from "../../constants/pagination";
 
-/** Search, sort and pagination over rows already in memory. */
+/**
+ * Search, sort and pagination over aggregate rows already computed in memory
+ * (the Brand Ambassador Analytics ranking), PAGE_SIZE per page.
+ */
 export interface TableState<T> {
   rows: T[];
   total: number;
@@ -15,7 +19,7 @@ export interface TableState<T> {
 }
 
 export function useTableState<T>(all: T[], opts: { sortKey: string; sortDir?: "asc" | "desc"; pageSize?: number; search?: (row: T) => string }): TableState<T> {
-  const pageSize = opts.pageSize ?? 10;
+  const pageSize = opts.pageSize ?? PAGE_SIZE;
   const [query, setQueryRaw] = useState("");
   const [sortKey, setSortKey] = useState(opts.sortKey);
   const [sortDir, setSortDir] = useState<"asc" | "desc">(opts.sortDir ?? "desc");

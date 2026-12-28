@@ -6,6 +6,8 @@ import { ApiError } from "../../api/client";
 import { Plus, Pencil, Trash2, Check, X } from "lucide-react";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { DataTable, type Column } from "../../components/data-display/DataTable";
+import { Pagination } from "../../components/data-display/Pagination";
+import { PAGE_SIZE } from "../../constants/pagination";
 import { Button } from "../../components/ui/Button";
 import { IconButton } from "../../components/ui/IconButton";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
@@ -25,14 +27,16 @@ function messageOf(cause: unknown, fallback: string) {
 /**
  * Quotes on the real API (/api/admin/quotes): the legacy quotes and any added
  * here, inline add / edit, delete after confirming, search by text or id.
- * The app picks one at random per launch from this list, so a change shows on
- * the next app launch - no app update.
+ * The server picks one at random per app launch from this list, so a change
+ * shows on the next app launch - no app update. 25 per page; a new search
+ * starts again at page 1.
  */
 export function QuotesPage() {
   const { show } = useToast();
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const search = useDebouncedValue(query);
-  const params = useMemo(() => ({ search: search.trim() || undefined }), [search]);
+  const params = useMemo(() => ({ search: search.trim() || undefined, page }), [search, page]);
   const { rows, total, loading, error, retry } = usePagedQuery(listQuotes, params);
 
   const [newDraft, setNewDraft] = useState<Quote | null>(null);
@@ -44,6 +48,7 @@ export function QuotesPage() {
   const [deleting, setDeleting] = useState(false);
 
   const displayRows = newDraft ? [newDraft, ...rows] : rows;
+  const searching = !!search.trim();
 
   function handleAddClick() {
     if (editingId) return;
@@ -87,6 +92,13 @@ export function QuotesPage() {
         await createQuote(text);
         show("Quote added");
         setNewDraft(null);
+        // The server lists new quotes last (legacy first, then oldest first), so
+        // jump to the last page of the full list to show the one just added.
+        const all = searching ? (await listQuotes({ page: 1 }).catch(() => null))?.total : total + 1;
+        if (all !== undefined) {
+          setQuery("");
+          setPage(Math.max(1, Math.ceil(all / PAGE_SIZE)));
+        }
       } else {
         await updateQuote(q.id, text);
         show("Quote updated");
@@ -109,7 +121,9 @@ export function QuotesPage() {
       await deleteQuote(deleteTarget.id);
       show("Quote deleted", "info");
       setDeleteTarget(null);
-      retry();
+      // The last row of a later page: step back instead of showing an empty page.
+      if (rows.length === 1 && page > 1) setPage(page - 1);
+      else retry();
     } catch (cause) {
       // Never removed from the list unless the server deleted it.
       show(messageOf(cause, "Couldn't delete the quote. Try again."), "error");
@@ -166,7 +180,6 @@ export function QuotesPage() {
         ),
     },
   ];
-  const searching = !!search.trim();
 
   return (
     <>
@@ -184,7 +197,7 @@ export function QuotesPage() {
       />
 
       <FilterBar>
-        <SearchInput value={query} onChange={setQuery} placeholder="Search by quote text or ID..." />
+        <SearchInput value={query} onChange={(v) => { setQuery(v); setPage(1); }} placeholder="Search by quote text or ID..." />
       </FilterBar>
 
       <DataTable
@@ -226,6 +239,9 @@ export function QuotesPage() {
           )
         }
       />
+      {!loading && !error && total > 0 && (
+        <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
+      )}
 
       <ConfirmDialog
         open={!!deleteTarget}

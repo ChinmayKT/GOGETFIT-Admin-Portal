@@ -16,6 +16,7 @@ import { useToast } from "../../components/feedback/ToastProvider";
 import { archiveIntroVideo, listIntroVideos, restoreIntroVideo } from "../../api/introVideos";
 import { resolveMediaUrl } from "../../api/media";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
+import { PAGE_SIZE } from "../../constants/pagination";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { formatDate } from "../../utils/format";
 import type { IntroVideo, IntroVideoStatus } from "../../types/introVideo";
@@ -64,14 +65,14 @@ export function IntroVideoListPage() {
   const [archiveTarget, setArchiveTarget] = useState<IntroVideo | null>(null);
   const [busy, setBusy] = useState(false);
   const [player, setPlayer] = useState<PlayerState | null>(null);
-  const pageSize = 10;
+  const pageSize = PAGE_SIZE;
 
   const search = useDebouncedValue(query);
 
   const params = useMemo(() => {
     const [sortKey, sortDir] = sort.split(":") as [string, "asc" | "desc"];
     return { search: search || undefined, status, sortKey, sortDir, page, pageSize };
-  }, [search, status, sort, page]);
+  }, [search, status, sort, page, pageSize]);
 
   const { rows, total, loading, error, retry } = usePagedQuery(listIntroVideos, params);
 

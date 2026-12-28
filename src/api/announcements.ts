@@ -61,6 +61,7 @@ const BASE = "/admin/announcements";
 const EDITABLE = [
   "name", "type", "badgeLabel", "badgeColor", "title", "message", "buttonLayout", "primaryText", "primaryAction",
   "secondaryText", "secondaryAction", "audience", "frequency", "startsAt", "endsAt", "timezone", "priority",
+  "scheduleMode", "localWindow",
 ] as const satisfies readonly (keyof AnnouncementInput)[];
 
 /** A Talks video not yet picked is not a destination the server knows: an unfinished draft target. */

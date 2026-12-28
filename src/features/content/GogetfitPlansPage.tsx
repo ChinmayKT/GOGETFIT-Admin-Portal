@@ -17,10 +17,9 @@ import { ApiError } from "../../api/client";
 import { deleteGogetfitPlan, listGogetfitPlans, restoreGogetfitPlan } from "../../api/gogetfitPlans";
 import { formatCurrencyINR } from "../../utils/format";
 import { PlanCover } from "./PlanCover";
+import { PAGE_SIZE } from "../../constants/pagination";
 import { PLAN_LEVELS, PLAN_TYPES, type GogetfitPlanRow, type PlanStatus } from "../../types/gogetfitPlans";
 
-/** The legacy Package List showed 10 per page. */
-const PAGE_SIZE = 10;
 
 /**
  * GoGetFit Plans (legacy "Packages"): the paid coaching plans members buy.

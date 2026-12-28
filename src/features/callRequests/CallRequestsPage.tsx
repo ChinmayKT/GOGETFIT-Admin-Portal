@@ -24,7 +24,7 @@ import { listGogetfitPlans } from "../../api/gogetfitPlans";
 import { resolveMediaUrl } from "../../api/media";
 import { ApiError } from "../../api/client";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-import { formatCurrencyINR, formatDateTime } from "../../utils/format";
+import { ADMIN_TIMEZONE_LABEL, formatCurrencyINR, formatDateTime } from "../../utils/format";
 import {
   CALL_COMMENT_MAX,
   PREFERRED_TIMES,
@@ -33,6 +33,7 @@ import {
   type PreferredTime,
 } from "../../types/callRequest";
 import styles from "./CallRequestsPage.module.css";
+import { PAGE_SIZE, fetchAllPages } from "../../constants/pagination";
 
 /**
  * Calls Requested - members who asked GOGETFIT to call them about their cart.
@@ -43,7 +44,6 @@ import styles from "./CallRequestsPage.module.css";
  * server returned, never set optimistically.
  */
 
-const PAGE_SIZE = 20;
 
 const errorText = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
 
@@ -70,8 +70,9 @@ export function CallRequestsPage() {
   const [plans, setPlans] = useState<{ label: string; value: string }[]>([]);
   useEffect(() => {
     let stale = false;
-    listGogetfitPlans({ pageSize: 100 })
-      .then((res) => !stale && setPlans(res.rows.map((p) => ({ label: p.name, value: p.id }))))
+    // Every plan for the filter, walked 25 a page.
+    fetchAllPages((page) => listGogetfitPlans({ page, pageSize: PAGE_SIZE }))
+      .then((rows) => !stale && setPlans(rows.map((p) => ({ label: p.name, value: p.id }))))
       .catch(() => { /* the filter is optional; the list still works without it */ });
     return () => { stale = true; };
   }, []);
@@ -224,7 +225,7 @@ export function CallRequestsPage() {
         );
       },
     },
-    { key: "requestedAt", header: "Requested At", render: (r) => formatDateTime(r.requestedAt) },
+    { key: "requestedAt", header: `Requested At (${ADMIN_TIMEZONE_LABEL})`, render: (r) => formatDateTime(r.requestedAt) },
     {
       key: "status",
       header: "Call Status",

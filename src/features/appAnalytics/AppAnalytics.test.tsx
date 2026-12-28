@@ -162,6 +162,6 @@ describe("IST dates", () => {
     expect(businessToday(new Date("2026-12-22T19:00:00Z"))).toBe("2026-12-23");
     expect(businessToday(new Date("2026-12-22T18:00:00Z"))).toBe("2026-12-22");
     expect(shortDate("2026-12-23")).toBe("Dec 23");
-    expect(longDate("2026-12-23")).toBe("Wed, 23 Dec 2026");
+    expect(longDate("2026-12-23")).toBe("Wed, 23/12/2026");
   });
 });

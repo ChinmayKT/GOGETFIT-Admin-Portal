@@ -1,4 +1,5 @@
 import { apiRequest } from "./client";
+import { PAGE_SIZE } from "../constants/pagination";
 import type { AdminUser, Pagination } from "../types/admin";
 import type {
   CoachImageSlot,
@@ -35,7 +36,7 @@ const toQuery = (params: Record<string, unknown>): string => {
 /** In the { rows, total } shape usePagedQuery expects. */
 export async function listCoaches(params: CoachListParams = {}) {
   const data = await apiRequest<{ coaches: CoachRecord[]; pagination: Pagination }>(
-    `/admin/coaches${toQuery(params)}`,
+    `/admin/coaches${toQuery({ ...params, pageSize: params.pageSize ?? PAGE_SIZE })}`,
   );
   return { rows: data.coaches, total: data.pagination.total, pagination: data.pagination };
 }
@@ -215,6 +216,13 @@ export interface CoachEnrollmentRow {
   enrollDate: string | null;
   startDate: string | null;
   endDate: string | null;
+  /**
+   * yyyy-mm-dd plan days, once the backend sends them beside the instants
+   * (docs/timezone.md). Preferred over the instants when present.
+   */
+  enrollDay?: string | null;
+  startDay?: string | null;
+  endDay?: string | null;
   user: { id: string; name: string | null; phone: string | null; email: string | null; legacyUserId: number | null };
   plan: { id: string; name: string | null; legacyPackageId: number | null };
 }
@@ -230,7 +238,13 @@ export interface CoachClientsSummary {
   attention: number;
 }
 
-/** GET /api/admin/coaches/:id/clients - the coach's statistics and every enrollment with them. */
-export async function getCoachClients(id: string) {
-  return apiRequest<{ coachId: string; summary: CoachClientsSummary; enrollments: CoachEnrollmentRow[] }>(`/admin/coaches/${id}/clients`);
+/**
+ * GET /api/admin/coaches/:id/clients - the coach's statistics (the whole
+ * coach) and one page of their enrollments, newest first, 25 a page.
+ */
+export async function getCoachClients(id: string, page = 1) {
+  // summary: page 1 only; null on later pages.
+  return apiRequest<{ coachId: string; summary: CoachClientsSummary | null; enrollments: CoachEnrollmentRow[]; pagination?: Pagination }>(
+    `/admin/coaches/${id}/clients${toQuery({ page, pageSize: PAGE_SIZE })}`,
+  );
 }

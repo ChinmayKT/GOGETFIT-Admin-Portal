@@ -11,14 +11,16 @@ import { listMeasurementUsers } from "../../mock/progress/measurementRepository"
 import { formatDate } from "../../utils/format";
 import { MeasurementTrendDrawer } from "./MeasurementTrendDrawer";
 import type { UserMeasurementHistory } from "../../types/progress";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 export function MeasurementsPage() {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
   const [trendTarget, setTrendTarget] = useState<UserMeasurementHistory | null>(null);
 
-  const params = useMemo(() => ({ query, page, pageSize }), [query, page, pageSize]);
+  const params = useMemo(() => ({ query, page, pageSize }), [query, page]);
   const { rows, total, loading, error, retry } = usePagedQuery(listMeasurementUsers, params);
 
   const columns: Column<UserMeasurementHistory>[] = [

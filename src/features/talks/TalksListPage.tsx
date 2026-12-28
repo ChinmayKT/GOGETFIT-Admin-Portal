@@ -26,6 +26,7 @@ import {
 import { resolveMediaUrl } from "../../api/media";
 import { ApiError } from "../../api/client";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
+import { PAGE_SIZE } from "../../constants/pagination";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { formatCompactNumber, formatDate } from "../../utils/format";
 import type { Talk, TalkFilter, TalksStats } from "../../types/talk";
@@ -69,12 +70,11 @@ export function TalksListPage() {
   const [stats, setStats] = useState<TalksStats | null>(null);
   const [pending, setPending] = useState<Pending>(null);
   const [busy, setBusy] = useState(false);
-  const pageSize = 10;
 
   const search = useDebouncedValue(query);
   const params = useMemo(() => {
     const [sortKey, sortDir] = sort.split(":") as [string, "asc" | "desc"];
-    return { search: search || undefined, status, sortKey, sortDir, page, pageSize };
+    return { search: search || undefined, status, sortKey, sortDir, page };
   }, [search, status, sort, page]);
   const { rows, total, loading, error, retry } = usePagedQuery(listTalks, params);
 
@@ -199,7 +199,7 @@ export function TalksListPage() {
       </FilterBar>
 
       <DataTable
-        rowOffset={(page - 1) * pageSize}
+        rowOffset={(page - 1) * PAGE_SIZE}
         columns={columns}
         rows={rows}
         getRowId={(t) => t.id}
@@ -242,7 +242,7 @@ export function TalksListPage() {
         )}
       />
 
-      {!loading && !error && rows.length > 0 && <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />}
+      {!loading && !error && rows.length > 0 && <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />}
 
       <ConfirmDialog
         open={pending?.kind === "unpublish"}

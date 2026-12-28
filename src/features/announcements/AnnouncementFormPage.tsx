@@ -24,10 +24,11 @@ import type {
   PrimaryActionType,
   Priority,
   PublishState,
+  ScheduleMode,
   SecondaryActionType,
 } from "../../types/announcements";
 import { createAnnouncement, errorMessage, getAnnouncement, IS_SAMPLE_DATA, NotFoundError, updateAnnouncement } from "./dataSource";
-import { effectiveStatus, targetKind, utcToZoned, validateAnnouncement, warningsFor, zoneAbbr, type Errors } from "./logic";
+import { effectiveStatus, formatLocalWindow, isCompleteWindow, LOCAL_STATUS_NOTE, targetKind, utcToZoned, validateAnnouncement, warningsFor, zoneAbbr, type Errors } from "./logic";
 import { DateTimePicker } from "./DateTimePicker";
 import {
   adminTimezone,
@@ -43,12 +44,14 @@ import {
   OFFER_SCREENS,
   primaryActionOptions,
   PRIORITIES,
+  SCHEDULE_MODE_OPTIONS,
   secondaryActionOptions,
   TIMEZONES,
   TYPE_LABEL,
   TYPE_OPTIONS,
 } from "./options";
 import { listCoaches } from "../../api/coaches";
+import { fetchAllPages, PAGE_SIZE } from "../../constants/pagination";
 import { BannerTalkPicker } from "../content/BannerTalkPicker";
 import { BANNER_DESTINATION_TARGET, type BannerDestinationChoice } from "../../types/content";
 import { PhonePreview } from "./AnnouncementPopup";
@@ -167,8 +170,8 @@ function CoachPicker({ prefix, value, error, onChange, label = "Coach", onName }
   const [loadError, setLoadError] = useState(false);
   useEffect(() => {
     let live = true;
-    listCoaches({ status: "active", pageSize: 100 })
-      .then((r) => live && setOptions(r.rows.map((c) => ({ value: c.id, label: c.user?.name ?? "Unnamed coach" }))))
+    fetchAllPages((page) => listCoaches({ status: "active", page, pageSize: PAGE_SIZE }))
+      .then((rows) => live && setOptions(rows.map((c) => ({ value: c.id, label: c.user?.name ?? "Unnamed coach" }))))
       .catch(() => live && setLoadError(true));
     return () => { live = false; };
   }, []);
@@ -294,6 +297,7 @@ export function AnnouncementFormPage() {
   const errors: Errors = checked ? validateAnnouncement(input, checked) : {};
   const warnings = warningsFor(input);
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const setWindow = (key: keyof FormState["localWindow"], value: string) => setForm((f) => ({ ...f, localWindow: { ...f.localWindow, [key]: value } }));
   const isPublished = state === "published";
   const wasStatus = id ? effectiveStatus({ state, startsAt: input.startsAt, endsAt: input.endsAt }) : "draft";
 
@@ -488,14 +492,68 @@ export function AnnouncementFormPage() {
             <p className={styles.smallNote}>Who has seen or acknowledged it is recorded per user on the server, not only on the phone.</p>
           </Section>
 
-          <Section step={6} title="Schedule" description={`Times are in ${form.timezone} (${zone}).`}>
+          <Section
+            step={6}
+            title="Schedule"
+            description={form.scheduleMode === "localTime" ? "Times are read on each member's own clock." : `Times are in ${form.timezone} (${zone}).`}
+          >
+            <div className={styles.priorities} role="radiogroup" aria-label="Schedule mode">
+              {SCHEDULE_MODE_OPTIONS.map((m) => (
+                <button
+                  key={m.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={form.scheduleMode === m.value}
+                  className={cn(styles.priority, form.scheduleMode === m.value && styles.priorityActive)}
+                  onClick={() => set("scheduleMode", m.value as ScheduleMode)}
+                >
+                  <strong>{m.label}</strong>
+                  <span>{m.description}</span>
+                </button>
+              ))}
+            </div>
+            {form.scheduleMode === "localTime" ? (
+              <>
+                <Field label="Days" required error={errors.windowDays} helperText="Shown on every day from the first to the last day (inclusive), by each member's own calendar.">
+                  <div className={styles.zoneRow}>
+                    <Input type="date" aria-label="First day" value={form.localWindow.startDay} min={today} error={!!errors.windowDays} onChange={(e) => setWindow("startDay", e.target.value)} />
+                    <Input type="date" aria-label="Last day" value={form.localWindow.endDay} min={form.localWindow.startDay || today} error={!!errors.windowDays} onChange={(e) => setWindow("endDay", e.target.value)} />
+                  </div>
+                </Field>
+                <Field label="Daily time window" required error={errors.windowTimes} helperText="From the start time up to (not including) the end time, on the same day. 17:00-18:00 shows at 5 PM India time in India and at 5 PM New York time in New York.">
+                  <div className={styles.zoneRow}>
+                    <Input type="time" aria-label="Start time" value={form.localWindow.startTime} error={!!errors.windowTimes} onChange={(e) => setWindow("startTime", e.target.value)} />
+                    <Input type="time" aria-label="End time" value={form.localWindow.endTime} error={!!errors.windowTimes} onChange={(e) => setWindow("endTime", e.target.value)} />
+                  </div>
+                </Field>
+                {isCompleteWindow(form.localWindow) && (
+                  <p className={styles.smallNote} data-testid="local-window-summary">
+                    {formatLocalWindow(form.localWindow)}, each member's local time. {LOCAL_STATUS_NOTE}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
             <Field label="Start Date & Time" required error={errors.startsAt} helperText="Eligible for display from this moment.">
               <DateTimePicker label="Start Date & Time" value={form.startLocal} timezone={form.timezone} zoneLabel={zone} minDate={today} defaultTime="00:00" error={!!errors.startsAt} onChange={(v) => set("startLocal", v)} />
             </Field>
             <Field label="End Date & Time" required error={errors.endsAt} helperText="Expires automatically after this moment.">
               <DateTimePicker label="End Date & Time" value={form.endLocal} timezone={form.timezone} zoneLabel={zone} minDate={form.startLocal && form.startLocal.slice(0, 10) > today ? form.startLocal.slice(0, 10) : today} defaultTime="23:59" error={!!errors.endsAt} onChange={(v) => set("endLocal", v)} />
             </Field>
-            <Field label={<LabelWithHint label="Timezone" hint="The start and end are read in this zone. They are stored in UTC, and this zone is kept for display." />}>
+              </>
+            )}
+            <Field
+              label={
+                <LabelWithHint
+                  label="Timezone"
+                  hint={
+                    form.scheduleMode === "localTime"
+                      ? "Each member sees the window on their own clock. This zone is used for the analytics days and the portal's dates."
+                      : "The start and end are read in this zone. They are stored in UTC, and this zone is kept for display."
+                  }
+                />
+              }
+            >
               <div className={styles.zoneRow}>
                 <Select aria-label="Timezone" value={form.timezone} onChange={(e) => set("timezone", e.target.value)} options={TIMEZONES} />
                 <Button size="sm" variant="ghost" onClick={() => set("timezone", adminTimezone())}>Use Admin Timezone</Button>

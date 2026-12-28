@@ -5,12 +5,14 @@ import { PageHeader } from "../../components/layout/PageHeader";
 import { FilterBar } from "../../components/data-display/FilterBar";
 import { SearchInput } from "../../components/data-display/SearchInput";
 import { DataTable, type Column } from "../../components/data-display/DataTable";
+import { Pagination } from "../../components/data-display/Pagination";
 import { Button } from "../../components/ui/Button";
 import { IconButton } from "../../components/ui/IconButton";
 import { Tooltip } from "../../components/ui/Tooltip";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { listFaqs } from "../../api/faqs";
+import { PAGE_SIZE } from "../../constants/pagination";
 import type { Faq } from "../../types/faq";
 
 function truncate(text: string, max: number) {
@@ -19,15 +21,17 @@ function truncate(text: string, max: number) {
 
 /**
  * FAQs, as the legacy portal had them: every question with its answer, a
- * search over both, Create and Edit. Oldest first (the backend's order).
+ * search over both, Create and Edit. Oldest first (the backend's order), 25
+ * per page; a new search starts again at page 1.
  * No delete, categories, status or ordering - legacy had none.
  */
 export function FaqListPage() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const search = useDebouncedValue(query);
-  const params = useMemo(() => ({ search: search.trim() || undefined }), [search]);
-  const { rows, loading, error, retry } = usePagedQuery(listFaqs, params);
+  const params = useMemo(() => ({ search: search.trim() || undefined, page }), [search, page]);
+  const { rows, total, loading, error, retry } = usePagedQuery(listFaqs, params);
 
   const create = (
     <Button variant="primary" icon={<Plus size={15} />} onClick={() => navigate("/content/faqs/new")}>
@@ -66,7 +70,7 @@ export function FaqListPage() {
       />
 
       <FilterBar>
-        <SearchInput value={query} onChange={setQuery} placeholder="Search questions and answers..." />
+        <SearchInput value={query} onChange={(v) => { setQuery(v); setPage(1); }} placeholder="Search questions and answers..." />
       </FilterBar>
 
       <DataTable
@@ -90,6 +94,9 @@ export function FaqListPage() {
           />
         )}
       />
+      {!loading && !error && total > 0 && (
+        <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
+      )}
     </>
   );
 }

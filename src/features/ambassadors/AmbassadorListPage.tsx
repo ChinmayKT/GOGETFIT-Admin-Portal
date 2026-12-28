@@ -22,10 +22,13 @@ import {
   setAmbassadorStatus,
   type AmbassadorListParams,
 } from "../../api/ambassadors";
-import { formatCurrencyINR, formatDate } from "../../utils/format";
+import { ADMIN_TIMEZONE_LABEL, formatCurrencyINR, formatDate } from "../../utils/format";
 import { downloadCsv } from "../../utils/csv";
 import type { Ambassador, AmbassadorSummary } from "../../types/ambassador";
 import styles from "./Ambassadors.module.css";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const SORTS = [
   { label: "Newest first", value: "registeredAt:desc" },
@@ -47,7 +50,6 @@ export function AmbassadorListPage() {
   const [summary, setSummary] = useState<AmbassadorSummary | null>(null);
   const [toggling, setToggling] = useState<Ambassador | null>(null);
   const [saving, setSaving] = useState(false);
-  const pageSize = 10;
 
   const [sortKey, sortDir] = sort.split(":") as [string, "asc" | "desc"];
   const params = useMemo<AmbassadorListParams>(
@@ -82,10 +84,16 @@ export function AmbassadorListPage() {
   };
 
   const exportCsv = async () => {
-    const all = await exportAmbassadors(params);
+    let all: Awaited<ReturnType<typeof exportAmbassadors>>;
+    try {
+      all = await exportAmbassadors(params);
+    } catch (error) {
+      show(error instanceof Error ? error.message : "Could not export", "error");
+      return;
+    }
     downloadCsv(
       "brand-ambassadors.csv",
-      ["Name", "User ID", "Email", "Mobile", "Coupon", "Referrals", "Sales", "Commission", "Status", "Registered"],
+      ["Name", "User ID", "Email", "Mobile", "Coupon", "Referrals", "Sales", "Commission", "Status", `Registered (DD/MM/YYYY, ${ADMIN_TIMEZONE_LABEL})`],
       all.rows.map((a) => [a.name, a.userId, a.email, a.mobile, a.couponCode, a.successfulReferrals, a.salesAmount, a.commissionEarned, a.status, formatDate(a.registeredAt)]),
     );
     show(`Exported ${all.rows.length} ambassadors`, "success");

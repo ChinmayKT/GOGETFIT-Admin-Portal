@@ -1,26 +1,23 @@
 import { useMemo } from "react";
 import { CalendarDays, CircleCheck, CircleX, Copy, MessageCircle, MousePointerClick, Percent, Share2, TrendingUp, Trophy, Users } from "lucide-react";
 import { Avatar } from "../../../components/ui/Avatar";
-import { userPicture } from "../dataset";
+import { picture } from "../dataset";
 import {
   DESTINATIONS,
   PLATFORMS,
   buckets,
   changePct,
   changePoints,
-  contentRows,
   countBy,
   fmtDelta,
   fmtNumber,
   fmtPct,
   KPI_INFO,
   funnel,
-  rankByShares,
   destinationEvents,
   splitByBucket,
+  total,
   typeRows,
-  uniqueSharers,
-  userRows,
 } from "../analytics";
 import { DonutWithLegend, EmptyPanel, InsightStrip, KpiCard, KpiRow, Panel, RankBars, TrendChart, ViewAll } from "../components";
 import { ContentTypeIcon, DestinationIcon } from "../meta";
@@ -33,21 +30,18 @@ export function OverviewTab({ ctx }: { ctx: ShareCtx }) {
   const m = useMemo(() => {
     const cur = funnel(ctx.events);
     const prev = funnel(ctx.prevEvents);
-    const sharers = uniqueSharers(ctx.events);
-    const prevSharers = uniqueSharers(ctx.prevEvents);
+    const sharers = ctx.stats.sharers;
+    const prevSharers = ctx.prevStats.sharers;
     const list = buckets(ctx.range, ctx.granularity);
     const trend = splitByBucket(ctx.events, list).map((b, i) => ({ label: list[i].label, ...funnel(b) }));
     const platform = countBy(ctx.events, (e) => e.platform);
     const shared = destinationEvents(ctx.events);
     const destinations = countBy(shared, (e) => e.destination);
-    const types = typeRows(ctx.events);
-    const content = contentRows(ctx.events).filter((c) => c.shared > 0);
-    const contentRank = rankByShares(content);
-    const topContent = [...content].sort((a, b) => contentRank.get(a.id)! - contentRank.get(b.id)!).slice(0, 10);
-    const users = userRows(ctx.events).filter((u) => u.shared > 0);
-    const userRank = rankByShares(users);
-    const topUsers = [...users].sort((a, b) => userRank.get(a.id)! - userRank.get(b.id)!).slice(0, 10);
-    return { cur, prev, sharers, prevSharers, trend, platform, shared, destinations, types, topContent, topUsers };
+    const types = typeRows(ctx.events, ctx.stats);
+    // Ranked on the server (app selections, then clicks): the first 10 of each ranking.
+    const topContent = ctx.stats.topContent;
+    const topUsers = ctx.stats.topUsers;
+    return { cur, prev, sharers, prevSharers, trend, platform, shared: total(shared), destinations, types, topContent, topUsers };
   }, [ctx]);
 
   const { cur, prev } = m;
@@ -93,7 +87,7 @@ export function OverviewTab({ ctx }: { ctx: ShareCtx }) {
         </Panel>
         <Panel title="Destination Breakdown" subtitle="Apps and actions picked in the share sheet, Copy included">
           <DonutWithLegend
-            centerValue={fmtNumber(m.shared.length)}
+            centerValue={fmtNumber(m.shared)}
             centerLabel="Destination Selections"
             items={DESTINATIONS.map((d) => ({ key: d.key, label: d.label, value: m.destinations.get(d.key) ?? 0, color: DESTINATION_COLOR[d.key], icon: <DestinationIcon destination={d.key} size={20} /> }))}
           />
@@ -112,7 +106,7 @@ export function OverviewTab({ ctx }: { ctx: ShareCtx }) {
 
       <div className={styles.fullRow}>
         <Panel title="Top 10 Users Sharing Most" subtitle="Members with the most app selections" footer={m.topUsers.length > 0 && <ViewAll onClick={() => ctx.goTo("users", "top")} />}>
-          <RankBars items={m.topUsers.map((u) => ({ id: u.id, label: u.name, value: u.shared, icon: <Avatar name={u.name} src={userPicture(u.id)} size="xs" /> }))} color={APP_SELECTED_COLOR} onSelect={ctx.openUser} />
+          <RankBars items={m.topUsers.map((u) => ({ id: u.id, label: u.name, value: u.shared, icon: <Avatar name={u.name} src={picture(u.profilePicture)} size="xs" /> }))} color={APP_SELECTED_COLOR} onSelect={ctx.openUser} />
         </Panel>
       </div>
 
@@ -165,7 +159,7 @@ export function OverviewTab({ ctx }: { ctx: ShareCtx }) {
               topType && topType.shared > 0 && { icon: <Trophy size={26} />, text: <>{topType.label} had the most app selections ({fmtNumber(topType.shared)}).</> },
               { icon: <Users size={26} />, text: <>{fmtNumber(m.sharers)} unique members shared content ({fmtDelta(changePct(m.sharers, m.prevSharers))}).</> },
               { icon: <TrendingUp size={26} />, text: <>App selection rate is {fmtPct(cur.completionRate)} ({fmtDelta(changePoints(cur.completionRate, prev.completionRate, hadPrev))}).</> },
-              topDestination && topDestination.n > 0 && { icon: <MessageCircle size={26} />, text: <>{topDestination.label} is the top destination ({fmtPct((topDestination.n / Math.max(1, m.shared.length)) * 100)}).</> },
+              topDestination && topDestination.n > 0 && { icon: <MessageCircle size={26} />, text: <>{topDestination.label} is the top destination ({fmtPct((topDestination.n / Math.max(1, m.shared)) * 100)}).</> },
               sharesDelta.value !== null && { icon: <CalendarDays size={26} />, text: <>App selections {sharesDelta.value >= 0 ? "grew" : "fell"} by {Math.abs(sharesDelta.value).toFixed(1)}% {ctx.comparison.replace(/^vs /, "compared with ")}.</> },
             ].filter((x): x is { icon: React.JSX.Element; text: React.JSX.Element } => Boolean(x))}
           />

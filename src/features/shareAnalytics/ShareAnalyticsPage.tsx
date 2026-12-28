@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { BarChart3, Download, Handshake, FileText, RefreshCw, Share2, TrendingUp, Users, UsersRound } from "lucide-react";
-import { format } from "date-fns";
+import { formatDateTime } from "../../utils/format";
 import { Select } from "../../components/forms/Select";
 import { Input } from "../../components/forms/Input";
 import { Button } from "../../components/ui/Button";
@@ -11,8 +11,8 @@ import { EmptyState } from "../../components/feedback/EmptyState";
 import { getShareAnalytics } from "../../api/shareAnalytics";
 import { downloadCsv } from "../../utils/csv";
 import { cn } from "../../utils/cn";
-import { SHARE_FIRST_DAY, SHARE_LAST_DAY, SHARE_UPDATED_AT, dayToDate, setShareDataset } from "./dataset";
-import type { ShareFilters } from "../../types/shareAnalytics";
+import { SHARE_FIRST_DAY, SHARE_LAST_DAY, SHARE_MAX_RANGE_DAYS, SHARE_UPDATED_AT, dayToDate, setShareDataset } from "./dataset";
+import type { ShareAnalyticsDataset, ShareFilters, ShareQuery } from "../../types/shareAnalytics";
 import {
   CONTENT_TYPES,
   DATE_PRESETS,
@@ -23,6 +23,7 @@ import {
   eventsInRange,
   previousRange,
   rangeLabel,
+  rangeLength,
   resolveRange,
 } from "./analytics";
 import { SHARE_TABS, type ShareCtx, type ShareTabKey } from "./context";
@@ -47,10 +48,25 @@ const TAB_ICON: Record<ShareTabKey, typeof Share2> = {
 
 const isTab = (v: string | null): v is ShareTabKey => SHARE_TABS.some((t) => t.key === v);
 
+/** Until the first answer lands: nothing counted yet. */
+const NO_FIGURES: ShareAnalyticsDataset["current"] = {
+  sharers: 0,
+  uniqueContent: 0,
+  contentByType: {},
+  sharersByUserType: {},
+  sharersByBucket: [],
+  segments: { repeat: 0, firstTime: 0 },
+  activity: { high: { users: 0, shared: 0 }, moderate: { users: 0, shared: 0 }, low: { users: 0, shared: 0 } },
+  typeStats: [],
+  topUsers: [],
+  topContent: [],
+};
+
 /**
  * Share Analytics: how members share GoGetFit content, by content, member,
- * destination, time and member type. Loads every recorded share tap once
- * (GET /admin/share-analytics) and filters it here.
+ * destination, time and member type. The server aggregates every figure for
+ * the period and filters (GET /admin/share-analytics) and serves the
+ * rankings 25 per page; nothing here holds individual taps.
  */
 export function ShareAnalyticsPage() {
   const [params, setParams] = useSearchParams();
@@ -62,26 +78,44 @@ export function ShareAnalyticsPage() {
   const { show } = useToast();
   const topRef = useRef<HTMLDivElement>(null);
 
-  // ponytail: one request returns every event and the filters run in the
-  // browser; move filtering server-side once the event count gets large.
+  // Each period / content type / platform asks the server for its figures;
+  // only the latest request may land (a slower answer for an older one is dropped).
   const [status, setStatus] = useState<"loading" | "ready" | { error: string }>("loading");
+  const [data, setData] = useState<ShareAnalyticsDataset | null>(null);
   const [reload, setReload] = useState(0);
-  const loading = status !== "ready";
+  const anchored = useRef(false);
+  const range = resolveRange(filters);
+  const tooLong = rangeLength(range) > SHARE_MAX_RANGE_DAYS;
+  const query: ShareQuery = {
+    from: dayToDate(range.from),
+    to: dayToDate(range.to),
+    ...(filters.contentType !== "all" && { contentType: filters.contentType }),
+    ...(filters.platform !== "all" && { platform: filters.platform }),
+  };
+  const queryKey = JSON.stringify(query);
+  const loading = status !== "ready" || tooLong;
   useEffect(() => {
+    if (tooLong) return;
     let live = true;
-    getShareAnalytics()
-      .then((data) => {
+    setStatus("loading");
+    getShareAnalytics(JSON.parse(queryKey) as ShareQuery)
+      .then((next) => {
         if (!live) return;
-        setShareDataset(data);
-        // Re-anchor the custom range on the server's "today", keeping the other choices.
-        setFilters((f) => ({ ...f, customFrom: defaultFilters().customFrom, customTo: defaultFilters().customTo }));
+        // Moves "today" to the server's day; a preset then resolves (and loads) against it.
+        setShareDataset(next);
+        setData(next);
+        if (!anchored.current) {
+          // Re-anchor the custom range on the server's "today" once, keeping the other choices.
+          anchored.current = true;
+          setFilters((f) => ({ ...f, customFrom: defaultFilters().customFrom, customTo: defaultFilters().customTo }));
+        }
         setStatus("ready");
       })
       .catch((e: unknown) => live && setStatus({ error: e instanceof Error ? e.message : "Request failed" }));
     return () => {
       live = false;
     };
-  }, [reload]);
+  }, [reload, queryKey, tooLong]);
 
   const goTo = useCallback(
     (next: ShareTabKey, view?: string) => {
@@ -100,13 +134,17 @@ export function ShareAnalyticsPage() {
   const ctx: ShareCtx = useMemo(() => {
     const range = resolveRange(filters);
     const prevRange = previousRange(range);
+    const q = JSON.parse(queryKey) as ShareQuery;
     return {
       filters,
       range,
       prevRange,
-      // Nothing to count until the dataset has loaded.
+      // Nothing to count until the period's figures have loaded.
       events: loading ? [] : eventsInRange(range, filters),
       prevEvents: loading ? [] : eventsInRange(prevRange, filters),
+      stats: !loading && data ? data.current : NO_FIGURES,
+      prevStats: !loading && data ? data.previous : { sharers: 0, uniqueContent: 0 },
+      query: q,
       comparison: comparisonLabel(filters.preset, range),
       granularity: autoGranularity(range),
       sub,
@@ -114,14 +152,22 @@ export function ShareAnalyticsPage() {
       openUser,
       goTo,
     };
-  }, [filters, sub, openContent, openUser, goTo, loading]);
+  }, [filters, sub, openContent, openUser, goTo, loading, data, queryKey]);
 
   const update = (patch: Partial<ShareFilters>) => setFilters((f) => ({ ...f, ...patch }));
 
-  const exportCsv = () => {
-    const { fileName, header, rows } = buildShareExport(tab, ctx);
-    downloadCsv(fileName, header, rows);
-    show(`Exported ${fileName}`, "success");
+  const [exporting, setExporting] = useState(false);
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const { fileName, header, rows } = await buildShareExport(tab, ctx);
+      downloadCsv(fileName, header, rows);
+      show(`Exported ${fileName}`, "success");
+    } catch (e) {
+      show(e instanceof Error ? e.message : "Could not export", "error");
+    } finally {
+      setExporting(false);
+    }
   };
 
   const TabBody = { overview: OverviewTab, content: ContentPerformanceTab, users: UserInsightsTab, destinations: DestinationInsightsTab, trends: TrendsTab, userTypes: UserTypeInsightsTab }[tab];
@@ -134,7 +180,7 @@ export function ShareAnalyticsPage() {
             Share Analytics
           </h1>
           <p className={styles.subtitle}>
-            Complete sharing insights across GoGetFit · Updated {format(new Date(SHARE_UPDATED_AT), "d MMM yyyy, h:mm a")} · {rangeLabel(resolveRange(filters))}
+            Complete sharing insights across GoGetFit · Updated {formatDateTime(SHARE_UPDATED_AT, { zone: true })} · {rangeLabel(resolveRange(filters))}
           </p>
         </div>
         <div className={styles.filters}>
@@ -157,7 +203,7 @@ export function ShareAnalyticsPage() {
               options={[{ value: "all", label: "All Platforms" }, ...PLATFORMS.map((p) => ({ value: p.key, label: p.label }))]}
             />
           </div>
-          <Button icon={<Download size={15} />} onClick={exportCsv} disabled={loading}>
+          <Button icon={<Download size={15} />} onClick={exportCsv} disabled={loading || exporting}>
             Export
           </Button>
         </div>
@@ -170,6 +216,7 @@ export function ShareAnalyticsPage() {
           <span>to</span>
           <Input type="date" aria-label="To date" value={filters.customTo} min={dayToDate(SHARE_FIRST_DAY)} max={dayToDate(SHARE_LAST_DAY)} onChange={(e) => update({ customTo: e.target.value })} />
           <span>Data covers {rangeLabel({ from: SHARE_FIRST_DAY, to: SHARE_LAST_DAY })}.</span>
+          {tooLong && <span role="status">Choose a period of at most {SHARE_MAX_RANGE_DAYS} days.</span>}
         </div>
       )}
 
@@ -189,7 +236,9 @@ export function ShareAnalyticsPage() {
         </button>
       </nav>
 
-      {typeof status === "object" ? (
+      {tooLong ? (
+        <EmptyState title="This period is too long" description={`Share Analytics covers at most ${SHARE_MAX_RANGE_DAYS} days at a time. Choose a shorter custom range.`} />
+      ) : typeof status === "object" ? (
         <EmptyState
           title="Could not load Share Analytics"
           description={status.error}

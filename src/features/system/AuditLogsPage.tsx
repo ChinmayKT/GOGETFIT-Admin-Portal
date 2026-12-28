@@ -12,6 +12,9 @@ import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { MODULE_KEYS, MODULE_LABELS } from "../../types/system";
 import { formatDateTime } from "../../utils/format";
 import type { AuditAction } from "../../types/system";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const ACTION_TONE: Record<AuditAction, string> = {
   Created: "var(--color-success, #34c759)",
@@ -29,7 +32,6 @@ export function AuditLogsPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 15;
 
   const adminOptions = useMemo(() => auditLogAdminOptions(), []);
 
@@ -157,7 +159,7 @@ export function AuditLogsPage() {
                       <span style={{ color: "var(--text-primary)" }}>{entry.objectName}</span>
                     </div>
                     <div className="text-caption" style={{ marginTop: 2 }}>
-                      {formatDateTime(entry.timestamp)}
+                      {formatDateTime(entry.timestamp, { zone: true })}
                     </div>
                     {entry.diffs && entry.diffs.length > 0 && (
                       <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 8 }}>

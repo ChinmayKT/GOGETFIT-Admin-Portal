@@ -117,7 +117,7 @@ describe("DietListPage", () => {
   });
 
   it("pages on the server rather than in the browser", async () => {
-    stubFetch(() => listResponse([makePlan("aaa")], 25));
+    stubFetch(() => listResponse([makePlan("aaa")], 26)); // 25 per page: one more than a page
 
     renderPage();
     await waitFor(() => expect(screen.getByText("Veg.")).toBeTruthy());
@@ -125,7 +125,7 @@ describe("DietListPage", () => {
     fireEvent.click(screen.getByLabelText(/next/i));
 
     await waitFor(() => expect(requests.some((r) => r.url.includes("page=2"))).toBe(true));
-    expect(requests[0].url).toContain("pageSize=10");
+    expect(requests[0].url).toContain("pageSize=25");
   });
 
   it("asks the server to filter by diet type", async () => {

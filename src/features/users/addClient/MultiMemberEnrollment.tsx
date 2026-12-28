@@ -19,7 +19,7 @@ import {
 } from "../../../api/groupPurchases";
 import { resolveMediaUrl } from "../../../api/media";
 import { cn } from "../../../utils/cn";
-import { formatDate } from "../../../utils/format";
+import { formatPlanDay } from "../../../utils/format";
 import { durationLabel, formatPhone } from "./draft";
 import { Pair, StepHeading } from "./AddClientSteps";
 import { Stepper } from "./Stepper";
@@ -269,7 +269,7 @@ function OwnerStep({
               >
                 <Person
                   person={p.owner}
-                  detail={`${planName(p)} · Purchased ${p.enrollDate ? formatDate(p.enrollDate) : "—"} · Ref ${p.paymentReference ?? "—"}`}
+                  detail={`${planName(p)} · Purchased ${formatPlanDay(p.enrollDate)} · Ref ${p.paymentReference ?? "—"}`}
                 />
                 <span className={styles.badges}>
                   <StatusBadge label="Purchased Plan" tone="success" dot={false} />
@@ -446,7 +446,7 @@ function GroupReview({ purchase, selected }: { purchase: GroupPurchase; selected
     ["Coach", purchase.coach?.name ?? "—"],
     ["Duration", purchase.plan?.durationWeeks ? durationLabel(purchase.plan.durationWeeks) : "—"],
     ["Purchase Reference", purchase.paymentReference ?? "—"],
-    ["Validity", purchase.startDate && purchase.endDate ? `${formatDate(purchase.startDate)} – ${formatDate(purchase.endDate)}` : "Not started yet"],
+    ["Validity", purchase.startDate && purchase.endDate ? `${formatPlanDay(purchase.startDate)} – ${formatPlanDay(purchase.endDate)}` : "Not started yet"],
     ["Total Members", purchase.totalMembers],
     ["Newly Selected", selected.length],
     ["Assigned After This", after],

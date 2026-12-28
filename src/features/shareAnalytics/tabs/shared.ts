@@ -24,8 +24,8 @@ export function sharesByTypeSeries(events: ShareEvent[], list: Bucket[], ranking
     for (const t of ranking.lead) row[t] = 0;
     if (ranking.rest.length) row.others = 0;
     for (const e of bucket) {
-      if (restSet.has(e.contentType)) row.others = (row.others as number) + 1;
-      else if (e.contentType in row) row[e.contentType] = (row[e.contentType] as number) + 1;
+      if (restSet.has(e.contentType)) row.others = (row.others as number) + e.n;
+      else if (e.contentType in row) row[e.contentType] = (row[e.contentType] as number) + e.n;
     }
     return row;
   });

@@ -10,6 +10,9 @@ import { listTransactions } from "../../mock/finance/repository";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { formatCurrencyINR, formatDate } from "../../utils/format";
 import type { FinanceTransaction } from "../../types/finance";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const TYPE_TONE: Record<string, StatusTone> = {
   Payment: "info",
@@ -28,7 +31,6 @@ export function TransactionListPage() {
   const [query, setQuery] = useState("");
   const [type, setType] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
 
   const params = useMemo(() => ({ query, type: type || undefined, page, pageSize }), [query, type, page]);
   const { rows, total, loading, error, retry } = usePagedQuery(listTransactions, params);

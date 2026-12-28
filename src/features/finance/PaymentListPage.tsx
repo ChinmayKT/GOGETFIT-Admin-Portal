@@ -13,6 +13,9 @@ import { listPayments } from "../../mock/finance/repository";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { formatCurrencyINR, formatDate } from "../../utils/format";
 import type { Payment } from "../../types/finance";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const STATUS_TONE: Record<string, StatusTone> = {
   Success: "success",
@@ -28,7 +31,6 @@ export function PaymentListPage() {
   const [status, setStatus] = useState("");
   const [method, setMethod] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
 
   const params = useMemo(
     () => ({ query, status: status || undefined, method: method || undefined, page, pageSize }),

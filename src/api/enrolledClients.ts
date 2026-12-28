@@ -49,6 +49,13 @@ export interface EnrolledClientRow {
   startDate: string | null;
   /** The scheduled last day; a stop never moves it. */
   endDate: string | null;
+  /**
+   * yyyy-mm-dd plan days, once the backend sends them beside the instants
+   * (docs/timezone.md). Preferred over the instants when present.
+   */
+  enrollDay?: string | null;
+  startDay?: string | null;
+  endDay?: string | null;
   /** When the coach stopped the plan, else null. */
   stoppedAt?: string | null;
   /** The user id of the coach who stopped it (always the enrollment's own coach), else null. */
@@ -78,10 +85,8 @@ export interface ManualEnrollmentInput {
   planId: string;
   coachId: string;
   couponId: string | null;
-  /** yyyy-mm-dd, India calendar days. Start and end are optional. */
+  /** yyyy-mm-dd, India calendar day. No plan dates: the coach's Start Plan sets them. */
   enrollDate: string;
-  startDate: string | null;
-  endDate: string | null;
   payment: {
     method: PaymentMethod;
     /** Whole rupees actually received. */
@@ -107,6 +112,7 @@ interface ApiPagination {
   pageSize: number;
   total: number;
   totalPages: number;
+  hasMore?: boolean;
 }
 
 export interface EnrolledClientListParams extends Record<string, unknown> {
@@ -180,7 +186,7 @@ export async function createEnrolledClient(input: ManualEnrollmentInput) {
 export const STATUS_LABELS: Record<EnrollmentStatus, string> = {
   active: "Active",
   inactive: "Expired",
-  not_started: "Not Started",
+  not_started: "Pending",
   stopped: "Stopped",
   deleted: "Deleted",
 };

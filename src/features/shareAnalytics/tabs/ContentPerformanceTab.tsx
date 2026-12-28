@@ -5,12 +5,10 @@ import {
   buckets,
   changePct,
   changePoints,
-  contentRows,
   fmtDecimal,
   fmtNumber,
   fmtPct,
   funnel,
-  sharedOnly,
   typeRows,
   KPI_INFO,
 } from "../analytics";
@@ -36,13 +34,12 @@ export function ContentPerformanceTab({ ctx }: { ctx: ShareCtx }) {
   const m = useMemo(() => {
     const cur = funnel(ctx.events);
     const prev = funnel(ctx.prevEvents);
-    const rows = contentRows(ctx.events);
-    const uniqueContent = new Set(sharedOnly(ctx.events).map((e) => e.contentId)).size;
-    const prevUniqueContent = new Set(sharedOnly(ctx.prevEvents).map((e) => e.contentId)).size;
-    const types = typeRows(ctx.events);
+    const uniqueContent = ctx.stats.uniqueContent;
+    const prevUniqueContent = ctx.prevStats.uniqueContent;
+    const types = typeRows(ctx.events, ctx.stats);
     const ranking = rankedTypes(ctx.events);
     const trend = sharesByTypeSeries(ctx.events, buckets(ctx.range, ctx.granularity), ranking);
-    return { cur, prev, rows, uniqueContent, prevUniqueContent, types, ranking, trend };
+    return { cur, prev, uniqueContent, prevUniqueContent, types, ranking, trend };
   }, [ctx]);
 
   const { cur, prev } = m;
@@ -157,7 +154,7 @@ export function ContentPerformanceTab({ ctx }: { ctx: ShareCtx }) {
             title={sub === "top" ? "Most App Selections" : "Fewest App Selections"}
             subtitle={sub === "top" ? "Content ranked by app selections" : "Content with share activity, fewest app selections first"}
           >
-            <ContentTable rows={m.rows} onOpen={ctx.openContent} sortDir={sub === "top" ? "desc" : "asc"} label="Content" />
+            <ContentTable query={ctx.query} onOpen={ctx.openContent} sortDir={sub === "top" ? "desc" : "asc"} label="Content" />
           </Panel>
         )}
 

@@ -89,17 +89,23 @@ const lastQuery = (path: string) => [...requests].reverse().find((r) => r.url.pa
 const backend = (method: string, url: URL, body: unknown): Response => {
   const path = url.pathname.replace(/^\/api/, "");
   const q = url.searchParams;
+  // The summary cards and the Plan filter have their own endpoints, not a list page.
+  if (path === "/admin/ambassadors/summary") return ok({ summary: { totalAmbassadors: ambassadors.length, totalReferrals: 13, totalSales: 123500, totalCommissionPayable: 8892 } });
+  if (path === "/admin/ambassadors/a1/referral-plans") return ok({ plans: [{ id: "p1", name: "12 WEEKS GOGETFIT PLAN" }] });
   if (path === "/admin/ambassadors") {
     const page = Number(q.get("page") ?? 1);
-    const pageSize = Number(q.get("pageSize") ?? 10);
+    // Like the server: every page holds 25, whatever size is asked for.
+    expect(q.get("pageSize")).toBe("25");
+    const pageSize = 25;
     const search = (q.get("query") ?? "").toLowerCase();
     const rows = ambassadors.filter(
       (a) => (!search || [a.name, a.couponCode, a.email].some((v) => v?.toLowerCase().includes(search))) && (!q.get("status") || a.status === q.get("status")),
     );
     return ok({
       ambassadors: rows.slice((page - 1) * pageSize, page * pageSize),
-      pagination: { page, pageSize, total: rows.length, totalPages: Math.ceil(rows.length / pageSize) },
-      summary: { totalAmbassadors: ambassadors.length, totalReferrals: 13, totalSales: 123500, totalCommissionPayable: 8892 },
+      pagination: { page, pageSize, total: rows.length, totalPages: Math.max(1, Math.ceil(rows.length / pageSize)), hasMore: page * pageSize < rows.length },
+      // The list's own summary is deliberately different: the cards must come from /summary.
+      summary: { totalAmbassadors: -1, totalReferrals: -1, totalSales: -1, totalCommissionPayable: -1 },
     });
   }
   if (path === "/admin/ambassadors/a1/status" && method === "PATCH") {
@@ -135,12 +141,14 @@ const backend = (method: string, url: URL, body: unknown): Response => {
   }
   if (path === "/admin/ambassadors/a1/payouts") return ok({ payouts: payouts() });
   if (path === "/admin/ambassadors/a1/activity") {
-    return ok({
-      activity: [
-        { id: "e2", at: "2026-11-07T09:00:00.000Z", action: "Referral successful", detail: "Order o1 · 12 WEEKS GOGETFIT PLAN", actor: "System" },
-        { id: "e1", at: "2026-10-19T06:30:00.000Z", action: "Ambassador registered", detail: "Joined the programme", actor: "Chinmay K T" },
-      ],
-    });
+    expect(q.get("pageSize")).toBe("25");
+    const page = Number(q.get("page") ?? 1);
+    const all = [
+      { id: "e2", at: "2026-11-07T09:00:00.000Z", action: "Referral successful", detail: "Order o1 · 12 WEEKS GOGETFIT PLAN", actor: "System" },
+      { id: "e1", at: "2026-10-19T06:30:00.000Z", action: "Ambassador registered", detail: "Joined the programme", actor: "Chinmay K T" },
+      ...Array.from({ length: 28 }, (_, i) => ({ id: `x${i}`, at: "2026-10-01T06:30:00.000Z", action: `Old event ${i}`, detail: "", actor: "System" })),
+    ];
+    return ok({ activity: all.slice((page - 1) * 25, page * 25), pagination: { page, pageSize: 25, total: all.length, totalPages: 2, hasMore: page === 1 } });
   }
   return err(404, "AMBASSADOR_NOT_FOUND", "Ambassador not found");
 };
@@ -171,7 +179,7 @@ const renderAt = (path: string) => {
 const rowOf = (text: string) => screen.getByText(text).closest("tr")!;
 
 beforeEach(() => {
-  ambassadors = [CHINMAY, ...Array.from({ length: 11 }, (_, i) => ambassador(i + 2))];
+  ambassadors = [CHINMAY, ...Array.from({ length: 29 }, (_, i) => ambassador(i + 2))];
   statusFails = false;
   rate = 8;
   octoberPaid = false;
@@ -200,7 +208,7 @@ describe("Brand Ambassadors list", () => {
     expect(await screen.findByText("Chinmay K T")).toBeTruthy();
     expect(screen.getByText("GGF0001")).toBeTruthy();
     expect(screen.getByText("Total Ambassadors")).toBeTruthy();
-    expect(await screen.findByText("12")).toBeTruthy();
+    expect(await screen.findByText("30")).toBeTruthy();
     // The summary card and Chinmay's row both show the server's figure.
     expect(screen.getAllByText("₹1,23,500").length).toBe(2);
   });
@@ -227,10 +235,13 @@ describe("Brand Ambassadors list", () => {
 
   it("pages through the server's total", async () => {
     renderAt("/ambassadors");
-    await screen.findByText(/1–10 of 12/);
+    await screen.findByText(/1–25 of 30/);
+    expect(screen.getByLabelText("Previous page")).toHaveProperty("disabled", true);
     fireEvent.click(screen.getByLabelText("Next page"));
-    expect(await screen.findByText(/11–12 of 12/)).toBeTruthy();
+    expect(await screen.findByText(/26–30 of 30/)).toBeTruthy();
     expect(lastQuery("/api/admin/ambassadors")?.get("page")).toBe("2");
+    expect(lastQuery("/api/admin/ambassadors")?.get("pageSize")).toBe("25");
+    expect(screen.getByLabelText("Next page")).toHaveProperty("disabled", true);
   });
 
   it("deactivating asks first, then PATCHes the status", async () => {
@@ -309,6 +320,11 @@ describe("Ambassador details", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Activity Log" }));
     expect(await screen.findByText("Ambassador registered")).toBeTruthy();
     expect(screen.getByText("Referral successful")).toBeTruthy();
+    // The audit trail pages 25 at a time.
+    expect(screen.queryByText("Old event 27")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Next page"));
+    expect(await screen.findByText("Old event 27")).toBeTruthy();
+    expect(lastQuery("/api/admin/ambassadors/a1/activity")?.get("page")).toBe("2");
   });
 
   it("commission rate: saved for future referrals; an out-of-range value shows the server's message", async () => {

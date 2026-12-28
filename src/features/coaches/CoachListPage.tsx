@@ -14,6 +14,7 @@ import { Avatar } from "../../components/ui/Avatar";
 import { listCoaches } from "../../api/coaches";
 import { resolveMediaUrl } from "../../api/media";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
+import { PAGE_SIZE } from "../../constants/pagination";
 import { formatDate } from "../../utils/format";
 import {
   COACH_PROFILE_LEVELS,
@@ -23,7 +24,6 @@ import {
 } from "../../types/coach";
 import { formatPhone } from "./CoachUserCard";
 
-const PAGE_SIZE = 25;
 
 const STATUS_TONE: Record<CoachProfileStatus, StatusTone> = { active: "success", inactive: "neutral" };
 const STATUS_LABEL: Record<CoachProfileStatus, string> = { active: "Active", inactive: "Inactive" };

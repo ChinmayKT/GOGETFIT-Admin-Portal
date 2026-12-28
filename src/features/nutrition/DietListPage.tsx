@@ -20,6 +20,7 @@ import {
 import { ApiError } from "../../api/client";
 import { DIET_TYPES } from "../../mock/nutrition/reference";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
+import { PAGE_SIZE } from "../../constants/pagination";
 import { formatDate } from "../../utils/format";
 
 
@@ -31,13 +32,13 @@ export function DietListPage() {
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<FreeDietPlanListRow | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const pageSize = 10;
+  const pageSize = PAGE_SIZE;
 
   // Server-side paging, filtering and search: the backend caps pageSize, so the
   // browser never receives the whole collection.
   const params = useMemo(
     () => ({ search: query || undefined, dietType: dietType || undefined, page, pageSize }),
-    [query, dietType, page],
+    [query, dietType, page, pageSize],
   );
   const { rows, total, loading, error, retry } = usePagedQuery(listFreeDietPlans, params);
 

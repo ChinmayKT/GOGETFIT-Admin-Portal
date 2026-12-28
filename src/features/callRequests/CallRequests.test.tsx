@@ -96,7 +96,7 @@ beforeEach(() => {
       }
       if (path === "/admin/call-requests") {
         const t = total ?? rows.length;
-        return ok({ items: rows, page: Number(url.searchParams.get("page") ?? 1), pageSize: 20, total: t, totalPages: Math.ceil(t / 20), summary: summaryOf() });
+        return ok({ items: rows, page: Number(url.searchParams.get("page") ?? 1), pageSize: 25, total: t, totalPages: Math.ceil(t / 25), summary: summaryOf() });
       }
       const m = /^\/admin\/call-requests\/([^/]+)(?:\/(complete|reopen))?$/.exec(path);
       const row = m && rows.find((r) => r.id === m[1]);
@@ -197,11 +197,11 @@ describe("Calls Requested - list", () => {
   });
 
   it("sends search and every filter to the server and goes back to page 1", async () => {
-    total = 45;
+    total = 70;
     renderPage();
     await screen.findByText("Rohit Sharma");
     expect(lastList().get("page")).toBe("1");
-    expect(lastList().get("pageSize")).toBe("20");
+    expect(lastList().get("pageSize")).toBe("25");
 
     const toPage2 = async () => {
       fireEvent.click(screen.getByRole("button", { name: "Next page" }));
@@ -234,15 +234,15 @@ describe("Calls Requested - list", () => {
   });
 
   it("paginates on the server with page numbers", async () => {
-    total = 45;
+    total = 70;
     renderPage();
     await screen.findByText("Rohit Sharma");
-    expect(screen.getByText("1–20 of 45")).toBeTruthy();
+    expect(screen.getByText("1–25 of 70")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Page 1" }).getAttribute("aria-current")).toBe("page");
     expect((screen.getByRole("button", { name: "Previous page" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Page 3" }));
     await waitFor(() => expect(lastList().get("page")).toBe("3"));
-    await screen.findByText("41–45 of 45");
+    await screen.findByText("51–70 of 70");
     expect((screen.getByRole("button", { name: "Next page" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -251,11 +251,11 @@ describe("Calls Requested - list", () => {
     renderPage();
     await screen.findByText("Rohit Sharma");
     const numbers = () => screen.getAllByRole("button", { name: /^Page \d+$/ }).map((b) => b.textContent);
-    expect(numbers()).toEqual(["1", "2", "3", "4", "5", "20"]);
+    expect(numbers()).toEqual(["1", "2", "3", "4", "5", "16"]);
     fireEvent.click(screen.getByRole("button", { name: "Page 5" }));
     await waitFor(() => expect(lastList().get("page")).toBe("5"));
     await screen.findByText("Rohit Sharma");
-    expect(numbers()).toEqual(["1", "4", "5", "6", "20"]);
+    expect(numbers()).toEqual(["1", "4", "5", "6", "16"]);
   });
 
   it("tells 'no requests at all' apart from 'no results'", async () => {
@@ -266,7 +266,7 @@ describe("Calls Requested - list", () => {
 
     intercept = (c) =>
       c.path === "/admin/call-requests" && c.params.get("search")
-        ? ok({ items: [], page: 1, pageSize: 20, total: 0, totalPages: 0, summary: { total: 5, notDone: 5, done: 0 } })
+        ? ok({ items: [], page: 1, pageSize: 25, total: 0, totalPages: 0, summary: { total: 5, notDone: 5, done: 0 } })
         : undefined;
     rows = [request("r1", "Rohit Sharma")];
     renderPage();

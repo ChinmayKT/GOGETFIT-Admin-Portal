@@ -11,12 +11,15 @@ import { StatusBadge } from "../../components/ui/StatusBadge";
 import { useToast } from "../../components/feedback/ToastProvider";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { exportReferralOrders, getReferralPlanOptions, listReferralOrders, type ReferralListParams } from "../../api/ambassadors";
-import { formatCurrencyINR, formatDate } from "../../utils/format";
+import { ADMIN_TIMEZONE_LABEL, formatCurrencyINR, formatDate } from "../../utils/format";
 import { downloadCsv } from "../../utils/csv";
 import type { Ambassador, ReferralOrder } from "../../types/ambassador";
 import { ReferralDetailDrawer } from "./ReferralDetailDrawer";
 import { REFERRAL_TONE, paymentTone } from "./tones";
 import styles from "./Ambassadors.module.css";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 /** Everyone who bought with this ambassador's code, with the full order. */
 export function ReferralOrdersTab({ ambassador }: { ambassador: Ambassador }) {
@@ -30,7 +33,6 @@ export function ReferralOrdersTab({ ambassador }: { ambassador: Ambassador }) {
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<ReferralOrder | null>(null);
   const [planOptions, setPlanOptions] = useState<{ label: string; value: string }[]>([]);
-  const pageSize = 10;
 
   useEffect(() => {
     let live = true;
@@ -63,10 +65,16 @@ export function ReferralOrdersTab({ ambassador }: { ambassador: Ambassador }) {
   };
 
   const exportCsv = async () => {
-    const all = await exportReferralOrders(ambassador.id, params);
+    let all: Awaited<ReturnType<typeof exportReferralOrders>>;
+    try {
+      all = await exportReferralOrders(ambassador.id, params);
+    } catch (error) {
+      show(error instanceof Error ? error.message : "Could not export", "error");
+      return;
+    }
     downloadCsv(
       `referrals-${ambassador.couponCode}.csv`,
-      ["Customer", "User ID", "Email", "Mobile", "Coupon", "Plan", "Plan ID", "Order ID", "Original", "Discount", "Paid", "Payment ID", "Payment Status", "Referral Status", "Purchased"],
+      ["Customer", "User ID", "Email", "Mobile", "Coupon", "Plan", "Plan ID", "Order ID", "Original", "Discount", "Paid", "Payment ID", "Payment Status", "Referral Status", `Purchased (DD/MM/YYYY, ${ADMIN_TIMEZONE_LABEL})`],
       all.map((o) => [o.customerName, o.customerUserId, o.email, o.mobile, o.couponCode, o.planName, o.planId, o.orderId, o.originalAmount, o.discountAmount, o.paidAmount, o.paymentId, o.paymentStatus, o.referralStatus, formatDate(o.purchasedAt)]),
     );
     show(`Exported ${all.length} referrals`, "success");

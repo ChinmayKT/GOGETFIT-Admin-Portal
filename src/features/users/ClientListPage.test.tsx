@@ -180,7 +180,7 @@ describe("ClientListPage", () => {
 
     renderPage();
 
-    await waitFor(() => expect(screen.getByText("Not Started")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Pending")).toBeTruthy());
     // Coupon, start and end are all empty for this row.
     expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(3);
   });
@@ -200,7 +200,7 @@ describe("ClientListPage", () => {
     // Each label also exists as a filter option, so both occurrences are expected.
     await waitFor(() => expect(screen.getAllByText("Active").length).toBeGreaterThan(1));
     expect(screen.getAllByText("Expired").length).toBeGreaterThan(1);
-    expect(screen.getAllByText("Not Started").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("Pending").length).toBeGreaterThan(1);
     expect(screen.getAllByText("Deleted").length).toBeGreaterThan(1);
     // Statuses the legacy system never recorded are not offered.
     expect(screen.queryByText("Pending Renewal")).toBeNull();
@@ -221,7 +221,7 @@ describe("ClientListPage", () => {
   });
 
   it("pages on the server rather than in the browser", async () => {
-    stubFetch(() => listResponse([makeRow("a")], 25));
+    stubFetch(() => listResponse([makeRow("a")], 60));
 
     renderPage();
     await waitFor(() => expect(screen.getByText("Chethan Kumar")).toBeTruthy());
@@ -229,7 +229,7 @@ describe("ClientListPage", () => {
     fireEvent.click(screen.getByLabelText(/next/i));
 
     await waitFor(() => expect(requests.some((url) => url.includes("page=2"))).toBe(true));
-    expect(requests[0]).toContain("pageSize=10");
+    expect(requests[0]).toContain("pageSize=25");
   });
 
   it("shows the empty state when there are no clients", async () => {
@@ -241,14 +241,14 @@ describe("ClientListPage", () => {
   });
 
   it("asks the server for one row per member, so paging and the total count members", async () => {
-    stubFetch(() => listResponse([makeRow("a")], 25));
+    stubFetch(() => listResponse([makeRow("a")], 60));
 
     renderPage();
     await waitFor(() => expect(screen.getByText("Chethan Kumar")).toBeTruthy());
 
     expect(requests[0]).toContain("groupBy=user");
     // The total is the server's member count, not anything counted in the browser.
-    expect(screen.getByText(/of 25/)).toBeTruthy();
+    expect(screen.getByText(/of 60/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText(/next/i));
     await waitFor(() => expect(requests.some((url) => url.includes("page=2") && url.includes("groupBy=user"))).toBe(true));
   });

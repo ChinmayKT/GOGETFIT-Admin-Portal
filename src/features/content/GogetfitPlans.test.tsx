@@ -113,7 +113,7 @@ describe("GoGetFit Plans list", () => {
     expect(screen.getByText("₹4,999")).toBeTruthy();
     expect(screen.getByText("₹3,999")).toBeTruthy();
     expect(lists()[0].url).toContain("status=active");
-    expect(lists()[0].url).toContain("pageSize=10");
+    expect(lists()[0].url).toContain("pageSize=25");
   });
 
   it("3. an empty collection offers Add Plan", async () => {
@@ -137,7 +137,8 @@ describe("GoGetFit Plans list", () => {
   });
 
   it("5. pagination requests the next page from the server", async () => {
-    stubFetch(() => page([plan()], 25));
+    // 26 rows at 25 a page: two pages.
+    stubFetch(() => page([plan()], 26));
     renderAt("/content/gogetfit-plans");
     await screen.findByText("12 WEEKS GOGETFIT PLAN");
 

@@ -188,6 +188,7 @@ export function UserDetailPage() {
               <Stat label="Calling Code" value={user.phone.countryCode ? `+${user.phone.countryCode}` : "—"} />
               <Stat label="Phone (raw)" value={dash(user.phone.raw)} />
               <Stat label="Last Updated" value={user.updatedAt ? formatDate(user.updatedAt) : "—"} />
+              {user.timezone && <Stat label="Member Timezone" value={user.timezone} />}
               {/* Migration aid: which legacy MariaDB row this account came from. */}
               <Stat label="Legacy User ID" value={dash(user.legacy?.userId ?? null)} />
               <Stat label="Legacy Source" value={dash(user.legacy?.source ?? null)} />

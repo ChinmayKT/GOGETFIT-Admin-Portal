@@ -17,6 +17,7 @@ import {
   type AudienceSelection,
 } from "../../mock/notifications/repository";
 import type { NotificationAudienceType, NotificationCampaign } from "../../types/notifications";
+import { ADMIN_TIMEZONE_LABEL, fromAdminDateTimeInput, toAdminDateTimeInput } from "../../utils/format";
 
 const MESSAGE_WARN_LENGTH = 178;
 
@@ -55,11 +56,9 @@ function emptyForm(): FormState {
   };
 }
 
+/** Five minutes from now on the India-time wall clock: the schedule picker is in IST. */
 function minScheduleValue(): string {
-  const d = new Date(Date.now() + 5 * 60 * 1000);
-  d.setSeconds(0, 0);
-  const tzOffsetMs = d.getTimezoneOffset() * 60 * 1000;
-  return new Date(d.getTime() - tzOffsetMs).toISOString().slice(0, 16);
+  return toAdminDateTimeInput(new Date(Date.now() + 5 * 60 * 1000).toISOString());
 }
 
 interface Props {
@@ -134,7 +133,7 @@ export function NotificationComposerModal({ open, onClose, onCreated }: Props) {
         audienceLabel,
         audienceSize,
         sendNow: form.sendNow,
-        scheduledAt: form.sendNow ? null : new Date(form.scheduledAt).toISOString(),
+        scheduledAt: form.sendNow ? null : fromAdminDateTimeInput(form.scheduledAt),
       });
       show(
         form.sendNow ? `"${campaign.title}" sent to ${audienceSize.toLocaleString("en-IN")} users` : `"${campaign.title}" scheduled successfully`,
@@ -283,7 +282,7 @@ export function NotificationComposerModal({ open, onClose, onCreated }: Props) {
         </Field>
 
         {!form.sendNow && (
-          <Field label="Scheduled Date & Time" required error={errors.scheduledAt}>
+          <Field label={`Scheduled Date & Time (${ADMIN_TIMEZONE_LABEL})`} required error={errors.scheduledAt}>
             <Input
               type="datetime-local"
               value={form.scheduledAt}

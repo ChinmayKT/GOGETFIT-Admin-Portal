@@ -1,13 +1,18 @@
 import { apiRequest } from "./client";
+import { PAGE_SIZE } from "../constants/pagination";
 import type { Quote } from "../types/quote";
 
 /** Quotes admin API - requireAuth + requireRole("admin") on the server. */
 
-/** Every quote matching [search] (text, legacy id or id) - in the { rows, total } shape usePagedQuery expects. */
-export async function listQuotes(params: { search?: string } = {}) {
+/**
+ * One page (PAGE_SIZE) of the quotes matching [search] (text, legacy id or
+ * id); total is every match - the { rows, total } shape usePagedQuery expects.
+ */
+export async function listQuotes(params: { search?: string; page?: number } = {}) {
+  const qs = new URLSearchParams({ page: String(params.page ?? 1), pageSize: String(PAGE_SIZE) });
   const search = params.search?.trim();
-  const qs = search ? `?${new URLSearchParams({ search })}` : "";
-  const data = await apiRequest<{ quotes: Quote[]; total: number }>(`/admin/quotes${qs}`);
+  if (search) qs.set("search", search);
+  const data = await apiRequest<{ quotes: Quote[]; total: number }>(`/admin/quotes?${qs}`);
   return { rows: data.quotes, total: data.total };
 }
 

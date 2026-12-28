@@ -10,6 +10,9 @@ import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { listLeaderboard, listUserTransactions } from "../../mock/rewards/repository";
 import { formatDate } from "../../utils/format";
 import type { LeaderboardEntry, RewardTransaction } from "../../types/rewards";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 interface Props {
   refreshKey: number;
@@ -18,13 +21,12 @@ interface Props {
 export function LeaderboardTab({ refreshKey }: Props) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
 
   const [breakupTarget, setBreakupTarget] = useState<LeaderboardEntry | null>(null);
   const [breakupRows, setBreakupRows] = useState<RewardTransaction[]>([]);
   const [breakupLoading, setBreakupLoading] = useState(false);
 
-  const params = useMemo(() => ({ query, page, pageSize, refreshKey }), [query, page, pageSize, refreshKey]);
+  const params = useMemo(() => ({ query, page, pageSize, refreshKey }), [query, page, refreshKey]);
   const { rows, total, loading, error, retry } = usePagedQuery(listLeaderboard, params);
 
   async function openBreakup(entry: LeaderboardEntry) {

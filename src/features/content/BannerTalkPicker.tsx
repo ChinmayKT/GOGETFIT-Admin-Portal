@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PlayCircle } from "lucide-react";
+import { Button } from "../../components/ui/Button";
 import { SearchInput } from "../../components/data-display/SearchInput";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { resolveMediaUrl } from "../../api/media";
@@ -26,15 +27,42 @@ export function BannerTalkPicker({ value, onChange, error }: Props) {
   const [current, setCurrent] = useState<Talk | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [missing, setMissing] = useState<string | null>(null);
+  // Pages of 25 from the server: page 1 on every search, then "Load more".
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreFailed, setMoreFailed] = useState(false);
+  const generation = useRef(0); // bumped per search: an older "Load more" answer is dropped
 
   useEffect(() => {
     let cancelled = false;
+    generation.current += 1;
     setLoadError(false);
-    listTalks({ status: "published", search, pageSize: 50 })
-      .then((r) => { if (!cancelled) setTalks(r.rows); })
+    setMoreFailed(false);
+    setPage(1);
+    listTalks({ status: "published", search, page: 1 })
+      .then((r) => { if (!cancelled) { setTalks(r.rows); setTotal(r.total); } })
       .catch(() => { if (!cancelled) setLoadError(true); });
     return () => { cancelled = true; };
   }, [search]);
+
+  const loadMore = () => {
+    const gen = generation.current;
+    setLoadingMore(true);
+    setMoreFailed(false);
+    listTalks({ status: "published", search, page: page + 1 })
+      .then((r) => {
+        if (gen !== generation.current) return;
+        setTalks((prev) => {
+          const seen = new Set((prev ?? []).map((t) => t.id));
+          return [...(prev ?? []), ...r.rows.filter((t) => !seen.has(t.id))];
+        });
+        setTotal(r.total);
+        setPage(page + 1);
+      })
+      .catch(() => { if (gen === generation.current) setMoreFailed(true); })
+      .finally(() => setLoadingMore(false));
+  };
 
   // The saved video, fetched once if the list does not include it.
   const listed = talks?.some((t) => t.id === value) ?? true;
@@ -113,6 +141,12 @@ export function BannerTalkPicker({ value, onChange, error }: Props) {
           );
         })}
       </div>
+      {talks !== null && !loadError && talks.length < total && (
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
+          <p className="text-caption">{moreFailed ? "Could not load more talks." : `Showing ${talks.length} of ${total}`}</p>
+          <Button type="button" size="sm" loading={loadingMore} onClick={loadMore}>{moreFailed ? "Retry" : "Load more"}</Button>
+        </div>
+      )}
       {error && <p role="alert" className="text-caption" style={{ color: "var(--status-error, #e5484d)", marginTop: 4 }}>{error}</p>}
     </div>
   );

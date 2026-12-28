@@ -44,8 +44,8 @@ const ok = (payload: unknown) =>
   new Response(JSON.stringify({ success: true, data: payload }), { status: 200, headers: { "Content-Type": "application/json" } });
 const fail = () =>
   new Response(JSON.stringify({ success: false, error: { code: "INTERNAL_ERROR", message: "boom" } }), { status: 500, headers: { "Content-Type": "application/json" } });
-const page = (rows: WorkoutRow[], total = rows.length) =>
-  ok({ workouts: rows, pagination: { page: 1, pageSize: 10, total, totalPages: Math.max(1, Math.ceil(total / 10)) } });
+const page = (rows: WorkoutRow[], total = rows.length, n = 1) =>
+  ok({ workouts: rows, pagination: { page: n, pageSize: 25, total, totalPages: Math.max(1, Math.ceil(total / 25)) } });
 
 const requests: string[] = [];
 let detail: (id: string) => Response = (id) => ok({ workout: { ...row(id, id, true), video: VIDEO_URLS[id] ? { url: VIDEO_URLS[id], storageKey: null } : null } });
@@ -195,7 +195,7 @@ describe("Workout list → video player", () => {
   });
 
   it("stops at the page boundary and says so instead of loading another page", async () => {
-    list = () => page([A, B, C, D], 25);
+    list = () => page([A, B, C, D], 30); // a second page of 25 exists
     renderPage();
     await play("Hammer Curls");
     expect((within(player()).getByRole("button", { name: "Next" }) as HTMLButtonElement).disabled).toBe(true);
@@ -218,5 +218,50 @@ describe("Workout list → video player", () => {
     await play("Floor Knee Raises");
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("Workout list → paging (25 a page)", () => {
+  const listRequests = () =>
+    requests.filter((u) => u.startsWith("/api/admin/workouts?")).map((u) => new URL(u, "http://portal.test").searchParams);
+
+  it("asks the server for 25 rows a page, never more", async () => {
+    renderPage();
+    await screen.findByText("Plank");
+    expect(listRequests().every((q) => q.get("pageSize") === "25")).toBe(true);
+    expect(listRequests()[0].get("page")).toBe("1");
+  });
+
+  it("Previous is disabled on page 1 and Next on the last page; Next asks for page 2", async () => {
+    list = (url) => page([A, B, C, D], 30, Number(url.searchParams.get("page") ?? 1));
+    renderPage();
+    await screen.findByText("Plank");
+    const prev = () => screen.getByRole("button", { name: "Previous page" }) as HTMLButtonElement;
+    const next = () => screen.getByRole("button", { name: "Next page" }) as HTMLButtonElement;
+    expect(prev().disabled).toBe(true);
+    expect(next().disabled).toBe(false);
+    fireEvent.click(next());
+    await waitFor(() => expect(listRequests().at(-1)?.get("page")).toBe("2"));
+    await waitFor(() => expect(next().disabled).toBe(true)); // 30 rows: page 2 is the last
+    expect(prev().disabled).toBe(false);
+    expect(listRequests().at(-1)?.get("pageSize")).toBe("25");
+  });
+
+  it("a new search or filter goes back to page 1, sent to the server", async () => {
+    list = (url) => page([A, B, C, D], 60, Number(url.searchParams.get("page") ?? 1));
+    renderPage();
+    await screen.findByText("Plank");
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    await waitFor(() => expect(listRequests().at(-1)?.get("page")).toBe("2"));
+
+    fireEvent.change(screen.getByLabelText("WorkOut Type"), { target: { value: "Home" } });
+    await waitFor(() => expect(listRequests().at(-1)?.get("type")).toBe("Home"));
+    expect(listRequests().at(-1)?.get("page")).toBe("1");
+
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    await waitFor(() => expect(listRequests().at(-1)?.get("page")).toBe("2"));
+    fireEvent.change(screen.getByPlaceholderText(/Search by workout name/), { target: { value: "curl" } });
+    await waitFor(() => expect(listRequests().at(-1)?.get("search")).toBe("curl"), { timeout: 2000 });
+    expect(listRequests().at(-1)?.get("page")).toBe("1");
   });
 });

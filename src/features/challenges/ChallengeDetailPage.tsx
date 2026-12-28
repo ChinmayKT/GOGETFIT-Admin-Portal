@@ -10,6 +10,7 @@ import { EmptyState } from "../../components/feedback/EmptyState";
 import { getChallenge, listParticipants } from "../../mock/challenges/repository";
 import { deriveChallengeStatus, CHALLENGE_STATUS_TONE } from "../../mock/challenges/status";
 import { formatDate } from "../../utils/format";
+import { PAGE_SIZE } from "../../constants/pagination";
 import type { Challenge } from "../../types/challenge";
 import styles from "../users/UserDetailPage.module.css";
 
@@ -24,7 +25,7 @@ export function ChallengeDetailPage() {
   useEffect(() => {
     if (!id) return;
     setLoading(true);
-    Promise.all([getChallenge(id), listParticipants(id, { pageSize: 1 })])
+    Promise.all([getChallenge(id), listParticipants(id, { pageSize: PAGE_SIZE })])
       .then(([c, participants]) => {
         setChallenge(c);
         setParticipantCount(participants.total);

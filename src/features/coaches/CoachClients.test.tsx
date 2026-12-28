@@ -144,7 +144,8 @@ describe("Coach details - clients", () => {
     renderAt();
     await openClientsTab();
     const stats = await screen.findByLabelText("Client statistics");
-    expect(requests.some((u) => u.endsWith("/admin/coaches/c1/clients"))).toBe(true);
+    // Page 1, 25 a page - asked for explicitly.
+    expect(requests.some((u) => u.endsWith("/admin/coaches/c1/clients?page=1&pageSize=25"))).toBe(true);
     const card = (label: string) => within(stats).getByLabelText(label).lastElementChild?.textContent;
     expect(card("Total Enrollments")).toBe("3");
     expect(card("Unique Clients")).toBe("2");
@@ -164,7 +165,7 @@ describe("Coach details - clients", () => {
     expect(first.getByText("919900000001")).toBeTruthy();
     expect(first.getByText("12 WEEKS GOGETFIT PLAN")).toBeTruthy();
     expect(first.getByText("Active")).toBeTruthy();
-    expect(within(body[1]).getByText("Not Started")).toBeTruthy();
+    expect(within(body[1]).getByText("Pending")).toBeTruthy();
     expect(within(body[2]).getByText("Expired")).toBeTruthy();
   });
 
@@ -203,5 +204,53 @@ describe("Coach details - clients", () => {
     clientsResponse = () => ok(CLIENTS);
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByLabelText("Client statistics")).toBeTruthy();
+  });
+
+  it("pages the enrollments 25 at a time with prev / next bounds; the statistics stay whole", async () => {
+    // 30 enrollments on the server: 25 on page 1, 5 on page 2.
+    const all = Array.from({ length: 30 }, (_, i) => row(`e${i}`, { id: `u${i}`, name: `Member ${i}`, phone: `9199000${String(i).padStart(5, "0")}`, legacyUserId: null }));
+    clientsResponse = () => {
+      const url = requests[requests.length - 1];
+      const page = Number(new URL(url, "http://x").searchParams.get("page") ?? "1");
+      const size = Number(new URL(url, "http://x").searchParams.get("pageSize"));
+      return ok({
+        coachId: "c1",
+        // Like the backend: the statistics come with page 1 only.
+        summary: page === 1 ? { ...CLIENTS.summary, totalEnrollments: 30 } : null,
+        enrollments: all.slice((page - 1) * 25, page * 25),
+        pagination: { page, pageSize: 25, total: 30, totalPages: 2, hasMore: page * size < 30 },
+      });
+    };
+    renderAt();
+    await openClientsTab();
+    await screen.findByLabelText("Client statistics");
+    const bodyRows = () => within(screen.getByRole("table")).getAllByRole("row").slice(1);
+    expect(bodyRows()).toHaveLength(25);
+    expect(requests.filter((u) => u.includes("/clients?")).at(-1)).toContain("page=1&pageSize=25");
+    const prev = screen.getByRole("button", { name: "Previous page" }) as HTMLButtonElement;
+    const next = screen.getByRole("button", { name: "Next page" }) as HTMLButtonElement;
+    expect(prev.disabled).toBe(true);
+    expect(next.disabled).toBe(false);
+
+    fireEvent.click(next);
+    await waitFor(() => expect(bodyRows()).toHaveLength(5));
+    expect(requests.filter((u) => u.includes("/clients?")).at(-1)).toContain("page=2&pageSize=25");
+    expect(screen.getByText("Member 29")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Next page" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Previous page" }) as HTMLButtonElement).disabled).toBe(false);
+    const stats = screen.getByLabelText("Client statistics");
+    expect(within(stats).getByLabelText("Total Enrollments").lastElementChild?.textContent).toBe("30");
+    expect(screen.queryByText(/Could not load this coach's clients/)).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
+    await waitFor(() => expect(bodyRows()).toHaveLength(25));
+    expect(within(screen.getByLabelText("Client statistics")).getByLabelText("Total Enrollments").lastElementChild?.textContent).toBe("30");
+  });
+
+  it("no pager when everything fits on one page", async () => {
+    renderAt();
+    await openClientsTab();
+    await screen.findByLabelText("Client statistics");
+    expect(screen.queryByRole("button", { name: "Next page" })).toBeNull();
   });
 });

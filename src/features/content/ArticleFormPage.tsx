@@ -16,7 +16,7 @@ import { ArticleRichTextEditor } from "./ArticleRichTextEditor";
 import { getArticle, createArticle, updateArticle } from "../../mock/content/articleRepository";
 import { ARTICLE_AUTHORS } from "../../mock/content/articleData";
 import { nextId } from "../../mock/shared/utils";
-import { formatDateTime } from "../../utils/format";
+import { ADMIN_TIMEZONE_LABEL, formatDateTime, fromAdminDateTimeInput, toAdminDateTimeInput } from "../../utils/format";
 import type { ArticleStatus } from "../../types/content";
 import styles from "../users/UserFormPage.module.css";
 
@@ -53,7 +53,7 @@ export function ArticleFormPage() {
       if (!a) return;
       setForm({
         title: a.title, description: a.description, content: a.content, author: a.author,
-        status: a.status, scheduledAt: a.scheduledAt ? a.scheduledAt.slice(0, 16) : "",
+        status: a.status, scheduledAt: toAdminDateTimeInput(a.scheduledAt),
       });
       setMedia(a.media.map((m) => ({ id: m.id, name: m.fileName, sizeLabel: "", previewUrl: m.url, progress: 100, status: "done" as const })));
       setUpdatedAt(a.updatedAt);
@@ -92,7 +92,7 @@ export function ArticleFormPage() {
         content: form.content,
         author: form.author,
         status,
-        scheduledAt: status === "Scheduled" ? new Date(form.scheduledAt).toISOString() : null,
+        scheduledAt: status === "Scheduled" ? fromAdminDateTimeInput(form.scheduledAt) : null,
         media: media.map((m) => ({ id: m.id, url: m.previewUrl ?? "", fileName: m.name })),
       };
       if (isEdit && id) {
@@ -142,7 +142,7 @@ export function ArticleFormPage() {
               />
             </Field>
             {form.status === "Scheduled" && (
-              <Field label="Publish At" required error={errors.scheduledAt}>
+              <Field label={`Publish At (${ADMIN_TIMEZONE_LABEL})`} required error={errors.scheduledAt}>
                 <Input type="datetime-local" value={form.scheduledAt} error={!!errors.scheduledAt} onChange={(e) => set("scheduledAt", e.target.value)} />
               </Field>
             )}

@@ -9,13 +9,15 @@ import { MetricCard } from "../../components/charts/MetricCard";
 import { DataTable, type Column } from "../../components/data-display/DataTable";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { getPayouts, recordPayout } from "../../api/ambassadors";
-import { formatCurrencyINR, formatDate } from "../../utils/format";
+import { businessToday, formatCurrencyINR, formatDate } from "../../utils/format";
 import type { AmbassadorDetail, AmbassadorPayout, PayoutInput } from "../../types/ambassador";
 import { PAYOUT_TONE } from "./tones";
 import styles from "./Ambassadors.module.css";
 
+/** The paid date defaults to today in India time (not the UTC or browser day). */
+const today = () => businessToday();
+
 /** Commission by payout period, with the TDS withheld and what reached the bank. */
-const today = () => new Date().toISOString().slice(0, 10);
 
 export function CommissionPayoutsTab({ ambassador, onChanged }: { ambassador: AmbassadorDetail; onChanged?: () => void }) {
   const { show } = useToast();

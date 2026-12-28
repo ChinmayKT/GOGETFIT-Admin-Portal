@@ -13,6 +13,9 @@ import { listOrders } from "../../mock/orders/repository";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { formatCurrencyINR } from "../../utils/format";
 import type { Order } from "../../types/order";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const STATUS_TONE: Record<string, StatusTone> = { Booked: "warning", Sent: "info", Delivered: "success" };
 
@@ -21,7 +24,6 @@ export function OrderListPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
 
   const params = useMemo(() => ({ query, status: status || undefined, page, pageSize }), [query, status, page]);
   const { rows, total, loading, error, retry } = usePagedQuery(listOrders, params);

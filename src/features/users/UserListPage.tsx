@@ -18,8 +18,8 @@ import { listAdminUsers } from "../../api/adminUsers";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { useToast } from "../../components/feedback/ToastProvider";
 import type { AdminUser, AccountStatus, Role } from "../../types/admin";
+import { PAGE_SIZE } from "../../constants/pagination";
 
-const PAGE_SIZE = 25;
 
 const STATUS_TONES: Record<AccountStatus, StatusTone> = {
   active: "success",

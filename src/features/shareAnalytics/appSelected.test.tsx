@@ -3,22 +3,22 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { ToastProvider } from "../../components/feedback/ToastProvider";
 import { ShareAnalyticsPage } from "./ShareAnalyticsPage";
-import { getShareAnalytics } from "../../api/shareAnalytics";
-import { defaultFilters, funnel, uniqueSharers } from "./analytics";
+import * as shareApi from "../../api/shareAnalytics";
+import { defaultFilters, funnel } from "./analytics";
 import { buildShareExport } from "./exportCsv";
 import type { ShareCtx } from "./context";
-import { setShareDataset } from "./dataset";
-import type { ShareAnalyticsDataset, ShareEvent } from "../../types/shareAnalytics";
+import { toCells } from "./dataset";
+import { createShareServer, type FakeTap } from "../../mock/shareAnalytics/fakeServer";
+import type { ShareUser } from "../../types/shareAnalytics";
 
-vi.mock("../../api/shareAnalytics", () => ({ getShareAnalytics: vi.fn() }));
-const api = vi.mocked(getShareAnalytics);
+vi.mock("../../api/shareAnalytics", () => ({ getShareAnalytics: vi.fn(), listShareUsers: vi.fn(), listShareContents: vi.fn(), getShareContent: vi.fn(), getShareUser: vi.fn() }));
 
 /**
  * Copy (iOS reports it as a completed share) is not an app selection: it stays
  * out of App Selected and the selection rate, and shows only as its own
  * destination.
  */
-type Raw = ShareAnalyticsDataset["events"][number];
+type Raw = FakeTap;
 let n = 0;
 const ev = (over: Partial<Raw>): Raw => ({
   id: `e${++n}`,
@@ -33,16 +33,21 @@ const ev = (over: Partial<Raw>): Raw => ({
   destination: null,
   ...over,
 });
-const dataset = (events: Raw[]): ShareAnalyticsDataset => ({
-  updatedAt: "2026-12-22T10:30:00.000Z",
-  today: "2026-12-22",
-  events,
-  users: [
-    { id: "u1", name: "Asha", profilePicture: "https://cdn.example/uploads/u1.jpg", type: "client", platform: "android", joinedAt: "2026-01-01T00:00:00.000Z" },
-    { id: "u2", name: "Ravi", type: "user", platform: "ios", joinedAt: "2026-01-01T00:00:00.000Z" },
-  ],
-  contents: [{ id: "feed:p1", type: "feed", title: "My GOGETFIT Journey" }],
-});
+const USERS: ShareUser[] = [
+  { id: "u1", name: "Asha", profilePicture: "https://cdn.example/uploads/u1.jpg", type: "client", platform: "android", joinedAt: "2026-01-01T00:00:00.000Z" },
+  { id: "u2", name: "Ravi", type: "user", platform: "ios", joinedAt: "2026-01-01T00:00:00.000Z" },
+];
+/** The fake server over [taps] answers every Share Analytics request. */
+const serve = (taps: Raw[]) => {
+  const s = createShareServer({ taps, users: USERS, contents: [{ id: "feed:p1", type: "feed", title: "My GOGETFIT Journey" }], today: "2026-12-22", updatedAt: "2026-12-22T10:30:00.000Z" });
+  vi.mocked(shareApi.getShareAnalytics).mockImplementation(s.getShareAnalytics);
+  vi.mocked(shareApi.listShareUsers).mockImplementation(s.listShareUsers);
+  vi.mocked(shareApi.listShareContents).mockImplementation(s.listShareContents);
+  vi.mocked(shareApi.getShareContent).mockImplementation(s.getShareContent);
+  vi.mocked(shareApi.getShareUser).mockImplementation(s.getShareUser);
+  return s;
+};
+const PERIOD = { from: "2026-11-23", to: "2026-12-22" };
 
 // Android picks Messages; iOS copies (u2 only copies); one cancel; one sheet that never opened.
 const MIXED = [
@@ -51,7 +56,7 @@ const MIXED = [
   ev({ platform: "ios", outcome: "cancelled" }),
   ev({ outcome: "notOpened" }),
 ];
-const asEvents = (raw: Raw[]): ShareEvent[] => raw.map(({ date: _date, ...e }) => ({ ...e, day: 0 }));
+const asCells = async (raw: Raw[]) => toCells((await serve(raw).getShareAnalytics(PERIOD)).cube);
 
 const renderPage = (url = "/content/share-analytics") =>
   render(
@@ -67,12 +72,12 @@ const kpi = async (label: string) => within(await screen.findByTestId(`kpi-${lab
 
 afterEach(() => {
   cleanup();
-  api.mockReset();
+  vi.clearAllMocks();
 });
 
 describe("App Selected excludes Copy", () => {
-  it("funnel: Copy is opened but neither selected nor cancelled", () => {
-    expect(funnel(asEvents(MIXED))).toEqual({
+  it("funnel: Copy is opened but neither selected nor cancelled", async () => {
+    expect(funnel(await asCells(MIXED))).toEqual({
       clicks: 4,
       opened: 3,
       cancelled: 1,
@@ -83,13 +88,12 @@ describe("App Selected excludes Copy", () => {
     });
   });
 
-  it("a member who only copied is not a sharer", () => {
-    expect(uniqueSharers(asEvents(MIXED))).toBe(1);
+  it("a member who only copied is not a sharer", async () => {
+    expect((await serve(MIXED).getShareAnalytics(PERIOD)).current.sharers).toBe(1);
   });
 
   it("Overview shows App Selected and Selection Rate without Copy", async () => {
-    setShareDataset(dataset(MIXED));
-    api.mockResolvedValue(dataset(MIXED));
+    serve(MIXED);
     renderPage();
     expect(await kpi("Share Clicks")).toBe("4");
     expect(await kpi("Share Sheet Opened")).toBe("3");
@@ -101,8 +105,7 @@ describe("App Selected excludes Copy", () => {
   });
 
   it("Destination Insights still shows Copy as its own destination", async () => {
-    setShareDataset(dataset(MIXED));
-    api.mockResolvedValue(dataset(MIXED));
+    serve(MIXED);
     renderPage("/content/share-analytics?tab=destinations");
     expect(await kpi("Copied")).toBe("1");
     expect(await kpi("Other Apps")).toBe("1");
@@ -110,14 +113,16 @@ describe("App Selected excludes Copy", () => {
     expect(screen.getByText(/Copy was used 1 times/)).toBeTruthy();
   });
 
-  it("CSV export carries the same Copied and App selected figures", () => {
-    const ctx = { events: asEvents(MIXED), filters: defaultFilters(), range: { from: 0, to: 0 } } as unknown as ShareCtx;
-    const csv = (tab: Parameters<typeof buildShareExport>[0]) => buildShareExport(tab, ctx).rows;
-    const metric = (name: string) => csv("overview").find((r) => r[0] === name)?.[1];
+  it("CSV export carries the same Copied and App selected figures", async () => {
+    const s = await serve(MIXED).getShareAnalytics(PERIOD);
+    const ctx = { events: toCells(s.cube), stats: s.current, query: PERIOD, filters: defaultFilters(), range: { from: 0, to: 0 } } as unknown as ShareCtx;
+    const csv = async (tab: Parameters<typeof buildShareExport>[0]) => (await buildShareExport(tab, ctx)).rows;
+    const overview = await csv("overview");
+    const metric = (name: string) => overview.find((r) => r[0] === name)?.[1];
     expect(metric("App selected (excl. Copy)")).toBe(1);
     expect(metric("Copied (iOS, not counted as app selected)")).toBe(1);
     expect(metric("Selection rate")).toBe("33.3%");
-    const rows = csv("destinations");
+    const rows = await csv("destinations");
     const head = rows.find((r) => r.at(-1) === "Total destination selections")!;
     const total = rows.slice(rows.indexOf(head) + 1).reduce((s, r) => s + Number(r[head.indexOf("Copy")]), 0);
     expect(total).toBe(1);
@@ -126,9 +131,7 @@ describe("App Selected excludes Copy", () => {
 
 describe("zero-count insights are hidden", () => {
   it("Destination Insights names no destination with zero selections", async () => {
-    const onlyOther = [ev({ outcome: "shared", destination: "other" })];
-    setShareDataset(dataset(onlyOther));
-    api.mockResolvedValue(dataset(onlyOther));
+    serve([ev({ outcome: "shared", destination: "other" })]);
     renderPage("/content/share-analytics?tab=destinations");
     await screen.findByTestId("kpi-Destination Selections");
     const text = document.body.textContent ?? "";
@@ -139,9 +142,7 @@ describe("zero-count insights are hidden", () => {
   });
 
   it("Overview drops 'had the most app selections' when nothing was selected", async () => {
-    const onlyCancelled = [ev({}), ev({ outcome: "shared", destination: "copy", platform: "ios" })];
-    setShareDataset(dataset(onlyCancelled));
-    api.mockResolvedValue(dataset(onlyCancelled));
+    serve([ev({}), ev({ outcome: "shared", destination: "copy", platform: "ios" })]);
     renderPage();
     expect(await kpi("App Selected")).toBe("0");
     expect(document.body.textContent).not.toMatch(/had the most app selections/);
@@ -153,9 +154,7 @@ describe("zero-count insights are hidden", () => {
 
 describe("User pictures", () => {
   it("shows a user's profile picture, and initials for a user without one", async () => {
-    api.mockResolvedValue(
-      dataset([ev({ outcome: "shared", destination: "whatsapp" }), ev({ userId: "u2", platform: "ios", userType: "user", outcome: "shared", destination: "whatsapp" })]),
-    );
+    serve([ev({ outcome: "shared", destination: "whatsapp" }), ev({ userId: "u2", platform: "ios", userType: "user", outcome: "shared", destination: "whatsapp" })]);
     renderPage("/content/share-analytics?tab=users");
     const pictures = (await screen.findAllByAltText("Asha")) as HTMLImageElement[];
     for (const img of pictures) expect(img.getAttribute("src")).toMatch(/\/uploads\/u1\.jpg$/);

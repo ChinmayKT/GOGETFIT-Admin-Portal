@@ -14,6 +14,7 @@ import { useToast } from "../../components/feedback/ToastProvider";
 import { ApiError } from "../../api/client";
 import { resolveMediaUrl } from "../../api/media";
 import { listCoaches } from "../../api/coaches";
+import { fetchAllPages, PAGE_SIZE } from "../../constants/pagination";
 import {
   BANNER_ASPECT,
   BANNER_OUTPUT_WIDTH,
@@ -142,7 +143,7 @@ export function BannerFormPage() {
         });
     } else {
       // A new banner goes last by default.
-      listBanners({ pageSize: 1 })
+      listBanners({ page: 1, pageSize: PAGE_SIZE })
         .then((r) => { if (!cancelled) setForm((f) => (f.displayOrder ? f : { ...f, displayOrder: String(r.total + 1) })); })
         .catch(() => { /* the admin types the order instead */ });
     }
@@ -155,8 +156,8 @@ export function BannerFormPage() {
     if (target !== "Coach" || options[target]) return;
     let cancelled = false;
     setOptionsError(null);
-    listCoaches({ status: "active", pageSize: 100 })
-      .then((r) => r.rows.map((c) => ({ value: c.id, label: c.user?.name ?? "Unnamed coach" })))
+    fetchAllPages((page) => listCoaches({ status: "active", page, pageSize: PAGE_SIZE }))
+      .then((rows) => rows.map((c) => ({ value: c.id, label: c.user?.name ?? "Unnamed coach" })))
       .then((list) => { if (!cancelled) setOptions((o) => ({ ...o, [target]: list })); })
       .catch(() => { if (!cancelled) setOptionsError(`Could not load the ${target.toLowerCase()} list.`); });
     return () => { cancelled = true; };

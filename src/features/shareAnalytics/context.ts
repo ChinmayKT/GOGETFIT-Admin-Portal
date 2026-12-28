@@ -1,4 +1,4 @@
-import type { DayRange, ShareEvent, ShareFilters } from "../../types/shareAnalytics";
+import type { DayRange, ShareAnalyticsDataset, ShareEvent, ShareFilters, ShareQuery } from "../../types/shareAnalytics";
 import type { Granularity } from "./analytics";
 
 export const SHARE_TABS = [
@@ -12,15 +12,20 @@ export const SHARE_TABS = [
 
 export type ShareTabKey = (typeof SHARE_TABS)[number]["key"];
 
-/** What every tab receives: the filtered events for the period and the one before, and navigation. */
+/** What every tab receives: the period's cube cells and the one before, the server's figures, and navigation. */
 export interface ShareCtx {
   filters: ShareFilters;
   range: DayRange;
   prevRange: DayRange;
-  /** Share taps in the selected period, after the content type and platform filters. */
+  /** Cube cells in the selected period, after the content type and platform filters (applied on the server). */
   events: ShareEvent[];
   /** The same filters over the previous period of equal length. */
   prevEvents: ShareEvent[];
+  /** Distinct-member figures and the top 10 rankings (current), and the previous period's distinct counts. */
+  stats: ShareAnalyticsDataset["current"];
+  prevStats: ShareAnalyticsDataset["previous"];
+  /** The period and filters, as the paged rankings and the drawers send them. */
+  query: ShareQuery;
   /** "vs previous 30 days". */
   comparison: string;
   /** Chart bucket size that suits the period. */

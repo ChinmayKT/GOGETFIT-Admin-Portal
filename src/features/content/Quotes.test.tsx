@@ -64,6 +64,29 @@ describe("Quotes", () => {
     expect(screen.getByText(/3 in total/)).toBeTruthy();
   });
 
+  it("asks for 25 per page; Next/Previous respect the bounds; a new search goes back to page 1", async () => {
+    stubFetch((url) => {
+      const page = Number(new URL(url, "http://x").searchParams.get("page"));
+      const count = page === 1 ? 25 : 5;
+      return ok({ quotes: Array.from({ length: count }, (_, i) => quote({ id: `p${page}-${i}`, text: `Page ${page} quote ${i}` })), total: 30 });
+    });
+    renderPage();
+    await screen.findByText("Page 1 quote 0");
+    const param = (key: string) => new URL(lists().at(-1)!.url, "http://x").searchParams.get(key);
+    expect(param("pageSize")).toBe("25");
+    expect(param("page")).toBe("1");
+    const prev = () => screen.getByRole("button", { name: /previous page/i }) as HTMLButtonElement;
+    const next = () => screen.getByRole("button", { name: /next page/i }) as HTMLButtonElement;
+    expect(prev().disabled).toBe(true);
+    fireEvent.click(next());
+    await screen.findByText("Page 2 quote 0");
+    expect(param("page")).toBe("2");
+    expect(next().disabled).toBe(true);
+    fireEvent.change(screen.getByPlaceholderText(/search by quote text or id/i), { target: { value: "grit" } });
+    await waitFor(() => expect(param("search")).toBe("grit"));
+    expect(param("page")).toBe("1");
+  });
+
   it("searches on the server by text or id", async () => {
     stubFetch(() => list(two));
     renderPage();
@@ -82,6 +105,28 @@ describe("Quotes", () => {
     await waitFor(() => expect(writes()).toEqual([expect.objectContaining({ method: "POST", body: { text: "Keep going." } })]));
     await waitFor(() => expect(lists().length).toBe(2));
     expect(await screen.findByText("Quote added")).toBeTruthy();
+  });
+
+  it("a new quote is listed last: after adding, the page jumps to the last page and clears the search", async () => {
+    stubFetch((url, method) => {
+      if (method === "POST") return ok({ quote: quote({ id: "n1", text: "Keep going." }) }, 201);
+      const p = new URL(url, "http://x").searchParams;
+      // 50 quotes in all; a search matches 3. With the new one: 51 -> page 3.
+      if (p.get("search")) return ok({ quotes: [quote({ id: "s1", text: "Match" })], total: 3 });
+      return ok({ quotes: [quote({ id: `p${p.get("page")}`, text: `Page ${p.get("page")}` })], total: 51 });
+    });
+    renderPage();
+    await screen.findByText("Page 1");
+    fireEvent.change(screen.getByPlaceholderText(/search/i), { target: { value: "Match" } });
+    await screen.findByText("Match");
+    fireEvent.click(screen.getAllByRole("button", { name: /add quote/i })[0]);
+    fireEvent.change(screen.getByLabelText("Quote text"), { target: { value: "Keep going." } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Page 3")).toBeTruthy();
+    const last = new URL(lists().at(-1)!.url, "http://x").searchParams;
+    expect(last.get("page")).toBe("3");
+    expect(last.get("search")).toBeNull();
+    expect((screen.getByPlaceholderText(/search/i) as HTMLInputElement).value).toBe("");
   });
 
   it("an empty quote is not sent", async () => {

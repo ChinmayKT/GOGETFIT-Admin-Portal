@@ -1,4 +1,5 @@
 import { apiRequest } from "./client";
+import { PAGE_SIZE } from "../constants/pagination";
 import type { Pagination } from "../types/admin";
 import type { GogetfitPlan, GogetfitPlanInput, GogetfitPlanRow, PlanStatus } from "../types/gogetfitPlans";
 
@@ -27,7 +28,7 @@ const toQuery = (params: Record<string, unknown>): string => {
 /** In the { rows, total } shape usePagedQuery expects. Server-side paging, search and filters. */
 export async function listGogetfitPlans(params: GogetfitPlanListParams = {}) {
   const data = await apiRequest<{ plans: GogetfitPlanRow[]; pagination: Pagination }>(
-    `/admin/gogetfit-plans${toQuery(params)}`,
+    `/admin/gogetfit-plans${toQuery({ ...params, pageSize: params.pageSize ?? PAGE_SIZE })}`,
   );
   return { rows: data.plans, total: data.pagination.total, pagination: data.pagination };
 }

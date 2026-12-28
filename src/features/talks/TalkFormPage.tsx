@@ -99,6 +99,8 @@ function TalkForm({ id }: { id?: string }) {
     setFeatured(t.isFeatured);
     setDisplayOrder(String(t.displayOrder));
     setDuration(formatDuration(t.durationSeconds) ?? "");
+    // publishedAt is a calendar day (YouTube's upload date), sent as yyyy-mm-dd
+    // and stored at UTC midnight - so its UTC date is the day, in every zone.
     setUploadDate(t.publishedAt ? t.publishedAt.slice(0, 10) : "");
   }, []);
 

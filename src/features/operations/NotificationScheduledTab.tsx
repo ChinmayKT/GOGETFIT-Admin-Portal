@@ -12,6 +12,9 @@ import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { listScheduledCampaigns, cancelScheduledCampaign } from "../../mock/notifications/repository";
 import { formatDateTime } from "../../utils/format";
 import type { NotificationCampaign } from "../../types/notifications";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const STATUS_TONE: Record<string, StatusTone> = { Scheduled: "info", Paused: "warning" };
 
@@ -19,11 +22,10 @@ export function NotificationScheduledTab({ refreshKey, onChanged }: { refreshKey
   const { show } = useToast();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
   const [cancelTarget, setCancelTarget] = useState<NotificationCampaign | null>(null);
   const [working, setWorking] = useState(false);
 
-  const params = useMemo(() => ({ query, page, pageSize, refreshKey }), [query, page, pageSize, refreshKey]);
+  const params = useMemo(() => ({ query, page, pageSize, refreshKey }), [query, page, refreshKey]);
   const { rows, total, loading, error, retry } = usePagedQuery(listScheduledCampaigns, params);
 
   async function handleCancel() {

@@ -5,9 +5,10 @@
  */
 import type { AmbassadorAnalyticsQuery, AmbassadorAnalyticsRow, AmbassadorFilters, EnrollmentStatus } from "../../types/ambassadorAnalytics";
 import type { ShareDatePreset } from "../../types/shareAnalytics";
+import { ADMIN_TIMEZONE, businessToday, formatCalendarDay } from "../../utils/format";
 
-/** The backend's business timezone (env.businessTimezone default). */
-export const BUSINESS_TIMEZONE = "Asia/Kolkata";
+/** The backend's business timezone (env.businessTimezone default): the portal's display zone. */
+export const BUSINESS_TIMEZONE = ADMIN_TIMEZONE;
 
 export interface DayRange {
   from: string;
@@ -21,8 +22,8 @@ const fromUtc = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 export const addDays = (day: string, n: number) => fromUtc(toUtc(day) + n * DAY_MS);
 export const rangeLength = (r: DayRange) => Math.round((toUtc(r.to) - toUtc(r.from)) / DAY_MS) + 1;
 
-/** Today as yyyy-mm-dd in the business timezone. */
-export const businessToday = (now = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: BUSINESS_TIMEZONE }).format(now);
+/** Today as yyyy-mm-dd in the business timezone (shared with the rest of the portal). */
+export { businessToday };
 
 export const DATE_PRESETS: { key: ShareDatePreset; label: string }[] = [
   { key: "today", label: "Today" },
@@ -80,7 +81,8 @@ export const comparisonLabel = (r: DayRange) => `vs previous ${rangeLength(r)} $
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const shortDate = (day: string) => `${MONTHS[Number(day.slice(5, 7)) - 1]} ${Number(day.slice(8, 10))}`;
-export const rangeLabel = (r: DayRange) => (r.from === r.to ? `${shortDate(r.from)} ${r.from.slice(0, 4)}` : `${shortDate(r.from)} – ${shortDate(r.to)} ${r.to.slice(0, 4)}`);
+/** A period as full DD/MM/YYYY dates (the portal's date format); chart ticks keep shortDate. */
+export const rangeLabel = (r: DayRange) => (r.from === r.to ? formatCalendarDay(r.from) : `${formatCalendarDay(r.from)} – ${formatCalendarDay(r.to)}`);
 
 /** The API query for [f] over [range]. */
 export const toQuery = (f: AmbassadorFilters, range: DayRange): AmbassadorAnalyticsQuery => ({

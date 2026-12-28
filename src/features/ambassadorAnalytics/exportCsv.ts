@@ -3,8 +3,9 @@
  * figures, the plans and one row per ambassador - the same API response the
  * screen shows. Share figures are written as "Not tracked yet", never 0.
  */
-import { DATE_PRESETS, ENROLLMENT_STATUS_LABEL, NOT_TRACKED, fmtRate, rangeLabel, rankRows } from "./analytics";
+import { DATE_PRESETS, ENROLLMENT_STATUS_LABEL, NOT_TRACKED, fmtRate, rankRows } from "./analytics";
 import type { AmbCtx } from "./context";
+import { formatCalendarDay, formatDateTime } from "../../utils/format";
 
 type Cell = string | number | null;
 
@@ -15,7 +16,7 @@ export function buildAmbassadorExport(ctx: AmbCtx): { fileName: string; header: 
   const ambassador = f.ambassadorId === "all" ? "All ambassadors" : (data.ambassadors.find((a) => a.id === f.ambassadorId)?.name ?? f.ambassadorId);
   const plan = f.planId === "all" ? "All plans" : (data.planOptions.find((p) => p.id === f.planId)?.name ?? f.planId);
   const rows: Cell[][] = [
-    ["Period", `${DATE_PRESETS.find((p) => p.key === f.preset)?.label} (${rangeLabel(ctx.range)}, ${data.range.timezone})`],
+    ["Period", `${DATE_PRESETS.find((p) => p.key === f.preset)?.label} (${formatCalendarDay(ctx.range.from)} – ${formatCalendarDay(ctx.range.to)}, ${data.range.timezone})`],
     ["Ambassador", ambassador],
     ["Coupon code", f.couponCode === "all" ? "All codes" : f.couponCode],
     ["Plan", plan],
@@ -47,5 +48,5 @@ export function buildAmbassadorExport(ctx: AmbCtx): { fileName: string; header: 
     const s = share.tracked ? share.byAmbassador?.[r.id] : undefined;
     rows.push([i + 1, r.name, r.id, r.couponCode, r.status, s?.clicks ?? NOT_TRACKED, s?.shared ?? NOT_TRACKED, r.couponUses, r.uniqueCouponUsers, r.enrollments, r.paidEnrollments, r.pendingEnrollments, r.cancelledEnrollments, r.revenue, r.discountGranted]);
   });
-  return { fileName: `brand-ambassador-analytics-${ctx.range.from}_${ctx.range.to}.csv`, header: ["Brand Ambassador Analytics", `Generated ${new Date().toISOString()}`], rows };
+  return { fileName: `brand-ambassador-analytics-${ctx.range.from}_${ctx.range.to}.csv`, header: ["Brand Ambassador Analytics", `Generated ${formatDateTime(new Date().toISOString(), { zone: true })}`], rows };
 }

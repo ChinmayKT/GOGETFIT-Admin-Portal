@@ -14,8 +14,8 @@ import shareStyles from "../shareAnalytics/ShareAnalytics.module.css";
 import { ENROLLMENT_STATUS_LABEL, NOT_TRACKED, ambassadorLabel, fmtINR, fmtRate, rangeLabel, toQuery } from "./analytics";
 import type { AmbCtx } from "./context";
 import styles from "./AmbassadorAnalytics.module.css";
+import { PAGE_SIZE } from "../../constants/pagination";
 
-const PAGE = 10;
 
 export function AmbassadorDrawer({ ctx, ambassadorId, onClose }: { ctx: AmbCtx; ambassadorId: string | null; onClose: () => void }) {
   const row = ambassadorId ? ctx.data.ambassadors.find((a) => a.id === ambassadorId) : undefined;
@@ -48,7 +48,7 @@ function DrawerBody({ ctx, row }: { ctx: AmbCtx; row: AmbassadorAnalyticsRow }) 
   useEffect(() => {
     let live = true;
     const q = toQuery(ctx.filters, ctx.range);
-    listReferralOrders(row.id, { from: q.from, to: q.to, planId: q.planId, paymentStatus: q.paymentStatus, enrollmentStatus: q.enrollmentStatus, page, pageSize: PAGE })
+    listReferralOrders(row.id, { from: q.from, to: q.to, planId: q.planId, paymentStatus: q.paymentStatus, enrollmentStatus: q.enrollmentStatus, page, pageSize: PAGE_SIZE })
       .then((res) => {
         if (!live) return;
         setHistory((h) => (page === 1 ? res.rows : [...h, ...res.rows]));

@@ -15,7 +15,7 @@ import {
   groupBy,
   sharedOnly,
   splitByBucket,
-  uniqueSharers,
+  total as sum,
   KPI_INFO,
 } from "../analytics";
 import { DeltaPill, DonutWithLegend, EmptyPanel, InsightList, KpiCard, KpiRow, Panel, TrendChart } from "../components";
@@ -36,7 +36,7 @@ export function UserTypeInsightsTab({ ctx }: { ctx: ShareCtx }) {
       const prevList = prevBy.get(type) ?? [];
       const f = funnel(list);
       const pf = funnel(prevList);
-      const sharers = uniqueSharers(list);
+      const sharers = ctx.stats.sharersByUserType[type] ?? 0;
       return { f, pf, sharers, avg: sharers ? f.shared / sharers : 0 };
     };
     const client = stats("client");
@@ -44,15 +44,15 @@ export function UserTypeInsightsTab({ ctx }: { ctx: ShareCtx }) {
     const list = buckets(ctx.range, ctx.granularity);
     const trend = splitByBucket(sharedOnly(ctx.events), list).map((b, i) => ({
       label: list[i].label,
-      client: b.filter((e) => e.userType === "client").length,
-      user: b.filter((e) => e.userType === "user").length,
+      client: sum(b.filter((e) => e.userType === "client")),
+      user: sum(b.filter((e) => e.userType === "user")),
     }));
     const byType = groupBy(ctx.events, (e) => e.contentType);
     const matrix = CONTENT_TYPES.filter((t) => byType.has(t.key)).map((t) => {
       const ev = byType.get(t.key)!;
       return { type: t.key, label: t.label, user: funnel(ev.filter((e) => e.userType === "user")), client: funnel(ev.filter((e) => e.userType === "client")), total: funnel(ev).shared };
     });
-    return { cur, prev, client, user, sharers: uniqueSharers(ctx.events), prevSharers: uniqueSharers(ctx.prevEvents), trend, matrix };
+    return { cur, prev, client, user, sharers: ctx.stats.sharers, prevSharers: ctx.prevStats.sharers, trend, matrix };
   }, [ctx]);
 
   const { cur, prev, client, user } = m;

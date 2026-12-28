@@ -138,7 +138,7 @@ describe("Introductory Videos list", () => {
   });
 
   it("search, status filter, sort and paging are server queries", async () => {
-    total = 25;
+    total = 26; // 25 per page: one more than a page
     renderAt("/fitness/intro-videos");
     await screen.findByText("Understanding Basics");
     fireEvent.change(screen.getByPlaceholderText("Search by title or subtitle..."), { target: { value: "diet" } });

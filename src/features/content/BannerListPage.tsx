@@ -15,6 +15,7 @@ import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { ImageLightbox } from "../../components/ui/ImageLightbox";
 import { useToast } from "../../components/feedback/ToastProvider";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
+import { PAGE_SIZE } from "../../constants/pagination";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { ApiError } from "../../api/client";
 import { resolveMediaUrl } from "../../api/media";
@@ -59,9 +60,9 @@ export function BannerListPage() {
   // The order shown right after a drop, until the reload it triggers lands
   // (base !== rows) or the save fails (cleared: the previous order is back).
   const [override, setOverride] = useState<{ base: Banner[]; rows: Banner[] } | null>(null);
-  const pageSize = 10;
+  const pageSize = PAGE_SIZE;
 
-  const params = useMemo(() => ({ search, status: status as "active" | "inactive" | "", page, pageSize }), [search, status, page]);
+  const params = useMemo(() => ({ search, status: status as "active" | "inactive" | "", page, pageSize }), [search, status, page, pageSize]);
   const { rows, total, loading, error, retry, refresh } = usePagedQuery(listBanners, params);
   // Moving only makes sense across the whole carousel, not inside a filtered view.
   const canMove = !search && !status;

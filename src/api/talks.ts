@@ -1,4 +1,5 @@
 import { apiRequest } from "./client";
+import { PAGE_SIZE } from "../constants/pagination";
 import type { Pagination } from "../types/admin";
 import type { Talk, TalkFilter, TalkInput, TalkPreview, TalksStats } from "../types/talk";
 
@@ -12,7 +13,6 @@ export interface TalkListParams extends Record<string, unknown> {
   search?: string;
   status?: TalkFilter;
   page?: number;
-  pageSize?: number;
   sortKey?: string;
   sortDir?: "asc" | "desc";
 }
@@ -28,9 +28,9 @@ const toQuery = (params: Record<string, unknown>): string => {
 
 type One = { talk: Talk };
 
-/** In the { rows, total } shape usePagedQuery expects. */
+/** One page of PAGE_SIZE talks, in the { rows, total } shape usePagedQuery expects. */
 export async function listTalks(params: TalkListParams = {}) {
-  const data = await apiRequest<{ talks: Talk[]; pagination: Pagination }>(`/admin/talks${toQuery(params)}`);
+  const data = await apiRequest<{ talks: Talk[]; pagination: Pagination }>(`/admin/talks${toQuery({ ...params, pageSize: PAGE_SIZE })}`);
   return { rows: data.talks, total: data.pagination.total, pagination: data.pagination };
 }
 

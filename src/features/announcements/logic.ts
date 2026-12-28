@@ -1,4 +1,4 @@
-import type { Announcement, AnnouncementStatus, Audience, ButtonAction, PrimaryActionType, SecondaryActionType } from "../../types/announcements";
+import type { Announcement, AnnouncementStatus, Audience, ButtonAction, LocalWindow, PrimaryActionType, ScheduleMode, SecondaryActionType } from "../../types/announcements";
 import { ACTIONS_BY_TYPE, APP_DESTINATIONS, AUDIENCE_LABEL, LIMITS, OFFER_SCREENS, primaryActionLabel, SECONDARY_ACTION_LABEL } from "./options";
 import { BANNER_DESTINATION_TARGET } from "../../types/content";
 
@@ -8,10 +8,26 @@ import { BANNER_DESTINATION_TARGET } from "../../types/content";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/**
+ * One formatter per zone, reused: building an Intl.DateTimeFormat is far more
+ * expensive than using one, and the list formats every row's dates on every
+ * render (this was what made the listing slow, and its tests time out on a
+ * busy machine).
+ */
+const OFFSET_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
+const offsetFormatter = (timeZone: string) => {
+  let f = OFFSET_FORMATTERS.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    OFFSET_FORMATTERS.set(timeZone, f);
+  }
+  return f;
+};
+
 /** Milliseconds [timeZone] is ahead of UTC at [instant]. */
 function zoneOffset(instant: number, timeZone: string): number {
   const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    offsetFormatter(timeZone)
       .formatToParts(new Date(instant))
       .filter((p) => p.type !== "literal")
       .map((p) => [p.type, Number(p.value)]),
@@ -40,31 +56,112 @@ export function utcToZoned(iso: string | null, timeZone: string): string {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "yyyy-mm-dd" -> "DD/MM/YYYY", the portal's date format. */
+export const formatDay = (day: string): string => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : "—";
+};
 
-/** "01 Jan 2027, 12:00 AM" in [timeZone]. */
+/** "17:00" -> "05:00 PM". */
+export const formatTime = (hhmm: string): string => {
+  const m = /^(\d{2}):(\d{2})$/.exec(hhmm);
+  if (!m) return "—";
+  const h = Number(m[1]);
+  return `${pad(h % 12 || 12)}:${m[2]} ${h < 12 ? "AM" : "PM"}`;
+};
+
+/** "01/01/2027, 12:00 AM" (DD/MM/YYYY) in [timeZone]. */
 export function formatInZone(iso: string | null, timeZone: string): string {
   const local = utcToZoned(iso, timeZone);
   if (!local) return "—";
   const [date, time] = local.split("T");
-  const [y, mo, d] = date.split("-").map(Number);
-  const [h, mi] = time.split(":").map(Number);
-  return `${pad(d)} ${MONTHS[mo - 1]} ${y}, ${pad(h % 12 || 12)}:${pad(mi)} ${h < 12 ? "AM" : "PM"}`;
+  return `${formatDay(date)}, ${formatTime(time)}`;
 }
 
-/** "01 Jan – 07 Jan 2027" style range, dates only, in [timeZone]. */
+/** "01/01/2027 – 07/01/2027": dates only, in [timeZone]. */
 export function formatRange(startsAt: string | null, endsAt: string | null, timeZone: string): string {
   if (!startsAt || !endsAt) return "Not scheduled";
   const day = (iso: string) => formatInZone(iso, timeZone).split(",")[0];
-  const [a, b] = [day(startsAt), day(endsAt)];
-  return a.slice(-4) === b.slice(-4) ? `${a.slice(0, -5)} – ${b}` : `${a} – ${b}`;
+  return `${day(startsAt)} – ${day(endsAt)}`;
 }
+
+const ABBR_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
 
 /** Short zone name, e.g. "IST", for labels. */
 export function zoneAbbr(timeZone: string, at = new Date()): string {
   if (timeZone === "Asia/Kolkata") return "IST";
-  const part = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "short" }).formatToParts(at).find((p) => p.type === "timeZoneName");
+  let f = ABBR_FORMATTERS.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "short" });
+    ABBR_FORMATTERS.set(timeZone, f);
+  }
+  const part = f.formatToParts(at).find((p) => p.type === "timeZoneName");
   return part?.value ?? timeZone;
+}
+
+// ---------------------------------------------------------------------------
+// Local-time schedules: one wall-clock window, read on each member's clock.
+// ---------------------------------------------------------------------------
+
+export const isLocalTime = (a: { scheduleMode?: ScheduleMode }) => a.scheduleMode === "localTime";
+
+/** No inhabited zone is ahead of UTC+14 or behind UTC-12. */
+const MAX_AHEAD_MS = 14 * 3_600_000;
+const MAX_BEHIND_MS = 12 * 3_600_000;
+const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+const DAY_RX = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RX = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Every field present and well-formed (the order of days and times is checked separately). */
+export const isCompleteWindow = (w: LocalWindow | null | undefined): w is LocalWindow =>
+  Boolean(w && DAY_RX.test(w.startDay) && DAY_RX.test(w.endDay) && TIME_RX.test(w.startTime) && TIME_RX.test(w.endTime));
+
+/**
+ * The worldwide UTC envelope of a local window, exactly as the server derives
+ * it: opens at startTime on startDay at UTC+14, closes at endTime on endDay at
+ * UTC-12. The portal's status (scheduled / active / expired) reads it, so
+ * "active" means "showing somewhere in the world".
+ */
+export function localWindowEnvelope(w: LocalWindow): { startsAt: string; endsAt: string } {
+  const wall = (day: string, hhmm: string) => Date.parse(`${day}T${hhmm}:00.000Z`);
+  return {
+    startsAt: new Date(wall(w.startDay, w.startTime) - MAX_AHEAD_MS).toISOString(),
+    endsAt: new Date(wall(w.endDay, w.endTime) + MAX_BEHIND_MS).toISOString(),
+  };
+}
+
+/** "05:00 PM – 06:00 PM daily, 15/12/2026 – 17/12/2026" (each member's local time). */
+export function formatLocalWindow(w: LocalWindow | null | undefined): string {
+  if (!isCompleteWindow(w)) return "Not scheduled";
+  const days = w.startDay === w.endDay ? formatDay(w.startDay) : `${formatDay(w.startDay)} – ${formatDay(w.endDay)}`;
+  return `${formatTime(w.startTime)} – ${formatTime(w.endTime)} ${w.startDay === w.endDay ? "on" : "daily,"} ${days}`;
+}
+
+export const LOCAL_TIME_LABEL = "each member's local time";
+
+/** Tells the admin how status reads for a local-time announcement. */
+export const LOCAL_STATUS_NOTE = "Status follows the worldwide window: Active while it is showing somewhere in the world.";
+
+/**
+ * The schedule as one line, for summaries: the start - end in the
+ * announcement's zone, or the local window on each member's clock.
+ */
+export function scheduleText(a: Pick<Announcement, "startsAt" | "endsAt" | "timezone" | "scheduleMode" | "localWindow">): string {
+  if (isLocalTime(a)) return isCompleteWindow(a.localWindow) ? `${formatLocalWindow(a.localWindow)} (${LOCAL_TIME_LABEL})` : "Not scheduled";
+  return `${formatInZone(a.startsAt, a.timezone)} – ${formatInZone(a.endsAt, a.timezone)} ${zoneAbbr(a.timezone)}`;
+}
+
+/** The list's two schedule lines: the days, then the zone (or the daily local window). */
+export function scheduleCell(a: Pick<Announcement, "startsAt" | "endsAt" | "timezone" | "scheduleMode" | "localWindow">): { days: string; detail: string | null } {
+  if (isLocalTime(a)) {
+    const w = a.localWindow;
+    if (!isCompleteWindow(w)) return { days: "Not scheduled", detail: null };
+    return {
+      days: w.startDay === w.endDay ? formatDay(w.startDay) : `${formatDay(w.startDay)} – ${formatDay(w.endDay)}`,
+      detail: `${formatTime(w.startTime)} – ${formatTime(w.endTime)} member's local time`,
+    };
+  }
+  return { days: formatRange(a.startsAt, a.endsAt, a.timezone), detail: a.startsAt ? zoneAbbr(a.timezone) : null };
 }
 
 // ---------------------------------------------------------------------------
@@ -180,7 +277,8 @@ function actionError(action: ButtonAction<PrimaryActionType | SecondaryActionTyp
 
 export type FieldKey =
   | "name" | "badgeLabel" | "title" | "message" | "primaryText" | "primaryAction" | "primaryTarget" | "primaryAltTarget" | "primaryTargetId"
-  | "secondaryText" | "secondaryAction" | "secondaryTarget" | "secondaryTargetId" | "audience" | "startsAt" | "endsAt" | "priority";
+  | "secondaryText" | "secondaryAction" | "secondaryTarget" | "secondaryTargetId" | "audience" | "startsAt" | "endsAt" | "priority"
+  | "windowDays" | "windowTimes";
 
 export type Errors = Partial<Record<FieldKey, string>>;
 
@@ -214,9 +312,18 @@ export function validateAnnouncement(a: Omit<Announcement, "id" | "state" | "see
       if (sec.targetId) errors.secondaryTargetId = sec.targetId;
     }
     if (!(a.audience in AUDIENCE_LABEL)) errors.audience = "Choose All Users, Android Users or iOS Users";
-    if (!a.startsAt) errors.startsAt = "Start date and time is required";
-    if (!a.endsAt) errors.endsAt = "End date and time is required";
-    else if (Date.parse(a.endsAt) <= now.getTime()) errors.endsAt = "This end time has already passed - an expired announcement cannot be published";
+    if (isLocalTime(a)) {
+      const w = a.localWindow;
+      if (!w?.startDay || !w?.endDay) errors.windowDays = "Choose the first and last day";
+      if (!w?.startTime || !w?.endTime) errors.windowTimes = "Choose the start and end time";
+      if (isCompleteWindow(w) && Date.parse(localWindowEnvelope(w).endsAt) <= now.getTime()) {
+        errors.windowDays = "This window has already ended everywhere - an expired announcement cannot be published";
+      }
+    } else {
+      if (!a.startsAt) errors.startsAt = "Start date and time is required";
+      if (!a.endsAt) errors.endsAt = "End date and time is required";
+      else if (Date.parse(a.endsAt) <= now.getTime()) errors.endsAt = "This end time has already passed - an expired announcement cannot be published";
+    }
     if (a.type === "offer" && a.priority === "critical") errors.priority = "Offers cannot use Critical priority";
   }
   // Never saved: an action the announcement's type does not offer.
@@ -225,7 +332,19 @@ export function validateAnnouncement(a: Omit<Announcement, "id" | "state" | "see
   if (a.buttonLayout === "two" && !allowed.secondary.includes(a.secondaryAction.type)) {
     errors.secondaryAction = `${SECONDARY_ACTION_LABEL[a.secondaryAction.type] ?? a.secondaryAction.type} is not available for this announcement type`;
   }
-  if (a.startsAt && a.endsAt && Date.parse(a.endsAt) <= Date.parse(a.startsAt)) errors.endsAt = "End must be after the start";
+  if (isLocalTime(a)) {
+    // Drafts too: the server keeps a window whole or not at all.
+    const w = a.localWindow;
+    const filled = w ? [w.startDay, w.endDay, w.startTime, w.endTime].filter(Boolean).length : 0;
+    if (filled > 0 && filled < 4) {
+      if (!errors.windowDays && (!w?.startDay || !w?.endDay)) errors.windowDays = "Choose the first and last day, or clear the window";
+      if (!errors.windowTimes && (!w?.startTime || !w?.endTime)) errors.windowTimes = "Choose the start and end time, or clear the window";
+    }
+    if (w?.startDay && w?.endDay && w.endDay < w.startDay) errors.windowDays = "The last day cannot be before the first day";
+    if (w && TIME_RX.test(w.startTime) && TIME_RX.test(w.endTime) && minutesOf(w.endTime) <= minutesOf(w.startTime)) {
+      errors.windowTimes = "The end time must be after the start time (windows cannot cross midnight)";
+    }
+  } else if (a.startsAt && a.endsAt && Date.parse(a.endsAt) <= Date.parse(a.startsAt)) errors.endsAt = "End must be after the start";
   return errors;
 }
 

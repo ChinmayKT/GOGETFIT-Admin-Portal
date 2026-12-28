@@ -80,7 +80,7 @@ describe("FAQ list", () => {
       expect(screen.queryByRole("button", { name: gone })).toBeNull();
     }
     expect(screen.queryByText(/category/i)).toBeNull();
-    expect(lists()[0].url).toMatch(/\/admin\/faqs$/);
+    expect(lists()[0].url).toMatch(/\/admin\/faqs\?page=1&pageSize=25$/);
   });
 
   it("searches on the server with ?search= (debounced), questions and answers alike", async () => {
@@ -89,7 +89,7 @@ describe("FAQ list", () => {
     await screen.findByText("How do I book a coach?");
     fireEvent.change(screen.getByPlaceholderText(/search questions and answers/i), { target: { value: "refund" } });
     expect(await screen.findByText("Is there a refund?")).toBeTruthy();
-    expect(lists().at(-1)!.url).toMatch(/\/admin\/faqs\?search=refund$/);
+    expect(lists().at(-1)!.url).toMatch(/\/admin\/faqs\?page=1&pageSize=25&search=refund$/);
     expect(lists().filter((c) => c.url.includes("search="))).toHaveLength(1);
   });
 
@@ -99,6 +99,34 @@ describe("FAQ list", () => {
     expect(await screen.findByText("No FAQs yet")).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText(/search questions and answers/i), { target: { value: "zzz" } });
     expect(await screen.findByText("No FAQs found")).toBeTruthy();
+  });
+
+  it("asks for 25 per page; Next/Previous respect the bounds; a new search goes back to page 1", async () => {
+    // 60 FAQs on the server: pages of 25, 25 and 10.
+    stubFetch((url) => {
+      const page = Number(new URL(url, "http://x").searchParams.get("page"));
+      const count = page < 3 ? 25 : 10;
+      return ok({ faqs: Array.from({ length: count }, (_, i) => faq({ id: `p${page}-${i}`, question: `Page ${page} Q${i}` })), total: 60 });
+    });
+    renderAt("/content/faqs");
+    await screen.findByText("Page 1 Q0");
+    const param = (key: string) => new URL(lists().at(-1)!.url, "http://x").searchParams.get(key);
+    expect(param("pageSize")).toBe("25");
+    expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(25);
+    const prev = () => screen.getByRole("button", { name: /previous page/i }) as HTMLButtonElement;
+    const next = () => screen.getByRole("button", { name: /next page/i }) as HTMLButtonElement;
+    expect(prev().disabled).toBe(true);
+    fireEvent.click(next());
+    await screen.findByText("Page 2 Q0");
+    expect(param("page")).toBe("2");
+    fireEvent.click(next());
+    await screen.findByText("Page 3 Q0");
+    expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(10);
+    expect(next().disabled).toBe(true);
+    fireEvent.change(screen.getByPlaceholderText(/search questions and answers/i), { target: { value: "coach" } });
+    await waitFor(() => expect(param("search")).toBe("coach"));
+    expect(param("page")).toBe("1");
+    expect(lists().filter((c) => c.url.includes("search=") && !c.url.includes("page=1&"))).toHaveLength(0);
   });
 
   it("an error shows Retry, which loads again", async () => {

@@ -11,6 +11,9 @@ import { listRefunds, refundKpis } from "../../mock/finance/repository";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { formatCurrencyINR, formatDate } from "../../utils/format";
 import type { Refund } from "../../types/finance";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const STATUS_TONE: Record<string, StatusTone> = {
   Requested: "info",
@@ -23,7 +26,6 @@ export function RefundListPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
 
   const kpis = useMemo(() => refundKpis(), []);
 

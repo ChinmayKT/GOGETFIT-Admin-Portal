@@ -14,6 +14,9 @@ import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { formatDate } from "../../utils/format";
 import type { Challenge, ChallengeParticipant } from "../../types/challenge";
 import styles from "../users/UserDetailPage.module.css";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const STATUS_TONE: Record<string, StatusTone> = { enrolled: "info", submitted: "warning", reviewed: "success" };
 const STATUS_LABEL: Record<string, string> = { enrolled: "Enrolled", submitted: "Submitted", reviewed: "Reviewed" };
@@ -25,7 +28,6 @@ export function ParticipantsListPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
 
   useEffect(() => {
     if (!id) return;

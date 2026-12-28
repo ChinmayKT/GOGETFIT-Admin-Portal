@@ -11,6 +11,9 @@ import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { listTransactions, deleteTransaction } from "../../mock/rewards/repository";
 import { formatDate } from "../../utils/format";
 import type { RewardTransaction } from "../../types/rewards";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 interface Props {
   refreshKey: number;
@@ -20,11 +23,10 @@ export function TransactionsTab({ refreshKey }: Props) {
   const { show } = useToast();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
   const [deleteTarget, setDeleteTarget] = useState<RewardTransaction | null>(null);
   const [working, setWorking] = useState(false);
 
-  const params = useMemo(() => ({ query, page, pageSize, refreshKey }), [query, page, pageSize, refreshKey]);
+  const params = useMemo(() => ({ query, page, pageSize, refreshKey }), [query, page, refreshKey]);
   const { rows, total, loading, error, retry } = usePagedQuery(listTransactions, params);
 
   async function handleDelete() {

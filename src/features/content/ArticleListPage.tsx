@@ -17,6 +17,9 @@ import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { listArticles, deleteArticle } from "../../mock/content/articleRepository";
 import { formatDate } from "../../utils/format";
 import type { Article } from "../../types/content";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const STATUS_TONE: Record<string, StatusTone> = { Published: "success", Draft: "neutral", Scheduled: "warning" };
 
@@ -28,7 +31,6 @@ export function ArticleListPage() {
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<Article | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const pageSize = 10;
 
   const params = useMemo(() => ({ query, status: status || undefined, page, pageSize }), [query, status, page]);
   const { rows, total, loading, error, retry } = usePagedQuery(listArticles, params);

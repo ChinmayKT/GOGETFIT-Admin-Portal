@@ -23,6 +23,9 @@ import { nextId } from "../../mock/shared/utils";
 import { formatDate } from "../../utils/format";
 import type { MediaAsset, MediaCategory, MediaModule } from "../../types/content";
 import styles from "./MediaLibraryPage.module.css";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const CATEGORY_TABS: { key: MediaCategory; label: string }[] = [
   { key: "Images", label: "Images" },
@@ -44,7 +47,6 @@ export function MediaLibraryPage() {
   const [uploadedAfter, setUploadedAfter] = useState("");
   const [page, setPage] = useState(1);
   const [refreshKey, setRefreshKey] = useState(0);
-  const pageSize = 12;
 
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadModule, setUploadModule] = useState<MediaModule>("Articles");

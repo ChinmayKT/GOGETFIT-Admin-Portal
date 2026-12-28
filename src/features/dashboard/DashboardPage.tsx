@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
+import { ADMIN_TIMEZONE_LABEL, formatDateTime } from "../../utils/format";
 import { Users, Award, Dumbbell, Utensils, Trophy, Image as ImageIcon, Ticket, BarChart3 } from "lucide-react";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { GlassCard } from "../../components/ui/GlassCard";
@@ -65,7 +66,7 @@ export function DashboardPage() {
   };
 
   const description = data
-    ? `All-time totals · charts cover the last ${CHART_MONTHS} months (IST) · updated ${format(new Date(data.generatedAt), "d MMM yyyy, h:mm a")}`
+    ? `All-time totals · charts cover the last ${CHART_MONTHS} months (${ADMIN_TIMEZONE_LABEL}) · updated ${formatDateTime(data.generatedAt, { zone: true })}`
     : "All-time totals and monthly trends";
 
   return (
@@ -125,7 +126,7 @@ function DashboardContent({ data, quickActions }: { data: DashboardAnalytics; qu
         <MetricCard label="Total app users" value={number(kpis.totalAppUsers)} comparison="Every account, incl. migrated" />
         <MetricCard label="Total clients" value={number(kpis.totalClients)} comparison="Unique members with a plan" />
         <MetricCard label="Total enrollments" value={number(kpis.totalEnrollments)} comparison="Every plan purchased" />
-        <MetricCard label="Active plans" value={number(kpis.activePlans)} comparison="Running today" />
+        <MetricCard label="Active plans" value={number(kpis.activePlans)} comparison="Started by the coach" />
       </div>
 
       <div className={styles.midGrid}>

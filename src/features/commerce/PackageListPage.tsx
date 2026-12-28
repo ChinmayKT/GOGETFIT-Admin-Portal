@@ -16,6 +16,9 @@ import { listPackages, deletePackage } from "../../mock/commerce/packageReposito
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { formatCurrencyINR } from "../../utils/format";
 import type { Package } from "../../types/package";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 export function PackageListPage() {
   const navigate = useNavigate();
@@ -26,7 +29,6 @@ export function PackageListPage() {
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<Package | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const pageSize = 10;
 
   const params = useMemo(
     () => ({ query, planType: planType || undefined, planLevel: planLevel ? Number(planLevel) : undefined, page, pageSize }),

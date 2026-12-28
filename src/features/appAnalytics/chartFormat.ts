@@ -1,4 +1,5 @@
 /** Date labels and axis steps for the Active Users chart. */
+import { formatCalendarDay } from "../../utils/format";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -8,10 +9,10 @@ export const shortDate = (date: string) => {
   const [, m, d] = date.split("-").map(Number);
   return `${MONTHS[m - 1]} ${d}`;
 };
-/** "Tue, 23 Dec 2026" for the tooltip. */
+/** "Wed, 23/12/2026" for the tooltip: the portal's DD/MM/YYYY, never shifted by timezone. */
 export const longDate = (date: string) => {
   const [y, m, d] = date.split("-").map(Number);
-  return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${d} ${MONTHS[m - 1]} ${y}`;
+  return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${formatCalendarDay(date)}`;
 };
 
 /** A y axis of four round steps (e.g. 0-8K by 2K) with some headroom above the highest point. */

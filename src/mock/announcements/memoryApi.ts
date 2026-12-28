@@ -41,7 +41,11 @@ export async function listAnnouncements(params: AnnouncementListParams = {}) {
     if (params.audience && a.audience !== params.audience) return false;
     if (params.platform && !audiencePlatforms(a.audience).includes(params.platform)) return false;
     if (params.date) {
-      const [start, end] = [utcToZoned(a.startsAt, a.timezone).slice(0, 10), utcToZoned(a.endsAt, a.timezone).slice(0, 10)];
+      // As the server: a local-time announcement covers exactly its own day range.
+      const local = a.scheduleMode === "localTime";
+      const [start, end] = local
+        ? [a.localWindow?.startDay ?? "", a.localWindow?.endDay ?? ""]
+        : [utcToZoned(a.startsAt, a.timezone).slice(0, 10), utcToZoned(a.endsAt, a.timezone).slice(0, 10)];
       if (!start || !end || params.date < start || params.date > end) return false;
     }
     return !q || [a.name, a.title, a.badgeLabel].some((s) => s.toLowerCase().includes(q));
@@ -57,7 +61,9 @@ export async function getAnnouncement(id: string): Promise<Announcement> {
 
 export async function createAnnouncement(input: AnnouncementInput, state: PublishState): Promise<Announcement> {
   const now = stamp();
-  const created: Announcement = { ...copy(input), imageUrl: null, id: `ann_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, state, seen: 0, impressions: 0, clicks: 0, createdAt: now, updatedAt: now };
+  // As the server: every record has a schedule mode; absolute keeps no window.
+  const mode = input.scheduleMode ?? "absolute";
+  const created: Announcement = { ...copy(input), scheduleMode: mode, localWindow: mode === "localTime" ? (copy(input.localWindow) ?? null) : null, imageUrl: null, id: `ann_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, state, seen: 0, impressions: 0, clicks: 0, createdAt: now, updatedAt: now };
   store.push(created);
   return withStatus(created);
 }

@@ -75,6 +75,11 @@ export interface AdminUser {
   legacy: { source: string | null; userId: number } | null;
   createdAt: string | null;
   updatedAt: string | null;
+  /**
+   * The member's own IANA timezone (their app's calendar), when the backend
+   * sends it. Information only: the portal always shows dates in IST.
+   */
+  timezone?: string | null;
 }
 
 export interface Pagination {
@@ -82,6 +87,8 @@ export interface Pagination {
   pageSize: number;
   total: number;
   totalPages: number;
+  /** Another page follows this one. */
+  hasMore?: boolean;
 }
 
 export interface AdminUserListResponse {

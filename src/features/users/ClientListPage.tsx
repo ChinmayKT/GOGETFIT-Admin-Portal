@@ -18,8 +18,11 @@ import {
   type EnrollmentStatus,
 } from "../../api/enrolledClients";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
-import { formatDate } from "../../utils/format";
+import { formatPlanDay } from "../../utils/format";
 import { STATUS_TONE, dash, money } from "./clientFormat";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 /**
  * Clients — one row per member, from GET /api/admin/enrolled-clients?groupBy=user.
@@ -34,7 +37,6 @@ export function ClientListPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<EnrollmentStatus | "">("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
 
   // Server-side paging, search and filtering: the backend caps the page size,
   // so the browser never receives the whole collection.
@@ -88,9 +90,9 @@ export function ClientListPage() {
       header: "Status",
       render: (c) => <StatusBadge label={STATUS_LABELS[c.status]} tone={STATUS_TONE[c.status]} />,
     },
-    { key: "enrollDate", header: "Enrolled", render: (c) => (c.enrollDate ? formatDate(c.enrollDate) : "—") },
-    { key: "startDate", header: "Start", render: (c) => (c.startDate ? formatDate(c.startDate) : "—") },
-    { key: "endDate", header: "End", render: (c) => (c.endDate ? formatDate(c.endDate) : "—") },
+    { key: "enrollDate", header: "Enrolled", render: (c) => formatPlanDay(c.enrollDay, c.enrollDate) },
+    { key: "startDate", header: "Start", render: (c) => formatPlanDay(c.startDay, c.startDate) },
+    { key: "endDate", header: "End", render: (c) => formatPlanDay(c.endDay, c.endDate) },
     {
       key: "legacyId",
       header: "Legacy ID",
@@ -133,7 +135,7 @@ export function ClientListPage() {
             { label: "All statuses", value: "" },
             { label: "Active", value: "active" },
             { label: "Expired", value: "inactive" },
-            { label: "Not Started", value: "not_started" },
+            { label: "Pending", value: "not_started" },
             { label: "Stopped", value: "stopped" },
             { label: "Deleted", value: "deleted" },
           ]}

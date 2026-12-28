@@ -15,7 +15,7 @@ import { EmptyState } from "../../components/feedback/EmptyState";
 import { getAdminUser } from "../../api/adminUsers";
 import { listEnrolledClients, STATUS_LABELS, type EnrolledClientRow, type PaymentMethod } from "../../api/enrolledClients";
 import { ApiError } from "../../api/client";
-import { formatDate } from "../../utils/format";
+import { formatDate, formatPlanDay } from "../../utils/format";
 import type { AdminUser } from "../../types/admin";
 import { STATUS_TONE, dash, money } from "./clientFormat";
 import { ClientQuestionnaires, useClientQuestionnaires } from "./ClientQuestionnaires";
@@ -24,6 +24,7 @@ import { ClientDietPlans, useClientDietPlans } from "./ClientDietPlans";
 import { ClientWorkoutPlans, useClientWorkoutPlans } from "./ClientWorkoutPlans";
 import { UserFreeDietPlanTab, useUserFreeDietPlan } from "./UserFreeDietPlan";
 import styles from "./ClientDetailPage.module.css";
+import { PAGE_SIZE, fetchAllPages } from "../../constants/pagination";
 
 /**
  * Client detail - one member and every plan they have bought.
@@ -84,12 +85,13 @@ export function ClientDetailPage() {
 
     Promise.all([
       getAdminUser(userId),
-      listEnrolledClients({ userId, pageSize: 100, sortKey: "enrollDate", sortDir: "desc" }),
+      // A member's whole history, walked 25 a page.
+      fetchAllPages((page) => listEnrolledClients({ userId, page, pageSize: PAGE_SIZE, sortKey: "enrollDate", sortDir: "desc" })),
     ])
-      .then(([u, page]) => {
+      .then(([u, rows]) => {
         if (cancelled) return;
         setUser(u);
-        setEnrollments(page.rows);
+        setEnrollments(rows);
       })
       .catch((cause: unknown) => {
         if (cancelled) return;
@@ -197,7 +199,7 @@ export function ClientDetailPage() {
   ];
 
   const paymentColumns: Column<EnrolledClientRow>[] = [
-    { key: "enrollDate", header: "Date", render: (e) => day(e.enrollDate) },
+    { key: "enrollDate", header: "Date", render: (e) => formatPlanDay(e.enrollDay, e.enrollDate) },
     { key: "plan", header: "Plan", render: (e) => dash(e.plan?.name ?? null) },
     { key: "amount", header: "Amount", render: (e) => money(e.amount, e.currency) },
     { key: "paymentStatus", header: "Payment", render: (e) => (e.groupPurchaseId ? "Covered by group plan" : dash(e.paymentStatus)) },
@@ -277,6 +279,7 @@ export function ClientDetailPage() {
             <Stat label="Activity Level" value={dash(fitness.activityLevel)} />
             <Stat label="Food Type" value={dash(fitness.foodType)} />
             <Stat label="Joined" value={day(user.createdAt)} />
+            {user.timezone && <Stat label="Member Timezone" value={user.timezone} />}
             <Stat label="Legacy User ID" value={dash(user.legacy?.userId ?? null)} />
           </div>
         </GlassCard>
@@ -371,9 +374,9 @@ function PurchaseCard({ e }: { e: EnrolledClientRow }) {
         <Stat label="Payment Status" value={dash(e.paymentStatus)} />
         {e.paymentMethod && <Stat label="Payment Method" value={METHOD_LABELS[e.paymentMethod]} />}
         <Stat label="Coupon" value={dash(couponCode(e))} />
-        <Stat label="Enrolled" value={day(e.enrollDate)} />
-        <Stat label="Start Date" value={day(e.startDate)} />
-        <Stat label={e.stoppedAt ? "Scheduled End" : "End Date"} value={day(e.endDate)} />
+        <Stat label="Enrolled" value={formatPlanDay(e.enrollDay, e.enrollDate)} />
+        <Stat label="Start Date" value={formatPlanDay(e.startDay, e.startDate)} />
+        <Stat label={e.stoppedAt ? "Scheduled End" : "End Date"} value={formatPlanDay(e.endDay, e.endDate)} />
         {e.stoppedAt && <Stat label="Stopped On" value={day(e.stoppedAt)} />}
         {e.stoppedAt && <Stat label="Stopped By" value={`Coach ${dash(coachName(e))}`} />}
         <Stat label="Coach" value={dash(coachName(e))} />

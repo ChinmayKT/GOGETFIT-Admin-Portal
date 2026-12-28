@@ -15,8 +15,8 @@ import { RoleBadges } from "../../components/ui/RoleBadges";
 import { listAdminUsers } from "../../api/adminUsers";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import type { AdminUser, AccountStatus } from "../../types/admin";
+import { PAGE_SIZE } from "../../constants/pagination";
 
-const PAGE_SIZE = 25;
 
 const STATUS_TONES: Record<AccountStatus, StatusTone> = {
   active: "success",

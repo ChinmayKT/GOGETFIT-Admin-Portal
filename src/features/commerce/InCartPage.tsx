@@ -12,6 +12,9 @@ import { listGogetfitPlans } from "../../api/gogetfitPlans";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { formatDate } from "../../utils/format";
+import { PAGE_SIZE, fetchAllPages } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 /**
  * In cart - the sales follow-up list.
@@ -42,7 +45,6 @@ export function InCartPage() {
   const [planId, setPlanId] = useState("");
   const [sort, setSort] = useState("addedAt:desc");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
 
   const search = useDebouncedValue(query);
 
@@ -53,14 +55,15 @@ export function InCartPage() {
 
   useEffect(() => {
     let stale = false;
-    listCoaches({ pageSize: 100, status: "active" })
-      .then((res) => {
-        if (!stale) setCoaches(res.rows.map((c) => ({ label: c.user?.name ?? "Unnamed coach", value: c.id })));
+    // Every option, walked 25 a page.
+    fetchAllPages((page) => listCoaches({ page, pageSize: PAGE_SIZE, status: "active" }))
+      .then((rows) => {
+        if (!stale) setCoaches(rows.map((c) => ({ label: c.user?.name ?? "Unnamed coach", value: c.id })));
       })
       .catch(() => { /* the filter is optional; the list still works without it */ });
-    listGogetfitPlans({ pageSize: 100 })
-      .then((res) => {
-        if (!stale) setPlans(res.rows.map((p) => ({ label: p.name, value: p.id })));
+    fetchAllPages((page) => listGogetfitPlans({ page, pageSize: PAGE_SIZE }))
+      .then((rows) => {
+        if (!stale) setPlans(rows.map((p) => ({ label: p.name, value: p.id })));
       })
       .catch(() => { /* same */ });
     return () => { stale = true; };

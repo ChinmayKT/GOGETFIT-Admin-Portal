@@ -15,6 +15,9 @@ import { listTemplates, deleteTemplate } from "../../mock/notifications/reposito
 import { NotificationTemplateFormModal } from "./NotificationTemplateFormModal";
 import { formatDate } from "../../utils/format";
 import type { NotificationTemplate, NotificationTemplateCategory } from "../../types/notifications";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const CATEGORIES: NotificationTemplateCategory[] = ["Engagement", "Promotional", "Transactional", "Reminder"];
 
@@ -28,7 +31,6 @@ export function NotificationTemplatesTab() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
 
   const [formOpen, setFormOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<NotificationTemplate | null>(null);

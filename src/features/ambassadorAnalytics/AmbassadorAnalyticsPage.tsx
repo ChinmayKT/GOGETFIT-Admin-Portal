@@ -10,6 +10,7 @@ import { EmptyState } from "../../components/feedback/EmptyState";
 import { getAmbassadorAnalytics } from "../../api/ambassadorAnalytics";
 import { downloadCsv } from "../../utils/csv";
 import { cn } from "../../utils/cn";
+import { ADMIN_TIMEZONE_LABEL } from "../../utils/format";
 import type { AmbassadorAnalytics, AmbassadorFilters } from "../../types/ambassadorAnalytics";
 import shareStyles from "../shareAnalytics/ShareAnalytics.module.css";
 import {
@@ -122,7 +123,7 @@ export function AmbassadorAnalyticsPage() {
       <div className={shareStyles.header} id={TOP_ID}>
         <div>
           <h1 className={shareStyles.title}>Brand Ambassador Analytics</h1>
-          <p className={shareStyles.subtitle}>Coupon usage, enrollments and revenue by ambassador · {rangeLabel(range)} (IST)</p>
+          <p className={shareStyles.subtitle}>Coupon usage, enrollments and revenue by ambassador · {rangeLabel(range)} ({ADMIN_TIMEZONE_LABEL})</p>
         </div>
         <div className={shareStyles.filters}>
           <div className={shareStyles.filterSelect}>

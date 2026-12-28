@@ -12,6 +12,8 @@ import { EngagementSection } from "./analytics-sections/EngagementSection";
 import { ChallengesSection } from "./analytics-sections/ChallengesSection";
 import { RewardsSection } from "./analytics-sections/RewardsSection";
 import { CommerceSection } from "./analytics-sections/CommerceSection";
+import { businessToday } from "../../utils/format";
+import { addDays } from "../ambassadorAnalytics/analytics";
 import styles from "./AnalyticsPage.module.css";
 
 const SECTIONS = [
@@ -26,14 +28,13 @@ const SECTIONS = [
 
 type SectionKey = (typeof SECTIONS)[number]["key"];
 
+/** The default range ends today in India time (the business day). */
 function defaultFrom(): string {
-  const d = new Date();
-  d.setDate(d.getDate() - 30);
-  return d.toISOString().slice(0, 10);
+  return addDays(businessToday(), -30);
 }
 
 function defaultTo(): string {
-  return new Date().toISOString().slice(0, 10);
+  return businessToday();
 }
 
 export function AnalyticsPage() {

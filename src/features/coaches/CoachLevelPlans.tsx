@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { GlassCard } from "../../components/ui/GlassCard";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { listGogetfitPlans } from "../../api/gogetfitPlans";
+import { fetchAllPages, PAGE_SIZE } from "../../constants/pagination";
 import { formatCurrencyINR } from "../../utils/format";
 import type { GogetfitPlanRow } from "../../types/gogetfitPlans";
 
@@ -21,8 +22,11 @@ export function useLevelPlans(level: string | null | undefined): LevelPlans | nu
     }
     let stale = false;
     setState({ status: "loading" });
-    listGogetfitPlans({ coachLevel: level, status: "active", page: 1, pageSize: 100, sortKey: "createdAt", sortDir: "asc" })
-      .then((res) => !stale && setState({ status: "ready", plans: res.rows, total: res.total }))
+    // Every active plan of the level, 25 a page (a level's catalogue is small).
+    fetchAllPages((page) =>
+      listGogetfitPlans({ coachLevel: level, status: "active", page, pageSize: PAGE_SIZE, sortKey: "createdAt", sortDir: "asc" }),
+    )
+      .then((plans) => !stale && setState({ status: "ready", plans, total: plans.length }))
       .catch(() => !stale && setState({ status: "error" }));
     return () => {
       stale = true;

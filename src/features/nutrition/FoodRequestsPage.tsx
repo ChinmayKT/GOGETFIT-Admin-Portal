@@ -15,6 +15,9 @@ import { listFoodRequests, markFoodRequestAdded, rejectFoodRequest } from "../..
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { formatDate } from "../../utils/format";
 import type { FoodRequest } from "../../types/nutrition";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const STATUS_TONE: Record<string, StatusTone> = { Pending: "warning", Added: "success", Rejected: "error" };
 
@@ -23,7 +26,6 @@ export function FoodRequestsPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
 
   const [viewTarget, setViewTarget] = useState<FoodRequest | null>(null);
   const [addTarget, setAddTarget] = useState<FoodRequest | null>(null);

@@ -6,6 +6,7 @@ import { FilterBar } from "../../components/data-display/FilterBar";
 import { SearchInput } from "../../components/data-display/SearchInput";
 import { DataTable, type Column } from "../../components/data-display/DataTable";
 import { Pagination } from "../../components/data-display/Pagination";
+import { PAGE_SIZE } from "../../constants/pagination";
 import { Select } from "../../components/forms/Select";
 import { Input } from "../../components/forms/Input";
 import { Button } from "../../components/ui/Button";
@@ -26,7 +27,7 @@ import {
   listAnnouncements,
   setAnnouncementState,
 } from "./dataSource";
-import { ACTIONS_FOR, hasEnded, audienceSummary, effectiveStatus, formatRange, STATUS_LABEL, zoneAbbr, type RowAction } from "./logic";
+import { ACTIONS_FOR, hasEnded, audienceSummary, effectiveStatus, scheduleCell, STATUS_LABEL, type RowAction } from "./logic";
 import { AUDIENCE_OPTIONS, TYPE_LABEL, TYPE_OPTIONS } from "./options";
 import { AnnouncementStatusBadge, PreviewModal, PublishConfirm, SampleBadge, ViewDrawer } from "./shared";
 import { SAMPLE_NOTE } from "./text";
@@ -34,7 +35,6 @@ import styles from "./Announcements.module.css";
 
 const LIST = "/content/announcements";
 const TABS: (AnnouncementStatus | "all")[] = ["all", "active", "scheduled", "draft", "paused", "expired"];
-const PAGE_SIZE = 10;
 
 const ACTION_META: Record<RowAction, { label: string; icon: typeof Eye; danger?: boolean }> = {
   view: { label: "View", icon: Eye },
@@ -155,12 +155,15 @@ export function AnnouncementListPage() {
     {
       key: "schedule",
       header: "Schedule",
-      render: (a) => (
-        <span className={styles.cellText}>
-          <span className={styles.nowrap}>{formatRange(a.startsAt, a.endsAt, a.timezone)}</span>
-          {a.startsAt && <span>{zoneAbbr(a.timezone)}</span>}
-        </span>
-      ),
+      render: (a) => {
+        const { days, detail } = scheduleCell(a);
+        return (
+          <span className={styles.cellText}>
+            <span className={styles.nowrap}>{days}</span>
+            {detail && <span>{detail}</span>}
+          </span>
+        );
+      },
     },
     {
       key: "seen",

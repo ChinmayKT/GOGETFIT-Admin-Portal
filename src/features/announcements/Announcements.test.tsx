@@ -8,10 +8,10 @@ import { AnnouncementAnalyticsPage } from "./AnnouncementAnalyticsPage";
 import { AnnouncementPopup } from "./AnnouncementPopup";
 import { allMemoryAnnouncements, resetMemoryAnnouncements } from "../../mock/announcements/memoryApi";
 import { changeType, emptyForm, toForm, toInput } from "./formModel";
-import { ACTIONS_BY_TYPE, APP_DESTINATIONS, primaryActionOptions, secondaryActionOptions } from "./options";
+import { ACTIONS_BY_TYPE, adminTimezone, APP_DESTINATIONS, primaryActionOptions, secondaryActionOptions } from "./options";
 import { BANNER_DESTINATIONS } from "../../types/content";
 import { audiencePhrase } from "./text";
-import { audiencePlatforms, effectiveStatus, formatInZone, utcToZoned, validateAnnouncement, warningsFor, zonedToUtc } from "./logic";
+import { audiencePlatforms, effectiveStatus, formatInZone, formatLocalWindow, localWindowEnvelope, utcToZoned, validateAnnouncement, warningsFor, zonedToUtc } from "./logic";
 import type { AnnouncementInput } from "../../types/announcements";
 
 // The pages call the announcements API; here an in-memory double answers instead.
@@ -75,7 +75,7 @@ describe("time zones", () => {
     // New York: winter is UTC-5, summer UTC-4.
     expect(zonedToUtc("2027-01-15T09:00", "America/New_York")).toBe("2027-01-15T14:00:00.000Z");
     expect(zonedToUtc("2027-07-15T09:00", "America/New_York")).toBe("2027-07-15T13:00:00.000Z");
-    expect(formatInZone("2027-01-07T18:29:00.000Z", "Asia/Kolkata")).toBe("07 Jan 2027, 11:59 PM");
+    expect(formatInZone("2027-01-07T18:29:00.000Z", "Asia/Kolkata")).toBe("07/01/2027, 11:59 PM");
     expect(zonedToUtc("", "UTC")).toBeNull();
   });
 });
@@ -161,7 +161,16 @@ describe("form model", () => {
 
 describe("listing page", () => {
   const kpi = (label: string) => within(screen.getByTestId(`kpi-${label}`)).getByTestId("kpi-value").textContent;
-  const names = () => screen.getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[0].querySelector("strong")?.textContent);
+  /**
+   * The listed names, first cell of each body row. Read straight from the
+   * table: *ByRole runs an accessibility check (getComputedStyle up the tree)
+   * on every element, and waitFor repeats this read every 50 ms - with 7 rows
+   * x their cells that alone took seconds per filter step on a busy machine,
+   * which is what made "tabs, search and filters" hit the 5 s test timeout
+   * (in any TZ - New York was not the cause), and its still-running steps
+   * then clicked through the next test's page.
+   */
+  const names = () => Array.from(screen.getByRole("table").querySelectorAll("tbody tr")).map((r) => r.querySelector("td")?.querySelector("strong")?.textContent);
 
   it("shows the summary and every announcement from the server", async () => {
     renderAt("/content/announcements");
@@ -325,8 +334,8 @@ describe("create page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Publish" }));
     const dialog = await screen.findByRole("dialog", { name: "Publish announcement?" });
     expect(dialog.textContent).toContain("You're about to publish New Year Special Offer 2027 to all Android and iOS users.");
-    expect(dialog.textContent).toContain("01 Jan 2027, 12:00 AM IST");
-    expect(dialog.textContent).toContain("07 Jan 2027, 11:59 PM IST");
+    expect(dialog.textContent).toContain("01/01/2027, 12:00 AM IST");
+    expect(dialog.textContent).toContain("07/01/2027, 11:59 PM IST");
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm Publish" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/content/announcements"));
     const created = allMemoryAnnouncements().filter((a) => a.name === "New Year Special Offer 2027");
@@ -835,3 +844,119 @@ describe("analytics page", () => {
   });
 });
 
+
+describe("schedule mode: each member's local time", () => {
+  const WINDOW = { startDay: "2026-12-28", endDay: "2026-12-30", startTime: "17:00", endTime: "18:00" };
+
+  it("new announcements default to IST whatever the browser zone; the picker can still change it", async () => {
+    expect(adminTimezone()).toBe("Asia/Kolkata");
+    expect(emptyForm().timezone).toBe("Asia/Kolkata");
+    expect(emptyForm().scheduleMode).toBe("absolute");
+    renderAt("/content/announcements/new");
+    const zone = screen.getByRole("combobox", { name: "Timezone" }) as HTMLSelectElement;
+    expect(zone.value).toBe("Asia/Kolkata");
+    fireEvent.change(zone, { target: { value: "America/New_York" } });
+    expect(zone.value).toBe("America/New_York");
+    fireEvent.click(screen.getByRole("button", { name: "Use Admin Timezone" }));
+    expect(zone.value).toBe("Asia/Kolkata");
+  });
+
+  it("the envelope matches the server: opens at UTC+14, closes at UTC-12", () => {
+    expect(localWindowEnvelope(WINDOW)).toEqual({ startsAt: "2026-12-28T03:00:00.000Z", endsAt: "2026-12-31T06:00:00.000Z" });
+    expect(formatLocalWindow(WINDOW)).toBe("05:00 PM – 06:00 PM daily, 28/12/2026 – 30/12/2026");
+    expect(formatLocalWindow({ ...WINDOW, endDay: WINDOW.startDay })).toBe("05:00 PM – 06:00 PM on 28/12/2026");
+  });
+
+  it("form model: the window is saved with its envelope; absolute keeps no window; round trip", () => {
+    const f = { ...emptyForm(), scheduleMode: "localTime" as const, localWindow: { ...WINDOW }, startLocal: "2027-01-01T00:00" };
+    const input = toInput(f);
+    expect(input.scheduleMode).toBe("localTime");
+    expect(input.localWindow).toEqual(WINDOW);
+    expect([input.startsAt, input.endsAt]).toEqual(["2026-12-28T03:00:00.000Z", "2026-12-31T06:00:00.000Z"]);
+    const back = toForm(input);
+    expect(back.localWindow).toEqual(WINDOW);
+    expect(back.startLocal).toBe("");
+    const abs = toInput({ ...f, scheduleMode: "absolute" });
+    expect(abs.localWindow).toBeNull();
+    expect(abs.startsAt).toBe("2026-12-31T18:30:00.000Z");
+    expect(toInput({ ...emptyForm(), scheduleMode: "localTime" }).localWindow).toBeNull();
+  });
+
+  it("validation: same-day windows only, whole windows, a range that runs forwards, not already ended", () => {
+    const local = (localWindow: typeof WINDOW) => valid({ scheduleMode: "localTime", localWindow, startsAt: null, endsAt: null });
+    expect(validateAnnouncement(local(WINDOW), "publish")).toEqual({});
+    expect(validateAnnouncement(local({ ...WINDOW, endTime: "17:00" }), "draft").windowTimes).toMatch(/end time must be after the start time/);
+    expect(validateAnnouncement(local({ ...WINDOW, startTime: "23:00", endTime: "01:00" }), "draft").windowTimes).toMatch(/cannot cross midnight/);
+    expect(validateAnnouncement(local({ ...WINDOW, endDay: "2026-12-27" }), "draft").windowDays).toMatch(/last day cannot be before/);
+    expect(validateAnnouncement(local({ ...WINDOW, endTime: "" }), "draft").windowTimes).toMatch(/or clear the window/);
+    expect(validateAnnouncement(valid({ scheduleMode: "localTime", localWindow: null }), "publish").windowDays).toBe("Choose the first and last day");
+    expect(validateAnnouncement(valid({ scheduleMode: "localTime", localWindow: null }), "draft")).toEqual({});
+    // 22-23 Dec ended everywhere by 24 Dec 06:00 UTC (NOW is 24 Dec 06:00 UTC).
+    expect(validateAnnouncement(local({ ...WINDOW, startDay: "2026-12-22", endDay: "2026-12-23" }), "publish").windowDays).toMatch(/already ended everywhere/);
+    // No absolute start / end is asked for.
+    expect(validateAnnouncement(local(WINDOW), "publish").startsAt).toBeUndefined();
+  });
+
+  it("create: choose local time, set the window, publish; list, view and date filter show it", async () => {
+    const router = renderAt("/content/announcements/new");
+    fireEvent.click(screen.getByRole("button", { name: "Fill with sample" }));
+    fireEvent.change(screen.getByPlaceholderText("e.g., New Year Special Offer 2027"), { target: { value: "Evening nudge" } });
+    fireEvent.click(screen.getByRole("radio", { name: /Each member's local time/ }));
+    expect(screen.queryByRole("button", { name: "Start Date & Time" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("First day"), { target: { value: WINDOW.startDay } });
+    fireEvent.change(screen.getByLabelText("Last day"), { target: { value: WINDOW.endDay } });
+    fireEvent.change(screen.getByLabelText("Start time"), { target: { value: "18:00" } });
+    fireEvent.change(screen.getByLabelText("End time"), { target: { value: "17:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Publish" }));
+    expect(await screen.findByText(/windows cannot cross midnight/)).toBeTruthy();
+    expect(screen.queryByRole("dialog", { name: "Publish announcement?" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("Start time"), { target: { value: "17:00" } });
+    fireEvent.change(screen.getByLabelText("End time"), { target: { value: "18:00" } });
+    expect(screen.getByTestId("local-window-summary").textContent).toContain("05:00 PM – 06:00 PM daily, 28/12/2026 – 30/12/2026");
+
+    fireEvent.click(screen.getByRole("button", { name: "Publish" }));
+    const dialog = await screen.findByRole("dialog", { name: "Publish announcement?" });
+    expect(dialog.textContent).toContain("05:00 PM – 06:00 PM daily, 28/12/2026 – 30/12/2026 (each member's local time)");
+    expect(dialog.textContent).toContain("showing somewhere in the world");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm Publish" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/content/announcements"));
+
+    const saved = allMemoryAnnouncements().find((a) => a.name === "Evening nudge")!;
+    expect([saved.scheduleMode, saved.localWindow]).toEqual(["localTime", WINDOW]);
+    expect([saved.startsAt, saved.endsAt]).toEqual(["2026-12-28T03:00:00.000Z", "2026-12-31T06:00:00.000Z"]);
+    expect(saved.status).toBe("scheduled");
+
+    const row = (await screen.findByText("Evening nudge")).closest("tr")!;
+    expect(row.textContent).toContain("28/12/2026 – 30/12/2026");
+    expect(row.textContent).toContain("05:00 PM – 06:00 PM member's local time");
+
+    fireEvent.click(within(row).getByRole("button", { name: "Actions for Evening nudge" }));
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
+    expect((await screen.findByRole("dialog")).textContent).toContain("05:00 PM – 06:00 PM daily, 28/12/2026 – 30/12/2026 (each member's local time)");
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    // The date filter reads the window's own days.
+    fireEvent.change(screen.getByLabelText("Showing on date"), { target: { value: "2026-12-31" } });
+    await waitFor(() => expect(screen.queryByText("Evening nudge")).toBeNull());
+    fireEvent.change(screen.getByLabelText("Showing on date"), { target: { value: "2026-12-30" } });
+    expect(await screen.findByText("Evening nudge")).toBeTruthy();
+  });
+
+  it("edit: a saved local window loads selected and saves unchanged", async () => {
+    const created = await createLocal();
+    const router = renderAt(`/content/announcements/${created.id}/edit`);
+    await screen.findByDisplayValue("Local saved");
+    expect(screen.getByRole("radio", { name: /Each member's local time/ }).getAttribute("aria-checked")).toBe("true");
+    expect((screen.getByLabelText("First day") as HTMLInputElement).value).toBe(WINDOW.startDay);
+    expect((screen.getByLabelText("End time") as HTMLInputElement).value).toBe(WINDOW.endTime);
+    fireEvent.click(screen.getByRole("button", { name: "Save as Draft" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/content/announcements"));
+    const saved = allMemoryAnnouncements().find((a) => a.id === created.id)!;
+    expect(saved.localWindow).toEqual(WINDOW);
+  });
+
+  const createLocal = async () => {
+    const api = await import("../../mock/announcements/memoryApi");
+    return api.createAnnouncement(valid({ name: "Local saved", scheduleMode: "localTime", localWindow: WINDOW, ...localWindowEnvelope(WINDOW) }), "draft");
+  };
+});

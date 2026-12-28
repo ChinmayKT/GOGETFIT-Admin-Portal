@@ -134,16 +134,42 @@ describe("Food list", () => {
     expect(latestList().url).toContain("/admin/foods");
   });
 
-  it("asks the server for one page at a time", async () => {
-    stubFetch(() => pageOf([food()], 25));
+  it("asks the server for one page of 25 at a time, within prev/next bounds", async () => {
+    stubFetch(() => pageOf([food()], 60, 1, 25));
     renderAt("/nutrition/foods");
 
     await screen.findByText("Paneer Cubes");
-    expect(latestList().url).toContain("pageSize=10");
+    expect(latestList().url).toContain("pageSize=25");
     expect(latestList().url).toContain("page=1");
+    expect(screen.getByRole("button", { name: /previous page/i })).toHaveProperty("disabled", true);
 
     fireEvent.click(screen.getByRole("button", { name: /next page/i }));
     await waitFor(() => expect(latestList().url).toContain("page=2"));
+    expect(latestList().url).toContain("pageSize=25");
+    fireEvent.click(screen.getByRole("button", { name: /next page/i }));
+    await waitFor(() => expect(latestList().url).toContain("page=3"));
+    // 60 foods at 25 a page: page 3 is the last.
+    await waitFor(() => expect(screen.getByRole("button", { name: /next page/i })).toHaveProperty("disabled", true));
+    expect(screen.getByRole("button", { name: /previous page/i })).toHaveProperty("disabled", false);
+  });
+
+  it("a new search or filter goes back to page 1", async () => {
+    stubFetch(() => pageOf([food()], 60, 1, 25));
+    renderAt("/nutrition/foods");
+    await screen.findByText("Paneer Cubes");
+    fireEvent.click(screen.getByRole("button", { name: /next page/i }));
+    await waitFor(() => expect(latestList().url).toContain("page=2"));
+
+    fireEvent.change(screen.getByLabelText("Search by food name, brand..."), { target: { value: "milk" } });
+    await waitFor(() => expect(latestList().url).toContain("search=milk"));
+    expect(latestList().url).toContain("page=1");
+    expect(latestList().url).toContain("pageSize=25");
+
+    fireEvent.click(screen.getByRole("button", { name: /next page/i }));
+    await waitFor(() => expect(latestList().url).toContain("page=2"));
+    fireEvent.change(screen.getByLabelText("Food Type"), { target: { value: "Non-Vegetarian" } });
+    await waitFor(() => expect(latestList().url).toContain("foodType=Non-Vegetarian"));
+    expect(latestList().url).toContain("page=1");
   });
 
   it("sends the search term to the server rather than filtering the loaded page", async () => {

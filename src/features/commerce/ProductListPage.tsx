@@ -15,6 +15,9 @@ import { useToast } from "../../components/feedback/ToastProvider";
 import { listProducts, deleteProduct } from "../../mock/commerce/productRepository";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import type { Product, ProductSize } from "../../types/commerce";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const STATUS_TONE: Record<string, StatusTone> = { Active: "success", Inactive: "neutral" };
 const SIZES: ProductSize[] = ["S/M/L", "S/M", "M/L", "S/L", "One Size", "Free Size"];
@@ -28,7 +31,6 @@ export function ProductListPage() {
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const pageSize = 10;
 
   const params = useMemo(
     () => ({ query, size: size || undefined, status: status || undefined, page, pageSize }),

@@ -7,7 +7,7 @@ import { StatusBadge } from "../../components/ui/StatusBadge";
 import type { Announcement, AnnouncementInput, AnnouncementStatus } from "../../types/announcements";
 import { AnnouncementPopup, PhonePreview, type PopupContent } from "./AnnouncementPopup";
 import { actionSummary, audiencePhrase, SAMPLE_NOTE } from "./text";
-import { audienceSummary, effectiveStatus, formatInZone, STATUS_LABEL, STATUS_TONE, zoneAbbr } from "./logic";
+import { audienceSummary, effectiveStatus, formatInZone, isLocalTime, LOCAL_STATUS_NOTE, scheduleText, STATUS_LABEL, STATUS_TONE, zoneAbbr } from "./logic";
 import { FREQUENCY_LABEL, PRIORITIES, TYPE_LABEL } from "./options";
 import styles from "./Announcements.module.css";
 
@@ -84,8 +84,12 @@ export function PublishSummary({ a, status }: { a: AnnouncementInput; status: "s
     ["Announcement", a.name],
     ["Type", TYPE_LABEL[a.type]],
     ["Audience", audienceSummary(a.audience)],
-    ["Start", `${formatInZone(a.startsAt, a.timezone)} ${zone}`],
-    ["End", `${formatInZone(a.endsAt, a.timezone)} ${zone}`],
+    ...((isLocalTime(a)
+      ? [["Schedule", scheduleText(a)]]
+      : [
+          ["Start", `${formatInZone(a.startsAt, a.timezone)} ${zone}`],
+          ["End", `${formatInZone(a.endsAt, a.timezone)} ${zone}`],
+        ]) as [string, string][]),
     ["Frequency", FREQUENCY_LABEL[a.frequency]],
     ["Priority", PRIORITIES.find((p) => p.value === a.priority)!.label],
   ];
@@ -94,6 +98,7 @@ export function PublishSummary({ a, status }: { a: AnnouncementInput; status: "s
       <p>
         You're about to publish <strong>{a.name}</strong> to {audiencePhrase(a.audience)}.{" "}
         {status === "scheduled" ? "It will be Scheduled and start showing at its start time." : "Its schedule has started, so it will be Active straight away."}
+        {isLocalTime(a) && ` ${LOCAL_STATUS_NOTE}`}
       </p>
       <dl className={styles.summaryList}>
         {rows.map(([k, v]) => (
@@ -137,7 +142,6 @@ export function PublishConfirm({ a, open, onCancel, onConfirm, loading }: { a: A
 /** Read-only details, opened from the list's View action. */
 export function ViewDrawer({ a, onClose, onEdit }: { a: Announcement | null; onClose: () => void; onEdit?: () => void }) {
   const status = a ? effectiveStatus(a) : "draft";
-  const zone = a ? zoneAbbr(a.timezone) : "";
   return (
     <GlassDrawer
       open={!!a}
@@ -163,7 +167,8 @@ export function ViewDrawer({ a, onClose, onEdit }: { a: Announcement | null; onC
               [
                 ["Type", TYPE_LABEL[a.type]],
                 ["Audience", audienceSummary(a.audience)],
-                ["Schedule", `${formatInZone(a.startsAt, a.timezone)} – ${formatInZone(a.endsAt, a.timezone)} ${zone}`],
+                ["Schedule", scheduleText(a)],
+                ...(isLocalTime(a) ? ([["Status", LOCAL_STATUS_NOTE]] as [string, string][]) : []),
                 ["Frequency", FREQUENCY_LABEL[a.frequency]],
                 ["Priority", PRIORITIES.find((p) => p.value === a.priority)!.label],
                 ["Primary button", `${a.primaryText} → ${actionSummary(a.type, a.primaryAction)}`],

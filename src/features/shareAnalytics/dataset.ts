@@ -1,10 +1,11 @@
 /**
- * The share events every Share Analytics screen reads, as loaded from
- * GET /admin/share-analytics. The page calls setShareDataset once the request
- * succeeds; the aggregation helpers read these live bindings.
+ * Day indexes and the loaded period's server-side figures. The page calls
+ * setShareDataset once GET /admin/share-analytics succeeds; the date filters
+ * read these live bindings.
  */
-import type { ShareAnalyticsDataset, ShareContent, ShareEvent, ShareUser } from "../../types/shareAnalytics";
+import type { ShareAnalyticsDataset, ShareCubeCell, ShareEvent } from "../../types/shareAnalytics";
 import { resolveMediaUrl } from "../../api/media";
+import { businessToday } from "../../utils/format";
 
 const DAY_MS = 86_400_000;
 // Day indexes count from here; only their order and spacing matter.
@@ -19,26 +20,28 @@ export function dateToDay(date: string): number {
   return Math.round((Date.UTC(y, m - 1, d) - START_MS) / DAY_MS);
 }
 
-/** Every share tap, oldest first. */
+/** Server cube cells with day indexes, oldest first. */
+export const toCells = (cube: ShareCubeCell[]): ShareEvent[] => cube.map(({ date, ...c }) => ({ ...c, day: dateToDay(date) })).sort((a, b) => a.day - b.day);
+
+/** The loaded cube: the period, the one before it and the Trends months. */
 export let SHARE_EVENTS: ShareEvent[] = [];
-export let SHARE_CONTENT_BY_ID = new Map<string, ShareContent>();
-export let SHARE_USER_BY_ID = new Map<string, ShareUser>();
 /** "Today" for the date filters: the server's IST business day. */
-export let SHARE_LAST_DAY = dateToDay(new Date().toISOString().slice(0, 10));
-/** The first day the date pickers offer: the oldest event, or today. */
+export let SHARE_LAST_DAY = dateToDay(businessToday());
+/** The first day the date pickers offer: the oldest tap, or today. */
 export let SHARE_FIRST_DAY = SHARE_LAST_DAY;
 export let SHARE_UPDATED_AT = new Date().toISOString();
 
 export function setShareDataset(data: ShareAnalyticsDataset) {
-  SHARE_EVENTS = data.events.map(({ date, ...e }) => ({ ...e, day: dateToDay(date) })).sort((a, b) => a.day - b.day || a.at.localeCompare(b.at));
-  SHARE_CONTENT_BY_ID = new Map(data.contents.map((c) => [c.id, c]));
-  SHARE_USER_BY_ID = new Map(data.users.map((u) => [u.id, u]));
+  SHARE_EVENTS = toCells(data.cube);
   SHARE_LAST_DAY = dateToDay(data.today);
-  SHARE_FIRST_DAY = Math.min(SHARE_EVENTS[0]?.day ?? SHARE_LAST_DAY, SHARE_LAST_DAY);
+  SHARE_FIRST_DAY = Math.min(data.firstDay ? dateToDay(data.firstDay) : SHARE_LAST_DAY, SHARE_LAST_DAY);
   SHARE_UPDATED_AT = data.updatedAt;
 }
 
-/** A user's avatar URL as the portal loads it, or undefined (Avatar shows initials). */
-export function userPicture(userId: string): string | undefined {
-  return resolveMediaUrl(SHARE_USER_BY_ID.get(userId)?.profilePicture) ?? undefined;
+/** Longest period one request may cover (SHARE_MAX_RANGE_DAYS on the server). */
+export const SHARE_MAX_RANGE_DAYS = 1100;
+
+/** An avatar URL as the portal loads it, or undefined (Avatar shows initials). */
+export function picture(src: string | null | undefined): string | undefined {
+  return resolveMediaUrl(src) ?? undefined;
 }

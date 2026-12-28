@@ -5,6 +5,7 @@ import type {
   Frequency,
   PrimaryActionType,
   Priority,
+  ScheduleMode,
   SecondaryActionType,
 } from "../../types/announcements";
 
@@ -120,11 +121,24 @@ export const TIMEZONES = [
   { value: "UTC", label: "UTC" },
 ];
 
-/** The browser's zone when it is one of TIMEZONES, else IST. */
+/** The portal's admin zone: new announcements are scheduled in India time. */
+export const ADMIN_ANNOUNCEMENT_TIMEZONE = "Asia/Kolkata";
+
+/**
+ * The zone a new announcement starts in, and what "Use Admin Timezone" picks:
+ * always IST, whatever the browser's zone - the business runs on India time,
+ * and an admin travelling (or a test run under TZ=America/New_York) must not
+ * silently schedule in another zone. Another zone is still one click away in
+ * the picker.
+ */
 export function adminTimezone(): string {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return TIMEZONES.some((t) => t.value === zone) ? zone : "Asia/Kolkata";
+  return ADMIN_ANNOUNCEMENT_TIMEZONE;
 }
+
+export const SCHEDULE_MODE_OPTIONS: { value: ScheduleMode; label: string; description: string }[] = [
+  { value: "absolute", label: "Same moment everywhere", description: "One start and end, the same instant for every member worldwide." },
+  { value: "localTime", label: "Each member's local time", description: "A daily time window on each member's own clock - 5-6 PM shows at 5 PM in India and at 5 PM in New York." },
+];
 
 /**
  * What choosing a type suggests. Only fields the admin has not changed from the

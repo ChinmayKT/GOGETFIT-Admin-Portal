@@ -3,7 +3,7 @@ import { render, screen, cleanup, fireEvent, within, waitFor } from "@testing-li
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { AddClientPage } from "./AddClientPage";
 import { ClientListPage } from "../ClientListPage";
-import { emptyDraft, planEndDate, pricing, toPayload, update, validateStep, type Draft } from "./draft";
+import { emptyDraft, pricing, toPayload, update, validateStep, type Draft } from "./draft";
 import { tokenStore } from "../../../api/client";
 import type { AdminUser } from "../../../types/admin";
 import type { CoachRecord } from "../../../types/coach";
@@ -169,7 +169,6 @@ const toPayment = async () => {
   pickPlan("p12");
   pickCoach("Prajwal");
   setDate(/Enrollment Date/, "2026-10-01");
-  setDate(/Start Date/, "2026-10-02");
   fireEvent.click(cont());
 };
 
@@ -234,7 +233,7 @@ describe("Add Client (real API)", () => {
     expect(screen.getByText(/User creation is handled separately in Users/)).toBeTruthy();
   });
 
-  it("6-8, 13. plan, coach (only coaches of the plan's level) and dates; end date from the plan's weeks", async () => {
+  it("6-8, 13. plan, coach (only coaches of the plan's level) and the enrollment date; no Start or End Date", async () => {
     renderAt();
     await screen.findByPlaceholderText("Search by name, phone or email");
     await selectUser();
@@ -251,7 +250,7 @@ describe("Add Client (real API)", () => {
     expect(options.getAllByRole("option").map((o) => o.textContent)).toEqual(["PrajwalWeight Management · LEVEL 1", "Siri ShankarLEVEL 1"]);
     fireEvent.click(options.getByRole("option", { name: /Prajwal/ }));
     expect(coachButton().textContent).toBe("PrajwalWeight Management · LEVEL 1");
-    // Start/End optional: plan + coach + enrollment date are enough.
+    // Plan + coach + enrollment date are all the admin enters.
     expect(cont()).toHaveProperty("disabled", false);
 
     // Switching to a LEVEL 2 plan drops the LEVEL 1 coach.
@@ -261,12 +260,11 @@ describe("Add Client (real API)", () => {
     pickPlan("p12");
     pickCoach("Prajwal");
 
-    setDate(/Start Date/, "2026-10-02");
-    // 12 weeks after 02 Oct.
-    expect((screen.getByLabelText(/End Date/) as HTMLInputElement).value).toBe("2026-12-25");
-    setDate(/End Date/, "2026-09-01");
-    expect(screen.getByText("End Date must be on or after the Start Date.")).toBeTruthy();
-    expect(cont()).toHaveProperty("disabled", true);
+    // The admin only enrolls: no plan dates to enter - the coach's Start Plan sets them.
+    expect(screen.queryByLabelText(/Start Date/)).toBeNull();
+    expect(screen.queryByLabelText(/End Date/)).toBeNull();
+    expect(screen.getByText("The client stays Pending until the coach starts the plan. Start Plan sets the start and end dates.")).toBeTruthy();
+    expect(cont()).toHaveProperty("disabled", false);
   });
 
   it("9-12. payment: 4 methods, reference required for UPI and bank transfer, amount from the plan price", async () => {
@@ -322,7 +320,7 @@ describe("Add Client (real API)", () => {
     fireEvent.click(cont());
 
     expect(screen.getByRole("heading", { name: "Review Client" })).toBeTruthy();
-    for (const text of ["12 WEEKS GOGETFIT PLAN", "Coach: Prajwal", "01/10/2026", "02/10/2026", "25/12/2026", "WELCOME10 · 10% off", "UPI", "UTR998877", "Paid at the studio"]) {
+    for (const text of ["12 WEEKS GOGETFIT PLAN", "Coach: Prajwal", "01/10/2026", "Pending - the coach starts the plan", "WELCOME10 · 10% off", "UPI", "UTR998877", "Paid at the studio"]) {
       expect(screen.getByText(text)).toBeTruthy();
     }
 
@@ -337,12 +335,11 @@ describe("Add Client (real API)", () => {
       coachId: "c1",
       couponId: "k1",
       enrollDate: "2026-10-01",
-      startDate: "2026-10-02",
-      endDate: "2026-12-25",
       payment: { method: "upi", amount: 4500, paymentDate: expect.any(String), referenceId: "UTR998877", notes: "Paid at the studio" },
     });
-    // Never the price, the discount, the status or the creator.
-    expect(JSON.stringify(post.body)).not.toMatch(/basePrice|discountPercent|originalAmount|finalAmount|createdBy|status/);
+    // Never the price, the discount, the status, the creator or any plan date.
+    expect(JSON.stringify(post.body)).not.toMatch(/basePrice|discountPercent|originalAmount|finalAmount|createdBy|status|startDate|endDate|hasStarted/);
+    expect(screen.queryByText("Start Date")).toBeNull();
 
     expect(screen.getByText("₹4,500 · UPI")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "View Client" }));
@@ -367,7 +364,7 @@ describe("Add Client (real API)", () => {
     fireEvent.change(amountInput(), { target: { value: "4000" } });
     fireEvent.click(screen.getByRole("button", { name: /^Back$/ }));
     expect((screen.getByRole("combobox", { name: /Plan/ }) as HTMLSelectElement).value).toBe("p12");
-    expect((screen.getByLabelText(/Start Date/) as HTMLInputElement).value).toBe("2026-10-02");
+    expect((screen.getByLabelText(/Enrollment Date/) as HTMLInputElement).value).toBe("2026-10-01");
     fireEvent.click(screen.getByRole("button", { name: /^Back$/ }));
     expect(within(screen.getByLabelText("Selected user")).getByText("Rahul Sharma")).toBeTruthy();
     fireEvent.click(cont());
@@ -380,8 +377,7 @@ describe("Add Client (real API)", () => {
 describe("draft rules", () => {
   const filled = (): Draft => update(update(emptyDraft("2026-10-01"), { plan: PLANS[0] }), { coach: COACHES[0], user: USERS[0] });
 
-  it("end date is start + the plan's weeks; the amount follows plan and coupon until typed", () => {
-    expect(planEndDate("2026-03-05", 12)).toBe("2026-05-28"); // the legacy example
+  it("the amount follows plan and coupon until typed", () => {
     let d = filled();
     expect(d.amount).toBe("4999");
     d = update(d, { coupon: COUPONS[1] });
@@ -392,10 +388,13 @@ describe("draft rules", () => {
     expect(d.amount).toBe("3000");
   });
 
-  it("start and end dates are optional and sent as null", () => {
+  it("no plan dates in the draft or the payload: the coach's Start Plan sets them", () => {
     const d = filled();
     expect(validateStep(1, d).missing).toEqual([]);
-    expect(toPayload(d)).toMatchObject({ startDate: null, endDate: null, couponId: null });
+    expect("startDate" in d || "endDate" in d).toBe(false);
+    const payload = toPayload(d);
+    expect(payload).toMatchObject({ couponId: null });
+    expect(Object.keys(payload).sort()).toEqual(["coachId", "couponId", "enrollDate", "payment", "planId", "userId"]);
     expect(validateStep(2, { ...d, method: "bank_transfer" }).missing).toContain("reference");
     expect(validateStep(2, { ...d, method: "cash" }).missing).not.toContain("reference");
   });

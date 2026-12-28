@@ -7,13 +7,15 @@ import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { listSentCampaigns } from "../../mock/notifications/repository";
 import { formatDateTime } from "../../utils/format";
 import type { NotificationCampaign } from "../../types/notifications";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 export function NotificationSentTab({ refreshKey }: { refreshKey: number }) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
 
-  const params = useMemo(() => ({ query, page, pageSize, refreshKey }), [query, page, pageSize, refreshKey]);
+  const params = useMemo(() => ({ query, page, pageSize, refreshKey }), [query, page, refreshKey]);
   const { rows, total, loading, error, retry } = usePagedQuery(listSentCampaigns, params);
 
   const columns: Column<NotificationCampaign>[] = [

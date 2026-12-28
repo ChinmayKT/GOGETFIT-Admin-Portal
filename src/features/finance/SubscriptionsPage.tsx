@@ -15,6 +15,9 @@ import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { formatCurrencyINR, formatDate } from "../../utils/format";
 import type { Subscription, SubscriptionStatus, SubscriptionsSummary } from "../../types/finance";
 import styles from "./SubscriptionsPage.module.css";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const STATUS_TONE: Record<SubscriptionStatus, StatusTone> = {
   Active: "success",
@@ -32,7 +35,6 @@ export function SubscriptionsPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
 
   const loadSummary = () => {
     setSummaryLoading(true);

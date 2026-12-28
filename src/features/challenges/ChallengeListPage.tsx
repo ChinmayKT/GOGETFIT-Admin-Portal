@@ -17,6 +17,9 @@ import { deriveChallengeStatus, CHALLENGE_STATUS_TONE } from "../../mock/challen
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { formatDate } from "../../utils/format";
 import type { Challenge, ChallengeStatus } from "../../types/challenge";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const STATUSES: ChallengeStatus[] = ["Draft", "Upcoming", "Active", "Completed", "Archived"];
 
@@ -28,7 +31,6 @@ export function ChallengeListPage() {
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<Challenge | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const pageSize = 10;
 
   const params = useMemo(() => ({ query, status: status || undefined, page, pageSize }), [query, status, page]);
   const { rows, total, loading, error, retry } = usePagedQuery(listChallenges, params);

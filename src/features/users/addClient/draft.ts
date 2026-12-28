@@ -3,6 +3,7 @@ import type { CoachRecord } from "../../../types/coach";
 import type { Coupon } from "../../../types/coupons";
 import type { GogetfitPlanRow } from "../../../types/gogetfitPlans";
 import type { ManualEnrollmentInput, PaymentMethod } from "../../../api/enrolledClients";
+import { businessToday } from "../../../utils/format";
 
 /**
  * Add Client form state. Lives in the page for the whole flow, so Back never
@@ -29,11 +30,8 @@ export interface Draft {
   plan: GogetfitPlanRow | null;
   coach: CoachRecord | null;
   coupon: Coupon | null;
+  /** No Start / End Date: the admin only enrolls - the coach's Start Plan sets the plan's dates. */
   enrollmentDate: string;
-  startDate: string;
-  endDate: string;
-  /** Once the admin edits End Date, a plan/start change no longer overwrites it. */
-  endTouched: boolean;
   method: PaymentMethod;
   /** Kept as typed; parsed when validated. */
   amount: string;
@@ -47,29 +45,13 @@ export interface Draft {
 export const STEPS = ["Client", "Enrollment", "Payment", "Review"] as const;
 export type StepIndex = 0 | 1 | 2 | 3;
 
-/** Local calendar day as yyyy-mm-dd. */
-export const isoDay = (d: Date = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-/**
- * The plan's end date: start + the plan's duration in weeks - the same rule the
- * legacy start call used (05 Mar + 12 weeks = 28 May).
- */
-export const planEndDate = (start: string, weeks: number) => {
-  const [y, m, d] = start.split("-").map(Number);
-  if (!y || !m || !d) return "";
-  return isoDay(new Date(y, m - 1, d + weeks * 7));
-};
-
-export const emptyDraft = (today = isoDay()): Draft => ({
+/** Enrollment and payment dates default to today in India time (the business day), not the browser's day. */
+export const emptyDraft = (today = businessToday()): Draft => ({
   user: null,
   plan: null,
   coach: null,
   coupon: null,
   enrollmentDate: today,
-  startDate: "",
-  endDate: "",
-  endTouched: false,
   method: "cash",
   amount: "",
   amountTouched: false,
@@ -95,13 +77,10 @@ export const pricing = (d: Draft) => {
   return { price, percent, discount, due: price - discount };
 };
 
-/** Applies a change, keeping the derived defaults (end date, amount, coach) in step with it. */
+/** Applies a change, keeping the derived defaults (amount, coach) in step with it. */
 export const update = (d: Draft, patch: Partial<Draft>): Draft => {
   const next = { ...d, ...patch };
   if ("plan" in patch && next.coach && !coachOffersPlan(next.coach, next.plan)) next.coach = null;
-  if (("plan" in patch || "startDate" in patch) && !next.endTouched && next.plan && next.startDate) {
-    next.endDate = planEndDate(next.startDate, next.plan.durationWeeks);
-  }
   if (("plan" in patch || "coupon" in patch) && !next.amountTouched) {
     const p = pricing(next);
     next.amount = p ? String(p.due) : "";
@@ -136,8 +115,6 @@ export const validateStep = (step: StepIndex, d: Draft): { errors: Errors; missi
     need("plan", Boolean(d.plan));
     need("coach", Boolean(d.coach));
     need("enrollmentDate", Boolean(d.enrollmentDate));
-    // Start and End Date are optional; only an impossible range is an error.
-    if (d.startDate && d.endDate && d.endDate < d.startDate) errors.endDate = "End Date must be on or after the Start Date.";
   }
 
   if (step === 2) {
@@ -173,8 +150,6 @@ export const toPayload = (d: Draft): ManualEnrollmentInput => ({
   coachId: d.coach!.id,
   couponId: d.coupon?.id ?? null,
   enrollDate: d.enrollmentDate,
-  startDate: d.startDate || null,
-  endDate: d.endDate || null,
   payment: {
     method: d.method,
     amount: Number(d.amount),

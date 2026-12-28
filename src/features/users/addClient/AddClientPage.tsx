@@ -23,7 +23,7 @@ import {
   type Draft,
   type StepIndex,
 } from "./draft";
-import { EnrollmentStep, PaymentStep, PaymentSummary, ReviewStep, UserStep, coachName, formatDay, userName } from "./AddClientSteps";
+import { EnrollmentStep, PaymentStep, PaymentSummary, ReviewStep, UserStep, coachName, userName } from "./AddClientSteps";
 import { MultiMemberEnrollment } from "./MultiMemberEnrollment";
 import { Stepper } from "./Stepper";
 import { useReferenceData } from "./useReferenceData";
@@ -271,14 +271,6 @@ function EnrollmentSummary({ draft, step }: { draft: Draft; step: StepIndex }) {
         <span className={styles.pairLabel}>Coach</span>
         <span className={styles.pairValue}>{coach ? coachName(coach) : "—"}</span>
       </div>
-      {draft.startDate && (
-        <div className={styles.asideBlock}>
-          <span className={styles.pairLabel}>Runs</span>
-          <span className={styles.pairValue}>
-            {formatDay(draft.startDate)} – {formatDay(draft.endDate)}
-          </span>
-        </div>
-      )}
       {step >= 2 ? <PaymentSummary draft={draft} /> : p && <div className={styles.asidePrice}>{inr(p.price)}</div>}
     </GlassCard>
   );

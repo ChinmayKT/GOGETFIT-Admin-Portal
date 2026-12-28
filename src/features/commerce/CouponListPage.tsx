@@ -14,8 +14,8 @@ import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { listCoupons } from "../../api/coupons";
 import { formatDate } from "../../utils/format";
 import { adminName, couponDay, type Coupon, type CouponStatus, type CouponVisibility } from "../../types/coupons";
+import { PAGE_SIZE } from "../../constants/pagination";
 
-const PAGE_SIZE = 10;
 
 /** Two-line cell: the admin, then when. */
 function Audit({ who, when }: { who: string; when: string | null }) {

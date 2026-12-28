@@ -88,9 +88,9 @@ describe("Coupon list", () => {
     expect(within(table).getByText("Active")).toBeTruthy();
     expect(screen.getByText("Asha")).toBeTruthy();
     expect(screen.getByText("Vikram")).toBeTruthy();
-    // Defaults: active coupons, 10 per page.
+    // Defaults: active coupons, 25 per page.
     expect(lists()[0].url).toContain("status=active");
-    expect(lists()[0].url).toContain("pageSize=10");
+    expect(lists()[0].url).toContain("pageSize=25");
   });
 
   it("search and both filters go to the server; no results is its own state", async () => {
@@ -109,11 +109,13 @@ describe("Coupon list", () => {
   });
 
   it("pagination requests the next page", async () => {
-    stubFetch(() => page([coupon()], 25));
+    stubFetch(() => page([coupon()], 60));
     renderAt("/commerce/coupons");
     await screen.findByText("WELCOME20");
+    expect(screen.getByRole("button", { name: /previous/i })).toHaveProperty("disabled", true);
     fireEvent.click(screen.getByRole("button", { name: /next/i }));
     await waitFor(() => expect(lists().at(-1)!.url).toContain("page=2"));
+    expect(lists().at(-1)!.url).toContain("pageSize=25");
   });
 
   it("empty state", async () => {

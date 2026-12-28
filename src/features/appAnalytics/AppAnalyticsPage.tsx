@@ -10,11 +10,12 @@ import { PLATFORM_COLOR } from "../shareAnalytics/palette";
 import shareStyles from "../shareAnalytics/ShareAnalytics.module.css";
 import type { ActiveMetric, AppAnalytics } from "../../types/appAnalytics";
 import { getAppAnalytics } from "../../api/appAnalytics";
+import { ADMIN_TIMEZONE_LABEL } from "../../utils/format";
 import { ActiveUsersChart } from "./ActiveUsersChart";
 import styles from "./AppAnalytics.module.css";
 
 const METRICS: { key: ActiveMetric; label: string; subtitle: string }[] = [
-  { key: "dau", label: "DAU", subtitle: "Distinct users active today (IST)" },
+  { key: "dau", label: "DAU", subtitle: `Distinct users active today (${ADMIN_TIMEZONE_LABEL})` },
   { key: "wau", label: "WAU", subtitle: "Rolling 7-day distinct active users, last 7 days" },
   { key: "mau", label: "MAU", subtitle: "Rolling 30-day distinct active users, last 30 days" },
 ];
@@ -77,13 +78,13 @@ export function AppAnalyticsPage() {
         />
       ) : s ? (
         <KpiRow className={styles.kpis}>
-          <KpiCard icon={<Smartphone size={20} />} label="Daily Active Users" value={fmtNumber(s.dau)} info={"Distinct users active today (IST)."} foot="Unique users active today" />
-          <KpiCard icon={<CalendarDays size={20} />} label="Weekly Active Users" value={fmtNumber(s.wau)} info={"Distinct users active in the 7 days ending today (IST)."} foot="Unique users active in the last 7 days" />
+          <KpiCard icon={<Smartphone size={20} />} label="Daily Active Users" value={fmtNumber(s.dau)} info={`Distinct users active today (${ADMIN_TIMEZONE_LABEL}).`} foot="Unique users active today" />
+          <KpiCard icon={<CalendarDays size={20} />} label="Weekly Active Users" value={fmtNumber(s.wau)} info={`Distinct users active in the 7 days ending today (${ADMIN_TIMEZONE_LABEL}).`} foot="Unique users active in the last 7 days" />
           <KpiCard
             icon={<CalendarRange size={20} />}
             label="Monthly Active Users"
             value={fmtNumber(s.mau)}
-            info={"Distinct users active in the 30 days ending today (IST)."}
+            info={`Distinct users active in the 30 days ending today (${ADMIN_TIMEZONE_LABEL}).`}
             foot="Unique users active in the last 30 days"
             className={styles.kpiHero}
           />

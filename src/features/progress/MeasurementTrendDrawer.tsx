@@ -1,6 +1,6 @@
 import { GlassDrawer } from "../../components/ui/GlassDrawer";
 import { LineChart } from "../../components/charts/LineChart";
-import { formatDate } from "../../utils/format";
+import { formatDate, ADMIN_TIMEZONE } from "../../utils/format";
 import type { UserMeasurementHistory } from "../../types/progress";
 
 interface Props {
@@ -12,7 +12,7 @@ export function MeasurementTrendDrawer({ target, onClose }: Props) {
   const latest = target?.history[target.history.length - 1];
   const chartData =
     target?.history.map((h) => ({
-      month: new Date(h.date).toLocaleDateString("en-IN", { month: "short", year: "2-digit" }),
+      month: new Date(h.date).toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: ADMIN_TIMEZONE }),
       Weight: h.weightKg,
     })) ?? [];
 

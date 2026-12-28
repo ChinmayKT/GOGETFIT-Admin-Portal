@@ -11,16 +11,18 @@ import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { listFailedCampaigns, retryFailedCampaign } from "../../mock/notifications/repository";
 import { formatDateTime } from "../../utils/format";
 import type { NotificationCampaign } from "../../types/notifications";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 export function NotificationFailedTab({ refreshKey, onChanged }: { refreshKey: number; onChanged: () => void }) {
   const { show } = useToast();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
   const [retryTarget, setRetryTarget] = useState<NotificationCampaign | null>(null);
   const [working, setWorking] = useState(false);
 
-  const params = useMemo(() => ({ query, page, pageSize, refreshKey }), [query, page, pageSize, refreshKey]);
+  const params = useMemo(() => ({ query, page, pageSize, refreshKey }), [query, page, refreshKey]);
   const { rows, total, loading, error, retry } = usePagedQuery(listFailedCampaigns, params);
 
   async function handleRetry() {

@@ -16,6 +16,7 @@ import { archiveFood, listFoods } from "../../api/foods";
 import { resolveMediaUrl } from "../../api/media";
 import { formatDate } from "../../utils/format";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
+import { PAGE_SIZE } from "../../constants/pagination";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { FOOD_TYPES, FOOD_UNITS, type FoodRow } from "../../types/food";
 import { FoodSortDrawer } from "./FoodSortDrawer";
@@ -57,7 +58,6 @@ export function FoodListPage() {
   const [page, setPage] = useState(1);
   const [archiveTarget, setArchiveTarget] = useState<FoodRow | null>(null);
   const [archiving, setArchiving] = useState(false);
-  const pageSize = 10;
 
   // One request per settled search term rather than one per keystroke.
   const search = useDebouncedValue(query);
@@ -74,7 +74,7 @@ export function FoodListPage() {
       // Sort control above then orders the foods they leave tied.
       sort: sortRules ? toSortParam(sortRules) : undefined,
       page,
-      pageSize,
+      pageSize: PAGE_SIZE,
     };
   }, [search, foodType, unit, sort, sortRules, page]);
 
@@ -239,7 +239,7 @@ export function FoodListPage() {
       </FilterBar>
 
       <DataTable
-          rowOffset={(page - 1) * pageSize}
+          rowOffset={(page - 1) * PAGE_SIZE}
         columns={columns}
         rows={rows}
         getRowId={(f) => f.id}
@@ -269,7 +269,7 @@ export function FoodListPage() {
       />
 
       {!loading && !error && rows.length > 0 && (
-        <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
+        <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
       )}
 
       <FoodSortDrawer

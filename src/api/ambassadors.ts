@@ -1,5 +1,6 @@
 import { ApiError, apiRequest } from "./client";
 import type { Pagination } from "../types/admin";
+import { PAGE_SIZE, fetchAllPages } from "../constants/pagination";
 import type {
   Ambassador,
   AmbassadorActivity,
@@ -47,19 +48,6 @@ const toQuery = (params: Record<string, unknown>) => {
   return qs ? `?${qs}` : "";
 };
 
-/** The server pages at most 100 rows; Export walks every page. */
-const EXPORT_PAGE = 100;
-async function fetchAll<T>(fetchPage: (page: number) => Promise<{ rows: T[]; total: number }>) {
-  const first = await fetchPage(1);
-  const rows = [...first.rows];
-  for (let page = 2; rows.length < first.total; page += 1) {
-    const next = await fetchPage(page);
-    if (next.rows.length === 0) break;
-    rows.push(...next.rows);
-  }
-  return rows;
-}
-
 type ListResponse = { ambassadors: Ambassador[]; pagination: Pagination; summary: AmbassadorSummary };
 
 export async function listAmbassadors(params: AmbassadorListParams = {}) {
@@ -69,12 +57,13 @@ export async function listAmbassadors(params: AmbassadorListParams = {}) {
 
 /** Every ambassador matching the filters, for Export. */
 export async function exportAmbassadors(params: AmbassadorListParams = {}) {
-  const rows = await fetchAll((page) => listAmbassadors({ ...params, page, pageSize: EXPORT_PAGE }));
+  // Export walks every page, 25 at a time.
+  const rows = await fetchAllPages((page) => listAmbassadors({ ...params, page, pageSize: PAGE_SIZE }));
   return { rows, total: rows.length };
 }
 
 export async function ambassadorSummary(): Promise<AmbassadorSummary> {
-  return (await apiRequest<ListResponse>("/admin/ambassadors?pageSize=1")).summary;
+  return (await apiRequest<{ summary: AmbassadorSummary }>("/admin/ambassadors/summary")).summary;
 }
 
 /** Null when there is no such ambassador (404); other failures throw. */
@@ -104,12 +93,12 @@ export async function listReferralOrders(ambassadorId: string, params: ReferralL
 }
 
 export async function exportReferralOrders(ambassadorId: string, params: ReferralListParams = {}) {
-  return fetchAll((page) => listReferralOrders(ambassadorId, { ...params, page, pageSize: EXPORT_PAGE }));
+  return fetchAllPages((page) => listReferralOrders(ambassadorId, { ...params, page, pageSize: PAGE_SIZE }));
 }
 
 /** The plans this ambassador's referrals were for - the Plan filter's options. */
 export async function getReferralPlanOptions(ambassadorId: string) {
-  const data = await apiRequest<ReferralResponse>(`/admin/ambassadors/${ambassadorId}/referrals?pageSize=1`);
+  const data = await apiRequest<{ plans: ReferralResponse["plans"] }>(`/admin/ambassadors/${ambassadorId}/referral-plans`);
   return data.plans.map((p) => ({ label: p.name, value: p.id }));
 }
 
@@ -117,8 +106,12 @@ export async function getPayouts(ambassadorId: string): Promise<AmbassadorPayout
   return (await apiRequest<{ payouts: AmbassadorPayout[] }>(`/admin/ambassadors/${ambassadorId}/payouts`)).payouts;
 }
 
-export async function getActivity(ambassadorId: string): Promise<AmbassadorActivity[]> {
-  return (await apiRequest<{ activity: AmbassadorActivity[] }>(`/admin/ambassadors/${ambassadorId}/activity`)).activity;
+/** One page (25) of the audit trail, newest first. */
+export async function getActivity(ambassadorId: string, page = 1): Promise<{ rows: AmbassadorActivity[]; total: number }> {
+  const data = await apiRequest<{ activity: AmbassadorActivity[]; pagination: Pagination }>(
+    `/admin/ambassadors/${ambassadorId}/activity${toQuery({ page, pageSize: PAGE_SIZE })}`,
+  );
+  return { rows: data.activity, total: data.pagination.total };
 }
 
 /** Changes the rate for this ambassador's future referrals; past ones keep theirs. */

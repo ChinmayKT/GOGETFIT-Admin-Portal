@@ -48,6 +48,25 @@ export type PublishState = "draft" | "published" | "paused";
 
 export type AnnouncementStatus = "draft" | "scheduled" | "active" | "paused" | "expired";
 
+/**
+ * absolute: startsAt-endsAt is one moment for everyone ("Same moment everywhere").
+ * localTime: localWindow is read on each member's own clock ("Each member's
+ * local time"); startsAt / endsAt are then the server-derived worldwide
+ * envelope - the window first opens at UTC+14 and last closes at UTC-12 - so
+ * status "active" means "showing somewhere in the world".
+ */
+export type ScheduleMode = "absolute" | "localTime";
+
+/** A daily wall-clock window over a day range (same-day: endTime after startTime). */
+export interface LocalWindow {
+  /** yyyy-mm-dd, inclusive. */
+  startDay: string;
+  endDay: string;
+  /** HH:mm; startTime inclusive, endTime exclusive. */
+  startTime: string;
+  endTime: string;
+}
+
 export interface Announcement {
   id: string;
   name: string;
@@ -70,6 +89,10 @@ export interface Announcement {
   endsAt: string | null;
   /** IANA zone the admin scheduled in - for display only; instants are UTC. */
   timezone: string;
+  /** Missing on records saved before local-time schedules: "absolute". */
+  scheduleMode?: ScheduleMode;
+  /** localTime only; null otherwise. */
+  localWindow?: LocalWindow | null;
   priority: Priority;
   state: PublishState;
   /** From the server: derived from state and the schedule at read time. */

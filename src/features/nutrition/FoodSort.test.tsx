@@ -28,7 +28,7 @@ const food = (id: string, name: string, calories: number, protein: number, fat =
 
 const pageOf = (foods: unknown[], total = foods.length) =>
   new Response(
-    JSON.stringify({ success: true, data: { foods, pagination: { page: 1, pageSize: 10, total, totalPages: Math.max(1, Math.ceil(total / 10)) } } }),
+    JSON.stringify({ success: true, data: { foods, pagination: { page: 1, pageSize: 25, total, totalPages: Math.max(1, Math.ceil(total / 25)) } } }),
     { status: 200, headers: { "Content-Type": "application/json" } },
   );
 
@@ -48,7 +48,8 @@ beforeEach(() => {
     vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input), "http://portal.test");
       urls.push(url);
-      return pageOf(url.searchParams.get("sort") ? byRules : byName, 25);
+      // More than one page of 25, so Next page is live.
+      return pageOf(url.searchParams.get("sort") ? byRules : byName, 60);
     }),
   );
 });

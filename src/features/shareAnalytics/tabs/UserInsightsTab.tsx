@@ -1,27 +1,8 @@
 import { useMemo, useState } from "react";
 import { Activity, BarChart3, Lightbulb, RefreshCw, Share2, UserPlus, Users } from "lucide-react";
 import { Avatar } from "../../../components/ui/Avatar";
-import { userPicture } from "../dataset";
-import {
-  ACTIVITY_BUCKETS,
-  CONTENT_TYPES,
-  activityOf,
-  buckets,
-  changePct,
-  fmtDecimal,
-  fmtDelta,
-  fmtNumber,
-  fmtPct,
-  funnel,
-  groupBy,
-  sharedOnly,
-  sharerSegments,
-  splitByBucket,
-  uniqueSharers,
-  userRows,
-  type ActivityKey,
-  KPI_INFO,
-} from "../analytics";
+import { picture } from "../dataset";
+import { ACTIVITY_BUCKETS, CONTENT_TYPES, buckets, changePct, fmtDecimal, fmtDelta, fmtNumber, fmtPct, funnel, type ActivityKey, KPI_INFO } from "../analytics";
 import { DonutWithLegend, EmptyPanel, InsightList, KpiCard, KpiRow, Panel, RankBars, SubTabs, TrendChart } from "../components";
 import { ContentTypeIcon } from "../meta";
 import { UserTable } from "../tables";
@@ -46,30 +27,22 @@ export function UserInsightsTab({ ctx }: { ctx: ShareCtx }) {
   const m = useMemo(() => {
     const cur = funnel(ctx.events);
     const prev = funnel(ctx.prevEvents);
-    const sharers = uniqueSharers(ctx.events);
-    const prevSharers = uniqueSharers(ctx.prevEvents);
-    const segments = sharerSegments(ctx.events, ctx.range);
-    const list = buckets(ctx.range, ctx.granularity);
-    const trend = splitByBucket(sharedOnly(ctx.events), list).map((b, i) => ({ label: list[i].label, sharers: new Set(b.map((e) => e.userId)).size }));
-    const users = userRows(ctx.events);
-    const activeUsers = users.filter((u) => u.shared > 0);
-    const byActivity = new Map<ActivityKey, typeof users>(ACTIVITY_BUCKETS.map((b) => [b.key, []]));
-    for (const u of activeUsers) byActivity.get(activityOf(u.shared)!)!.push(u);
-    const byType = groupBy(sharedOnly(ctx.events), (e) => e.contentType);
-    const typeStats = CONTENT_TYPES.filter((t) => byType.has(t.key)).map((t) => {
-      const list = byType.get(t.key)!;
-      const perUser = [...groupBy(list, (e) => e.userId)].map(([id, ev]) => ({ id, n: ev.length })).sort((a, b) => b.n - a.n);
-      const top = users.find((u) => u.id === perUser[0]?.id);
-      return { type: t.key, label: t.label, sharers: perUser.length, shares: list.length, top, topShares: perUser[0]?.n ?? 0 };
-    });
-    return { cur, prev, sharers, prevSharers, segments, trend, users, activeUsers, byActivity, typeStats };
+    // Distinct members are counted on the server; the buckets match autoGranularity.
+    const sharers = ctx.stats.sharers;
+    const prevSharers = ctx.prevStats.sharers;
+    const segments = ctx.stats.segments;
+    const perBucket = new Map(ctx.stats.sharersByBucket.map((b) => [b.key, b.n]));
+    const trend = buckets(ctx.range, ctx.granularity).map((b) => ({ label: b.label, sharers: perBucket.get(b.key) ?? 0 }));
+    const byActivity = ctx.stats.activity;
+    const typeStats = ctx.stats.typeStats.map((t) => ({ ...t, label: CONTENT_TYPES.find((c) => c.key === t.type)!.label }));
+    return { cur, prev, sharers, prevSharers, segments, trend, byActivity, typeStats };
   }, [ctx]);
 
   const avg = m.sharers ? m.cur.shared / m.sharers : 0;
   const prevAvg = m.prevSharers ? m.prev.shared / m.prevSharers : 0;
-  const high = m.byActivity.get("high")!;
-  const highShares = high.reduce((s, u) => s + u.shared, 0);
-  const top10 = [...m.activeUsers].sort((a, b) => b.shared - a.shared || b.clicks - a.clicks).slice(0, 10);
+  const high = m.byActivity.high;
+  const highShares = high.shared;
+  const top10 = ctx.stats.topUsers;
   const top = top10[0];
 
   const insights = [
@@ -77,7 +50,7 @@ export function UserInsightsTab({ ctx }: { ctx: ShareCtx }) {
     m.sharers > 0 && `${fmtNumber(m.segments.repeat)} sharers had shared before this period (${fmtPct((m.segments.repeat / m.sharers) * 100)}).`,
     m.sharers > 0 && `Average ${fmtDecimal(avg)} app selections per sharer (${fmtDelta(changePct(avg, prevAvg))}).`,
     top && `Top sharer ${top.name} made ${fmtNumber(top.shared)} app selections.`,
-    high.length > 0 && `${fmtNumber(high.length)} highly active members account for ${fmtPct((highShares / Math.max(1, m.cur.shared)) * 100)} of all app selections.`,
+    high.users > 0 && `${fmtNumber(high.users)} highly active members account for ${fmtPct((highShares / Math.max(1, m.cur.shared)) * 100)} of all app selections.`,
   ].filter((x): x is string => Boolean(x));
 
   return (
@@ -125,11 +98,11 @@ export function UserInsightsTab({ ctx }: { ctx: ShareCtx }) {
           />
         </Panel>
         <Panel title="App Selections by User Activity">
-          {m.activeUsers.length === 0 ? (
+          {m.sharers === 0 ? (
             <EmptyPanel />
           ) : (
             ACTIVITY_BUCKETS.map((b) => {
-              const list = m.byActivity.get(b.key)!;
+              const n = m.byActivity[b.key].users;
               const Icon = ACTIVITY_ICON[b.key];
               return (
                 <div key={b.key} className={styles.barRow}>
@@ -137,8 +110,8 @@ export function UserInsightsTab({ ctx }: { ctx: ShareCtx }) {
                     <Icon size={16} color="var(--ggf-orange)" aria-hidden="true" />
                     {b.label}
                   </span>
-                  <span className={styles.legendValue}>{fmtNumber(list.length)}</span>
-                  <span className={styles.legendPct}>{fmtPct((list.length / m.activeUsers.length) * 100)}</span>
+                  <span className={styles.legendValue}>{fmtNumber(n)}</span>
+                  <span className={styles.legendPct}>{fmtPct((n / m.sharers) * 100)}</span>
                 </div>
               );
             })
@@ -151,14 +124,14 @@ export function UserInsightsTab({ ctx }: { ctx: ShareCtx }) {
       <div className={styles.fullRow}>
         {sub === "top" && (
           <Panel title="Users Sharing Most" subtitle="Members ranked by app selections">
-            <UserTable rows={m.users} onOpen={ctx.openUser} label="Users" />
+            <UserTable query={ctx.query} onOpen={ctx.openUser} label="Users" />
           </Panel>
         )}
         {sub === "activity" && (
           <Panel title="User Activity" subtitle="Choose an activity level to see its members">
             <div style={{ marginBottom: 16 }}>
               {ACTIVITY_BUCKETS.map((b) => {
-                const list = m.byActivity.get(b.key)!;
+                const n = m.byActivity[b.key].users;
                 return (
                   <button
                     key={b.key}
@@ -168,13 +141,13 @@ export function UserInsightsTab({ ctx }: { ctx: ShareCtx }) {
                     onClick={() => setActivity(b.key)}
                   >
                     <span className={styles.cellMain}>{b.label}</span>
-                    <span className={styles.legendValue}>{fmtNumber(list.length)}</span>
-                    <span className={styles.legendPct}>{fmtPct((list.length / Math.max(1, m.activeUsers.length)) * 100)}</span>
+                    <span className={styles.legendValue}>{fmtNumber(n)}</span>
+                    <span className={styles.legendPct}>{fmtPct((n / Math.max(1, m.sharers)) * 100)}</span>
                   </button>
                 );
               })}
             </div>
-            <UserTable key={activity} rows={m.byActivity.get(activity)!} onOpen={ctx.openUser} label="Members" />
+            <UserTable key={activity} query={ctx.query} activity={activity} onOpen={ctx.openUser} label="Members" />
           </Panel>
         )}
         {sub === "byType" && (
@@ -208,7 +181,7 @@ export function UserInsightsTab({ ctx }: { ctx: ShareCtx }) {
                         <td>
                           {t.top && (
                             <button type="button" className={styles.linkButton} style={{ padding: 0 }} onClick={() => ctx.openUser(t.top!.id)}>
-                              <Avatar name={t.top.name} src={userPicture(t.top.id)} size="xs" /> {t.top.name} ({fmtNumber(t.topShares)})
+                              <Avatar name={t.top.name} src={picture(t.top.profilePicture)} size="xs" /> {t.top.name} ({fmtNumber(t.top.shares)})
                             </button>
                           )}
                         </td>
@@ -225,7 +198,7 @@ export function UserInsightsTab({ ctx }: { ctx: ShareCtx }) {
 
       <div className={styles.fullRow}>
         <Panel title="Top 10 Users Sharing Most" subtitle="Members with the most app selections">
-          <RankBars items={top10.map((u) => ({ id: u.id, label: u.name, value: u.shared, icon: <Avatar name={u.name} src={userPicture(u.id)} size="xs" /> }))} color={APP_SELECTED_COLOR} onSelect={ctx.openUser} />
+          <RankBars items={top10.map((u) => ({ id: u.id, label: u.name, value: u.shared, icon: <Avatar name={u.name} src={picture(u.profilePicture)} size="xs" /> }))} color={APP_SELECTED_COLOR} onSelect={ctx.openUser} />
         </Panel>
       </div>
 

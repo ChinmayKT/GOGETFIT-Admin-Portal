@@ -1,14 +1,22 @@
-import type { AnnouncementInput, AnnouncementType, Audience, ButtonAction, PrimaryActionType, SecondaryActionType } from "../../types/announcements";
+import type { AnnouncementInput, AnnouncementType, Audience, ButtonAction, LocalWindow, PrimaryActionType, ScheduleMode, SecondaryActionType } from "../../types/announcements";
 import { SAMPLE_ANNOUNCEMENTS } from "../../mock/announcements/data";
-import { targetKind, utcToZoned, zonedToUtc } from "./logic";
+import { isCompleteWindow, localWindowEnvelope, targetKind, utcToZoned, zonedToUtc } from "./logic";
 import { ACTIONS_BY_TYPE, adminTimezone, TYPE_SUGGESTION } from "./options";
 import { BANNER_DESTINATION_TARGET, type BannerDestinationChoice } from "../../types/content";
 
-/** The form edits wall-clock times in [timezone]; they become UTC instants on save. */
-export interface FormState extends Omit<AnnouncementInput, "startsAt" | "endsAt"> {
+/**
+ * The form edits wall-clock times in [timezone]; they become UTC instants on
+ * save. For "Each member's local time" it edits the window instead (blank
+ * strings until chosen); the start / end inputs are then unused.
+ */
+export interface FormState extends Omit<AnnouncementInput, "startsAt" | "endsAt" | "scheduleMode" | "localWindow"> {
   startLocal: string;
   endLocal: string;
+  scheduleMode: ScheduleMode;
+  localWindow: LocalWindow;
 }
+
+const EMPTY_WINDOW: LocalWindow = { startDay: "", endDay: "", startTime: "", endTime: "" };
 
 export function emptyForm(timezone = adminTimezone()): FormState {
   const s = TYPE_SUGGESTION.offer;
@@ -30,6 +38,8 @@ export function emptyForm(timezone = adminTimezone()): FormState {
     timezone,
     startLocal: "",
     endLocal: "",
+    scheduleMode: "absolute",
+    localWindow: { ...EMPTY_WINDOW },
     priority: s.priority,
   };
 }
@@ -51,13 +61,17 @@ const choiceOf = <T extends ButtonAction<PrimaryActionType | SecondaryActionType
   a.type === "appScreen" && a.target === "talks" && a.targetId ? { ...a, target: "talkVideo" } : a;
 
 export function toForm(a: AnnouncementInput): FormState {
-  const { startsAt, endsAt, ...rest } = structuredClone(a);
+  const { startsAt, endsAt, scheduleMode, localWindow, ...rest } = structuredClone(a);
+  const local = scheduleMode === "localTime";
   return {
     ...rest,
+    scheduleMode: local ? "localTime" : "absolute",
+    localWindow: local && localWindow ? { ...EMPTY_WINDOW, ...localWindow } : { ...EMPTY_WINDOW },
     primaryAction: choiceOf(rest.primaryAction),
     secondaryAction: choiceOf(rest.secondaryAction),
-    startLocal: utcToZoned(startsAt, a.timezone),
-    endLocal: utcToZoned(endsAt, a.timezone),
+    // A local-time record's startsAt / endsAt are only its worldwide envelope: not shown as a start / end.
+    startLocal: local ? "" : utcToZoned(startsAt, a.timezone),
+    endLocal: local ? "" : utcToZoned(endsAt, a.timezone),
   };
 }
 
@@ -83,9 +97,17 @@ export function cleanAction<T extends PrimaryActionType | SecondaryActionType>(a
 
 /** Only what the chosen options use is kept: no stale URL behind "Dismiss Popup". */
 export function toInput(f: FormState): AnnouncementInput {
-  const { startLocal, endLocal, ...rest } = f;
+  const { startLocal, endLocal, scheduleMode, localWindow, ...rest } = f;
+  const local = scheduleMode === "localTime";
+  // Local time: the window is the schedule (whole, or null while empty); the
+  // instants sent are its envelope, which the server derives the same way.
+  const anyWindow = Object.values(localWindow).some(Boolean);
+  const win = local && anyWindow ? { ...localWindow } : null;
+  const envelope = local && isCompleteWindow(win) ? localWindowEnvelope(win) : null;
   return {
     ...rest,
+    scheduleMode,
+    localWindow: win,
     name: f.name.trim(),
     badgeLabel: f.badgeLabel.trim(),
     title: f.title.trim(),
@@ -94,8 +116,8 @@ export function toInput(f: FormState): AnnouncementInput {
     primaryAction: cleanAction(f.primaryAction, f.audience),
     secondaryText: f.buttonLayout === "two" ? f.secondaryText.trim() : "",
     secondaryAction: f.buttonLayout === "two" ? cleanAction(f.secondaryAction, f.audience) : { type: ACTIONS_BY_TYPE[f.type].secondary[0], target: "" },
-    startsAt: startLocal ? zonedToUtc(startLocal, f.timezone) : null,
-    endsAt: endLocal ? zonedToUtc(endLocal, f.timezone) : null,
+    startsAt: local ? (envelope?.startsAt ?? null) : startLocal ? zonedToUtc(startLocal, f.timezone) : null,
+    endsAt: local ? (envelope?.endsAt ?? null) : endLocal ? zonedToUtc(endLocal, f.timezone) : null,
   };
 }
 

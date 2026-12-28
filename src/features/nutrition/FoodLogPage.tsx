@@ -12,6 +12,9 @@ import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { MOCK_USERS } from "../../mock/users/data";
 import { formatDate } from "../../utils/format";
 import type { FoodLogEntry } from "../../types/nutrition";
+import { PAGE_SIZE } from "../../constants/pagination";
+
+const pageSize = PAGE_SIZE;
 
 const USER_OPTIONS = MOCK_USERS.slice(0, 60).map((u) => ({ label: `${u.firstName} ${u.lastName} (${u.ggfId})`, value: u.id }));
 
@@ -20,7 +23,6 @@ export function FoodLogPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 12;
 
   const params = useMemo(
     () => ({ userId: userId || undefined, from: from || undefined, to: to || undefined, page, pageSize }),

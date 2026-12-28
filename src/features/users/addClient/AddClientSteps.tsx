@@ -30,6 +30,7 @@ import {
   type StepIndex,
 } from "./draft";
 import styles from "./AddClientPage.module.css";
+import { PAGE_SIZE } from "../../../constants/pagination";
 
 export interface StepProps {
   draft: Draft;
@@ -63,7 +64,7 @@ function useUserSearch(query: string) {
     let stale = false;
     setLoading(true);
     const timer = window.setTimeout(() => {
-      listAdminUsers({ search: q, status: "active", pageSize: 8 })
+      listAdminUsers({ search: q, status: "active", pageSize: PAGE_SIZE })
         .then((page) => {
           if (stale) return;
           setResults(page.rows);
@@ -181,7 +182,7 @@ function UserText({ user, strong = false }: { user: AdminUser; strong?: boolean 
 
 // --- Step 2: Enrollment ----------------------------------------------------------------
 
-export function EnrollmentStep({ draft, errors, onChange, plans, coaches }: StepProps & { plans: GogetfitPlanRow[]; coaches: CoachRecord[] }) {
+export function EnrollmentStep({ draft, onChange, plans, coaches }: StepProps & { plans: GogetfitPlanRow[]; coaches: CoachRecord[] }) {
   const plan = draft.plan;
   const eligible = coaches.filter((c) => coachOffersPlan(c, plan));
   return (
@@ -218,22 +219,8 @@ export function EnrollmentStep({ draft, errors, onChange, plans, coaches }: Step
         <Field label="Enrollment Date" required helperText="The day this enrollment is recorded.">
           <Input type="date" value={draft.enrollmentDate} onChange={(e) => onChange({ enrollmentDate: e.target.value })} />
         </Field>
-        <Field label="Start Date" helperText="Optional">
-          <Input type="date" value={draft.startDate} onChange={(e) => onChange({ startDate: e.target.value })} />
-        </Field>
-        <Field
-          label="End Date"
-          error={errors.endDate}
-          helperText={plan && draft.startDate && !draft.endTouched ? `Set from the plan's ${durationLabel(plan.durationWeeks)}.` : "Optional"}
-        >
-          <Input
-            type="date"
-            value={draft.endDate}
-            error={Boolean(errors.endDate)}
-            onChange={(e) => onChange({ endDate: e.target.value, endTouched: true })}
-          />
-        </Field>
       </div>
+      <p className="text-caption">The client stays Pending until the coach starts the plan. Start Plan sets the start and end dates.</p>
     </section>
   );
 }
@@ -472,8 +459,7 @@ export function ReviewStep({ draft, onEdit }: { draft: Draft; onEdit: (step: Ste
           </p>
           <div className={styles.grid3}>
             <Pair label="Enrollment Date" value={formatDay(draft.enrollmentDate)} />
-            <Pair label="Start Date" value={formatDay(draft.startDate)} />
-            <Pair label="End Date" value={formatDay(draft.endDate)} />
+            <Pair label="Plan Status" value="Pending - the coach starts the plan" />
           </div>
         </ReviewSection>
 

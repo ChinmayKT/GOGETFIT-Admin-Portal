@@ -311,6 +311,10 @@ describe("Banner form", () => {
           : ok(page([banner()], 4)));
     const router = renderAt("/content/banners/new");
     await waitFor(() => expect((screen.getByLabelText(/Display Order/) as HTMLInputElement).value).toBe("5"));
+    // The default order reads total from a standard 25-row page request.
+    const countUrl = new URL(captured.find((c) => c.method === "GET" && /\/admin\/banners\?/.test(c.url))!.url, "http://x");
+    expect(countUrl.searchParams.get("pageSize")).toBe("25");
+    expect(countUrl.searchParams.get("page")).toBe("1");
     const titles = screen.getAllByText(/^Banner (Media|Details)$/, { selector: "p.text-title" }).map((e) => e.textContent);
     expect(titles).toEqual(["Banner Media", "Banner Details"]); // upload first, then details
     const empty = screen.getByRole("img", { name: "No banner image" });

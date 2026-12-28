@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { listCoaches } from "../../../api/coaches";
 import { listCoupons } from "../../../api/coupons";
 import { listGogetfitPlans } from "../../../api/gogetfitPlans";
+import { PAGE_SIZE, fetchAllPages } from "../../../constants/pagination";
 import type { CoachRecord } from "../../../types/coach";
 import type { Coupon } from "../../../types/coupons";
 import type { GogetfitPlanRow } from "../../../types/gogetfitPlans";
@@ -23,16 +24,17 @@ export function useReferenceData() {
     let cancelled = false;
     setLoading(true);
     setError(false);
+    // Every option, walked 25 a page: the server never serves more than 25 at once.
     Promise.all([
-      listGogetfitPlans({ status: "active", pageSize: 100, sortKey: "name", sortDir: "asc" }),
-      listCoaches({ status: "active", pageSize: 100 }),
-      listCoupons({ status: "active", pageSize: 100 }),
+      fetchAllPages((page) => listGogetfitPlans({ status: "active", page, pageSize: PAGE_SIZE, sortKey: "name", sortDir: "asc" })),
+      fetchAllPages((page) => listCoaches({ status: "active", page, pageSize: PAGE_SIZE })),
+      fetchAllPages((page) => listCoupons({ status: "active", page, pageSize: PAGE_SIZE })),
     ])
       .then(([p, c, cp]) => {
         if (cancelled) return;
-        setPlans(p.rows);
-        setCoaches(c.rows);
-        setCoupons(cp.rows);
+        setPlans(p);
+        setCoaches(c);
+        setCoupons(cp);
       })
       .catch(() => {
         if (!cancelled) setError(true);

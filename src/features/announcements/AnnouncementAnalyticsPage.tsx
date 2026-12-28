@@ -11,7 +11,7 @@ import type { AnnouncementAnalytics } from "../../api/announcements";
 import type { Announcement } from "../../types/announcements";
 import { KpiCard, KpiRow, Panel, TrendChart } from "../shareAnalytics/components";
 import { getAnnouncement, getAnnouncementAnalytics, NotFoundError } from "./dataSource";
-import { effectiveStatus, formatRange, zoneAbbr } from "./logic";
+import { effectiveStatus, formatRange, isLocalTime, scheduleText, zoneAbbr } from "./logic";
 import { TYPE_LABEL } from "./options";
 import { AnnouncementStatusBadge } from "./shared";
 import styles from "./Announcements.module.css";
@@ -86,7 +86,11 @@ export function AnnouncementAnalyticsPage() {
       <PageHeader
         title={`Analytics - ${announcement.name}`}
         breadcrumb={[{ label: "Content" }, { label: "App Announcements", path: LIST }, { label: "Analytics" }]}
-        description={`${TYPE_LABEL[announcement.type]} · ${formatRange(announcement.startsAt, announcement.endsAt, announcement.timezone)}${announcement.startsAt ? ` ${zoneAbbr(announcement.timezone)}` : ""}`}
+        description={`${TYPE_LABEL[announcement.type]} · ${
+          isLocalTime(announcement)
+            ? scheduleText(announcement)
+            : `${formatRange(announcement.startsAt, announcement.endsAt, announcement.timezone)}${announcement.startsAt ? ` ${zoneAbbr(announcement.timezone)}` : ""}`
+        }`}
         actions={
           <div className={styles.headerActions}>
             <AnnouncementStatusBadge status={announcement.status ?? effectiveStatus(announcement)} />
@@ -123,7 +127,7 @@ export function AnnouncementAnalyticsPage() {
       <div className={styles.analyticsGrid}>
         <Panel title="Daily activity" subtitle="Impressions and button taps per day">
           <TrendChart
-            data={data.daily.map((d) => ({ label: d.day.slice(5), impressions: d.impressions, clicks: d.clicks }))}
+            data={data.daily.map((d) => ({ label: `${d.day.slice(8, 10)}/${d.day.slice(5, 7)}`, impressions: d.impressions, clicks: d.clicks }))}
             series={[
               { key: "impressions", label: "Impressions", color: CHART_SERIES[0], area: true },
               { key: "clicks", label: "Button taps", color: CHART_SERIES[1] },

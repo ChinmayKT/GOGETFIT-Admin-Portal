@@ -17,7 +17,7 @@ import {
   rangeLength,
   sharedOnly,
   splitByBucket,
-  uniqueSharers,
+  total,
   type Granularity,
   KPI_INFO,
 } from "../analytics";
@@ -55,14 +55,14 @@ export function TrendsTab({ ctx }: { ctx: ShareCtx }) {
   const m = useMemo(() => {
     const cur = funnel(ctx.events);
     const prev = funnel(ctx.prevEvents);
-    const sharers = uniqueSharers(ctx.events);
-    const prevSharers = uniqueSharers(ctx.prevEvents);
+    const sharers = ctx.stats.sharers;
+    const prevSharers = ctx.prevStats.sharers;
 
     const list = buckets(ctx.range, granularity);
     const prevList = buckets(ctx.prevRange, granularity);
     const curSplit = splitByBucket(sharedOnly(ctx.events), list);
     const prevSplit = splitByBucket(sharedOnly(ctx.prevEvents), prevList);
-    const overall = list.map((b, i) => ({ label: b.label, current: curSplit[i].length, previous: prevSplit[i]?.length ?? 0 }));
+    const overall = list.map((b, i) => ({ label: b.label, current: total(curSplit[i]), previous: prevSplit[i] ? total(prevSplit[i]) : 0 }));
 
     const ranking = rankedTypes(ctx.events);
     const byType = sharesByTypeSeries(ctx.events, list, ranking);
@@ -84,7 +84,7 @@ export function TrendsTab({ ctx }: { ctx: ShareCtx }) {
     const mid = ctx.range.from + Math.floor(rangeLength(ctx.range) / 2);
     const halves = sharedOnly(ctx.events).reduce<Record<string, [number, number]>>((acc, e) => {
       acc[e.contentType] ??= [0, 0];
-      acc[e.contentType][e.day < mid ? 0 : 1]++;
+      acc[e.contentType][e.day < mid ? 0 : 1] += e.n;
       return acc;
     }, {});
     const rising = Object.entries(halves)
@@ -93,7 +93,7 @@ export function TrendsTab({ ctx }: { ctx: ShareCtx }) {
       .sort((a, b) => b.rise - a.rise)[0];
 
     const platformTotals = countBy(sharedOnly(ctx.events), (e) => e.platform);
-    return { cur, prev, sharers, prevSharers, overall, byType, platform, monthly, growth, rising, platformTotals, prevTotal: prevSplit.reduce((s, b) => s + b.length, 0) };
+    return { cur, prev, sharers, prevSharers, overall, byType, platform, monthly, growth, rising, platformTotals, prevTotal: prevSplit.reduce((s, b) => s + total(b), 0) };
   }, [ctx, granularity]);
 
   const { cur, prev } = m;

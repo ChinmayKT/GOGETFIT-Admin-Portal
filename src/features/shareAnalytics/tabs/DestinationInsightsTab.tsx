@@ -11,6 +11,7 @@ import {
   groupBy,
   destinationEvents,
   splitByBucket,
+  total as sum,
   KPI_INFO,
 } from "../analytics";
 import { ColumnChart, DonutWithLegend, EmptyPanel, InsightList, KpiCard, KpiRow, Panel, TrendChart } from "../components";
@@ -35,12 +36,12 @@ export function DestinationInsightsTab({ ctx }: { ctx: ShareCtx }) {
     const matrix = CONTENT_TYPES.filter((t) => byType.has(t.key)).map((t) => {
       const list = byType.get(t.key)!;
       const c = countBy(list, (e) => e.destination);
-      return { type: t.key, label: t.label, total: list.length, counts: Object.fromEntries(DESTINATIONS.map((d) => [d.key, c.get(d.key) ?? 0])) as Record<ShareDestination, number> };
+      return { type: t.key, label: t.label, total: sum(list), counts: Object.fromEntries(DESTINATIONS.map((d) => [d.key, c.get(d.key) ?? 0])) as Record<ShareDestination, number> };
     });
-    return { shared, prevShared, by, prevBy, trend, matrix };
+    return { shared: sum(shared), prevShared: sum(prevShared), by, prevBy, trend, matrix };
   }, [ctx]);
 
-  const total = m.shared.length;
+  const total = m.shared;
   const share = (d: ShareDestination) => (total ? ((m.by.get(d) ?? 0) / total) * 100 : 0);
   const ranked = DESTINATIONS.map((d) => ({ ...d, n: m.by.get(d.key) ?? 0 })).sort((a, b) => b.n - a.n);
   const topFor = (d: ShareDestination) => [...m.matrix].sort((a, b) => b.counts[d] - a.counts[d])[0];
@@ -74,7 +75,7 @@ export function DestinationInsightsTab({ ctx }: { ctx: ShareCtx }) {
       </div>
 
       <KpiRow>
-        <KpiCard icon={<Share2 size={20} />} label="Destination Selections" value={fmtNumber(total)} info={KPI_INFO.destinations} delta={changePct(total, m.prevShared.length)} foot={ctx.comparison} />
+        <KpiCard icon={<Share2 size={20} />} label="Destination Selections" value={fmtNumber(total)} info={KPI_INFO.destinations} delta={changePct(total, m.prevShared)} foot={ctx.comparison} />
         {DESTINATIONS.map((d) => (
           <KpiCard
             key={d.key}

@@ -1,14 +1,15 @@
 /**
- * Share Analytics aggregation: pure functions over share events.
+ * Share Analytics helpers: pure functions over the server's cube cells (tap
+ * counts per day and attribute combination) and its distinct-member figures.
  *
- * The screens never hold their own numbers: every KPI, chart, table and
- * insight is computed here from the same filtered events, so the figures on
- * one tab always agree with the others. The events are the loaded dataset
- * (./dataset.ts).
+ * Every KPI and chart sums the same cells, so the figures on one tab always
+ * agree with the others. Rankings and distinct counts come from the server.
  */
-import { SHARE_CONTENT_BY_ID, SHARE_EVENTS, SHARE_LAST_DAY, SHARE_USER_BY_ID, dateToDay, dayToDate } from "./dataset";
+import { formatCalendarDay } from "../../utils/format";
+import { SHARE_EVENTS, SHARE_LAST_DAY, dateToDay, dayToDate } from "./dataset";
 import type {
   DayRange,
+  ShareCurrentFigures,
   ShareContentType,
   ShareDatePreset,
   ShareDestination,
@@ -17,6 +18,7 @@ import type {
   ShareFunnel,
   SharePlatform,
   ShareUserType,
+  ShareActivityKey,
 } from "../../types/shareAnalytics";
 
 // ---------------------------------------------------------------------------
@@ -133,14 +135,15 @@ export const monthLabel = (month: string) => `${MONTHS[Number(month.slice(5, 7))
 export function rangeLabel(range: DayRange): string {
   const a = dayToDate(range.from);
   const b = dayToDate(range.to);
-  return a === b ? `${shortDate(a)} ${a.slice(0, 4)}` : `${shortDate(a)} – ${shortDate(b)} ${b.slice(0, 4)}`;
+  // Full DD/MM/YYYY dates (the portal's date format); chart ticks keep shortDate.
+  return a === b ? formatCalendarDay(a) : `${formatCalendarDay(a)} – ${formatCalendarDay(b)}`;
 }
 
 // ---------------------------------------------------------------------------
 // Filtering
 // ---------------------------------------------------------------------------
 
-/** First event index on or after [day] (events are sorted by day). */
+/** First cell index on or after [day] (cells are sorted by day). */
 function lowerBound(events: ShareEvent[], day: number): number {
   let lo = 0;
   let hi = events.length;
@@ -175,19 +178,24 @@ export const isAppSelected = (e: ShareEvent) => e.outcome === "shared" && e.dest
  * Copies stay in opened (the sheet did open) but are neither selected nor cancelled.
  */
 export function funnel(events: ShareEvent[]): ShareFunnel {
+  let clicks = 0;
   let opened = 0;
   let cancelled = 0;
   let shared = 0;
   let copied = 0;
   for (const e of events) {
+    clicks += e.n;
     if (e.outcome === "notOpened") continue;
-    opened++;
-    if (e.outcome === "cancelled") cancelled++;
-    else if (isAppSelected(e)) shared++;
-    else copied++;
+    opened += e.n;
+    if (e.outcome === "cancelled") cancelled += e.n;
+    else if (isAppSelected(e)) shared += e.n;
+    else copied += e.n;
   }
-  return { clicks: events.length, opened, cancelled, shared, copied, completionRate: pct(shared, opened), cancellationRate: pct(cancelled, opened) };
+  return { clicks, opened, cancelled, shared, copied, completionRate: pct(shared, opened), cancellationRate: pct(cancelled, opened) };
 }
+
+/** Taps in [events] (each cell counts n). */
+export const total = (events: ShareEvent[]) => events.reduce((s, e) => s + e.n, 0);
 
 export interface Delta {
   /** Percent change, or percentage points when [points]. null = no previous figure. */
@@ -198,17 +206,11 @@ export interface Delta {
 export const changePct = (current: number, previous: number): Delta => ({ value: previous > 0 ? ((current - previous) / previous) * 100 : null });
 export const changePoints = (current: number, previous: number, hadPrevious: boolean): Delta => ({ value: hadPrevious ? current - previous : null, points: true });
 
-export function uniqueSharers(events: ShareEvent[]): number {
-  const ids = new Set<string>();
-  for (const e of events) if (isAppSelected(e)) ids.add(e.userId);
-  return ids.size;
-}
-
 export function countBy<K extends string>(events: ShareEvent[], key: (e: ShareEvent) => K | null): Map<K, number> {
   const out = new Map<K, number>();
   for (const e of events) {
     const k = key(e);
-    if (k !== null) out.set(k, (out.get(k) ?? 0) + 1);
+    if (k !== null) out.set(k, (out.get(k) ?? 0) + e.n);
   }
   return out;
 }
@@ -289,59 +291,8 @@ export function splitByBucket<T extends { day: number }>(events: T[], list: Buck
 }
 
 // ---------------------------------------------------------------------------
-// Rows for tables and rankings
+// Content type summary
 // ---------------------------------------------------------------------------
-
-export interface ContentRow extends ShareFunnel {
-  id: string;
-  title: string;
-  type: ShareContentType;
-  typeLabel: string;
-  uniqueSharers: number;
-}
-
-export function contentRows(events: ShareEvent[]): ContentRow[] {
-  return [...groupBy(events, (e) => e.contentId)].map(([id, list]) => {
-    const content = SHARE_CONTENT_BY_ID.get(id);
-    const type = content?.type ?? list[0].contentType;
-    return {
-      id,
-      title: content?.title || id,
-      type,
-      typeLabel: CONTENT_TYPE_LABEL[type],
-      uniqueSharers: uniqueSharers(list),
-      ...funnel(list),
-    };
-  });
-}
-
-export interface UserRow extends ShareFunnel {
-  id: string;
-  name: string;
-  type: ShareUserType;
-  typeLabel: string;
-  topContentType: ShareContentType | null;
-  lastSharedAt: string | null;
-}
-
-export function userRows(events: ShareEvent[]): UserRow[] {
-  return [...groupBy(events, (e) => e.userId)].map(([id, list]) => {
-    const user = SHARE_USER_BY_ID.get(id);
-    const shared = sharedOnly(list);
-    const byType = countBy(shared, (e) => e.contentType);
-    const top = [...byType].sort((a, b) => b[1] - a[1])[0];
-    const type = user?.type ?? list[0].userType;
-    return {
-      id,
-      name: user?.name ?? id,
-      type,
-      typeLabel: USER_TYPE_SHORT[type],
-      topContentType: top ? top[0] : null,
-      lastSharedAt: shared.length ? shared[shared.length - 1].at : null,
-      ...funnel(list),
-    };
-  });
-}
 
 export interface TypeRow extends ShareFunnel {
   type: ShareContentType;
@@ -350,43 +301,16 @@ export interface TypeRow extends ShareFunnel {
   uniqueSharers: number;
 }
 
-/** One row per content type with share taps, in the standard type order. */
-export function typeRows(events: ShareEvent[]): TypeRow[] {
+/** One row per content type with share taps, in the standard type order; distinct counts from the server. */
+export function typeRows(events: ShareEvent[], figures?: Pick<ShareCurrentFigures, "contentByType" | "typeStats">): TypeRow[] {
   const groups = groupBy(events, (e) => e.contentType);
-  return CONTENT_TYPES.filter((t) => groups.has(t.key)).map((t) => {
-    const list = groups.get(t.key)!;
-    return {
-      type: t.key,
-      label: t.label,
-      contentCount: new Set(sharedOnly(list).map((e) => e.contentId)).size,
-      uniqueSharers: uniqueSharers(list),
-      ...funnel(list),
-    };
-  });
-}
-
-// ---------------------------------------------------------------------------
-// First-time vs repeat sharers
-// ---------------------------------------------------------------------------
-
-let firstShareDayCache: { events: ShareEvent[]; days: Map<string, number> } | null = null;
-
-/** The day each member first shared anything, across the whole history. */
-export function firstShareDay(): Map<string, number> {
-  if (firstShareDayCache?.events === SHARE_EVENTS) return firstShareDayCache.days;
-  const days = new Map<string, number>();
-  for (const e of SHARE_EVENTS) if (isAppSelected(e) && !days.has(e.userId)) days.set(e.userId, e.day);
-  firstShareDayCache = { events: SHARE_EVENTS, days };
-  return days;
-}
-
-/** Sharers in [events] split by whether their first-ever share falls inside [range]. */
-export function sharerSegments(events: ShareEvent[], range: DayRange): { repeat: number; firstTime: number } {
-  const first = firstShareDay();
-  const ids = new Set(sharedOnly(events).map((e) => e.userId));
-  let firstTime = 0;
-  for (const id of ids) if ((first.get(id) ?? range.from) >= range.from) firstTime++;
-  return { repeat: ids.size - firstTime, firstTime };
+  return CONTENT_TYPES.filter((t) => groups.has(t.key)).map((t) => ({
+    type: t.key,
+    label: t.label,
+    contentCount: figures?.contentByType[t.key] ?? 0,
+    uniqueSharers: figures?.typeStats.find((s) => s.type === t.key)?.sharers ?? 0,
+    ...funnel(groups.get(t.key)!),
+  }));
 }
 
 export const ACTIVITY_BUCKETS = [
@@ -394,11 +318,7 @@ export const ACTIVITY_BUCKETS = [
   { key: "moderate", label: "Moderately active (3–9 app selections)", min: 3, max: 9 },
   { key: "low", label: "Low activity (1–2 app selections)", min: 1, max: 2 },
 ] as const;
-export type ActivityKey = (typeof ACTIVITY_BUCKETS)[number]["key"];
-
-export function activityOf(shares: number): ActivityKey | null {
-  return ACTIVITY_BUCKETS.find((b) => shares >= b.min && shares <= b.max)?.key ?? null;
-}
+export type ActivityKey = ShareActivityKey;
 
 /** Definitions shown in the KPI tooltips. */
 export const KPI_INFO = {
@@ -412,11 +332,6 @@ export const KPI_INFO = {
   cancellation: "Share cancelled ÷ share sheet opened.",
   copied: "Content copied to the clipboard from the share sheet (reported on iOS only). Not counted as App Selected or Cancelled.",
 };
-
-/** Rank of each row by app selections (ties broken by clicks), independent of the table's sort. */
-export function rankByShares<T extends { id: string; shared: number; clicks: number }>(rows: T[]): Map<string, number> {
-  return new Map([...rows].sort((a, b) => b.shared - a.shared || b.clicks - a.clicks).map((r, i) => [r.id, i + 1]));
-}
 
 // ---------------------------------------------------------------------------
 // Formatting

@@ -3,8 +3,8 @@
  *
  * Nothing here comes from the backend or the app. The Share Analytics page
  * reads GET /admin/share-analytics; the share part of this file is now only
- * a test fixture (MOCK_SHARE_DATASET), and the ambassador roster below still
- * feeds its own screens.
+ * a test fixture (fed to ./fakeServer.ts), and the ambassador roster below
+ * still feeds its own screens.
  *
  * Every number is derived from one list of share events, generated with a
  * fixed seed: the same figures on every render and every reload, and every
@@ -15,12 +15,11 @@
  * date filters treat SHARE_MOCK_TODAY as "today".
  */
 import type {
-  ShareAnalyticsDataset,
   ShareContent,
   ShareContentType,
   ShareDestination,
-  ShareEvent,
   ShareOutcome,
+  ShareTap,
   SharePlatform,
   ShareUser,
   ShareUserType,
@@ -327,8 +326,8 @@ const CONTENT_CUMULATIVE: Partial<Record<ShareContentType, { items: ShareContent
 /** Evening-heavy hours (IST). */
 const HOUR_CUMULATIVE = cumulate([1, 1, 1, 1, 1, 2, 4, 7, 8, 7, 6, 6, 7, 7, 6, 6, 7, 8, 10, 12, 13, 12, 8, 4]);
 
-function buildEvents(): ShareEvent[] {
-  const events: ShareEvent[] = [];
+function buildEvents(): ShareTap[] {
+  const events: ShareTap[] = [];
   let seq = 0;
   for (let day = 0; day <= SHARE_MOCK_LAST_DAY; day++) {
     const progress = day / SHARE_MOCK_LAST_DAY;
@@ -382,13 +381,4 @@ function buildEvents(): ShareEvent[] {
 }
 
 /** Every share tap in the mock calendar, oldest first. */
-export const MOCK_SHARE_EVENTS: ShareEvent[] = buildEvents();
-
-/** The mock events as GET /admin/share-analytics returns them: test fixture. */
-export const MOCK_SHARE_DATASET: ShareAnalyticsDataset = {
-  updatedAt: SHARE_MOCK_UPDATED_AT,
-  today: SHARE_MOCK_TODAY,
-  events: MOCK_SHARE_EVENTS.map(({ day, ...e }) => ({ ...e, date: dayToDate(day) })),
-  users: MOCK_SHARE_USERS,
-  contents: MOCK_SHARE_CONTENT,
-};
+export const MOCK_SHARE_EVENTS: ShareTap[] = buildEvents();
