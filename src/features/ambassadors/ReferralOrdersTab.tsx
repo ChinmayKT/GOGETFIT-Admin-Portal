@@ -18,6 +18,7 @@ import { ReferralDetailDrawer } from "./ReferralDetailDrawer";
 import { REFERRAL_TONE, paymentTone } from "./tones";
 import styles from "./Ambassadors.module.css";
 import { PAGE_SIZE } from "../../constants/pagination";
+import { formatPhone } from "../../utils/phone";
 
 const pageSize = PAGE_SIZE;
 
@@ -75,7 +76,7 @@ export function ReferralOrdersTab({ ambassador }: { ambassador: Ambassador }) {
     downloadCsv(
       `referrals-${ambassador.couponCode}.csv`,
       ["Customer", "User ID", "Email", "Mobile", "Coupon", "Plan", "Plan ID", "Order ID", "Original", "Discount", "Paid", "Payment ID", "Payment Status", "Referral Status", `Purchased (DD/MM/YYYY, ${ADMIN_TIMEZONE_LABEL})`],
-      all.map((o) => [o.customerName, o.customerUserId, o.email, o.mobile, o.couponCode, o.planName, o.planId, o.orderId, o.originalAmount, o.discountAmount, o.paidAmount, o.paymentId, o.paymentStatus, o.referralStatus, formatDate(o.purchasedAt)]),
+      all.map((o) => [o.customerName, o.customerUserId, o.email, formatPhone(o.mobile), o.couponCode, o.planName, o.planId, o.orderId, o.originalAmount, o.discountAmount, o.paidAmount, o.paymentId, o.paymentStatus, o.referralStatus, formatDate(o.purchasedAt)]),
     );
     show(`Exported ${all.length} referrals`, "success");
   };
@@ -84,7 +85,7 @@ export function ReferralOrdersTab({ ambassador }: { ambassador: Ambassador }) {
     { key: "customerName", header: "Customer", render: (o) => <span className={styles.nowrap}>{o.customerName}</span> },
     { key: "customerUserId", header: "User ID" , render: (o) => <span className={styles.nowrap}>{o.customerUserId}</span> },
     { key: "email", header: "Email" , render: (o) => <span className={styles.nowrap}>{o.email}</span> },
-    { key: "mobile", header: "Mobile", render: (o) => <span className={styles.nowrap}>{o.mobile}</span> },
+    { key: "mobile", header: "Mobile", render: (o) => <span className={styles.nowrap}>{formatPhone(o.mobile)}</span> },
     { key: "couponCode", header: "Coupon", render: (o) => <span className={styles.code}>{o.couponCode}</span> },
     { key: "planName", header: "Plan", render: (o) => <span className={styles.nowrap}>{o.planName}</span> },
     { key: "planId", header: "Plan ID" , render: (o) => <span className={styles.nowrap}>{o.planId}</span> },

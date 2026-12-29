@@ -22,7 +22,7 @@ import {
   type CoachProfileStatus,
   type CoachRecord,
 } from "../../types/coach";
-import { formatPhone } from "./CoachUserCard";
+import { formatNormalizedPhone } from "../../utils/phone";
 
 
 const STATUS_TONE: Record<CoachProfileStatus, StatusTone> = { active: "success", inactive: "neutral" };
@@ -57,7 +57,7 @@ export function CoachListPage() {
           <Avatar name={c.user?.name ?? c.user?.phone ?? "?"} src={resolveMediaUrl(c.profile.profilePicture?.url) ?? undefined} size="sm" />
           <div>
             <div style={{ fontWeight: 600 }}>{c.user?.name ?? "—"}</div>
-            <div className="text-caption">{formatPhone(c.user?.phone ?? null)}</div>
+            <div className="text-caption">{formatNormalizedPhone(c.user?.phone)}</div>
             {c.user?.accountDeleted && <StatusBadge label="Account deleted" tone="neutral" />}
           </div>
         </div>

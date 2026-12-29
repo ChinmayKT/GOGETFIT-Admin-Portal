@@ -284,7 +284,7 @@ describe("Ambassador details", () => {
     expect(screen.getByText("₹6,500")).toBeTruthy();
     expect(await screen.findByText("Rahul Verma")).toBeTruthy();
     const row = rowOf("Rahul Verma");
-    for (const text of ["rahul@example.com", "+919000000002", "12 WEEKS GOGETFIT PLAN", "pay_rahul_1", "Success", "Successful"]) {
+    for (const text of ["rahul@example.com", "+91 9000 000 002", "12 WEEKS GOGETFIT PLAN", "pay_rahul_1", "Success", "Successful"]) {
       expect(within(row).getByText(text)).toBeTruthy();
     }
   });

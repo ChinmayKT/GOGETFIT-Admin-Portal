@@ -6,13 +6,7 @@ import { resolveMediaUrl } from "../../api/media";
 import type { AdminUser, Role } from "../../types/admin";
 import type { CoachUserSummary } from "../../types/coach";
 import styles from "../users/UserDetailPage.module.css";
-
-/** "919876543210" -> "+91 98765 43210"; anything else is shown as stored. */
-export function formatPhone(phone: string | null): string {
-  if (!phone) return "—";
-  const match = /^91(\d{5})(\d{5})$/.exec(phone);
-  return match ? `+91 ${match[1]} ${match[2]}` : `+${phone}`;
-}
+import { formatNormalizedPhone } from "../../utils/phone";
 
 /** The phone-search result carries the full admin user; the card needs the summary. */
 export function toCoachUserSummary(user: AdminUser): CoachUserSummary {
@@ -47,7 +41,7 @@ export function CoachUserCard({
 }) {
   const rows: [string, ReactNode][] = [
     ["Name", user.name],
-    ["Phone", formatPhone(user.phone)],
+    ["Phone", formatNormalizedPhone(user.phone)],
     ["Email", user.email],
     ["Gender", user.gender ? capitalize(user.gender) : null],
     ["City", user.city],

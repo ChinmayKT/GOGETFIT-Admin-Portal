@@ -13,6 +13,7 @@ import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { formatDate } from "../../utils/format";
 import { PAGE_SIZE, fetchAllPages } from "../../constants/pagination";
+import { formatNormalizedPhone } from "../../utils/phone";
 
 const pageSize = PAGE_SIZE;
 
@@ -93,7 +94,7 @@ export function InCartPage() {
       render: (c) => (
         <div>
           <div style={{ fontWeight: 600 }}>{dash(c.user?.name)}</div>
-          <div className="text-caption">{dash(c.user?.phone)}</div>
+          <div className="text-caption">{formatNormalizedPhone(c.user?.phone)}</div>
         </div>
       ),
     },

@@ -216,7 +216,7 @@ describe("Add Client (real API)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Select Ananya Rao" }));
     const card = screen.getByLabelText("Selected user");
     expect(within(card).getByText("Ananya Rao")).toBeTruthy();
-    expect(within(card).getByText(/\+91 98765 12345 · ananya@gmail.com/)).toBeTruthy();
+    expect(within(card).getByText(/\+91 9876 512 345 · ananya@gmail.com/)).toBeTruthy();
     expect(cont()).toHaveProperty("disabled", false);
 
     fireEvent.click(screen.getByRole("button", { name: "Change User" }));

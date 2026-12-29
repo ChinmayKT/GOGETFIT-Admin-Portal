@@ -21,6 +21,7 @@ import { usePagedQuery } from "../../hooks/usePagedQuery";
 import { formatPlanDay } from "../../utils/format";
 import { STATUS_TONE, dash, money } from "./clientFormat";
 import { PAGE_SIZE } from "../../constants/pagination";
+import { formatNormalizedPhone } from "../../utils/phone";
 
 const pageSize = PAGE_SIZE;
 
@@ -57,7 +58,7 @@ export function ClientListPage() {
             <Avatar name={c.client.name ?? c.client.phone ?? "?"} src={resolveMediaUrl(c.client.profilePicture) ?? undefined} size="sm" />
             <div>
               <div style={{ fontWeight: 600 }}>{dash(c.client.name)}</div>
-              <div className="text-caption">{dash(c.client.phone)}</div>
+              <div className="text-caption">{formatNormalizedPhone(c.client.phone)}</div>
               {c.client.accountDeleted && <StatusBadge label="Account deleted" tone="neutral" />}
             </div>
           </div>

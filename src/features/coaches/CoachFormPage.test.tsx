@@ -146,7 +146,7 @@ describe("CoachFormPage — Add Coach", () => {
     expect(await screen.findByText("User Found")).toBeTruthy();
     expect(captured[0].url).toContain("/admin/users/search?phone=%2B91+98765+43210");
     expect(screen.getByText("asha@example.com")).toBeTruthy();
-    expect(screen.getByText("+91 98765 43210")).toBeTruthy();
+    expect(screen.getByText("+91 9876 543 210")).toBeTruthy();
     expect(screen.getByText("Bengaluru")).toBeTruthy();
   });
 

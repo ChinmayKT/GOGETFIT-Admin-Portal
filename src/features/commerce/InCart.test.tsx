@@ -73,7 +73,7 @@ describe("In cart", () => {
     renderPage();
 
     expect(await screen.findByText("Rohit Sharma")).toBeTruthy();
-    expect(screen.getByText("919000000001")).toBeTruthy();
+    expect(screen.getByText("+91 9000 000 001")).toBeTruthy();
     expect(screen.getByText("rohit@example.com")).toBeTruthy();
     expect(screen.getByText("Coach Prajwal")).toBeTruthy();
     expect(screen.getByText("12 WEEKS GOGETFIT PLAN")).toBeTruthy();

@@ -34,6 +34,7 @@ import {
 } from "../../types/callRequest";
 import styles from "./CallRequestsPage.module.css";
 import { PAGE_SIZE, fetchAllPages } from "../../constants/pagination";
+import { formatPhone } from "../../utils/phone";
 
 /**
  * Calls Requested - members who asked GOGETFIT to call them about their cart.
@@ -208,7 +209,7 @@ export function CallRequestsPage() {
 
   const columns: Column<CallRequest>[] = [
     { key: "name", header: "Name", render: (r) => <span style={{ fontWeight: 600 }}>{r.customerName || "—"}</span> },
-    { key: "phone", header: "Phone Number", render: (r) => r.phoneNumber || "—" },
+    { key: "phone", header: "Phone Number", render: (r) => <span style={{ whiteSpace: "nowrap" }}>{formatPhone(r.phoneNumber)}</span> },
     { key: "products", header: "Product in Cart", render: (r) => <ProductsCell request={r} /> },
     {
       key: "preferredTime",
@@ -243,7 +244,7 @@ export function CallRequestsPage() {
       header: "Actions",
       render: (r) =>
         r.phoneNumber ? (
-          <a className={styles.callLink} href={telHref(r.phoneNumber)} aria-label={`Call ${r.customerName}`} title={`Call ${r.phoneNumber}`}>
+          <a className={styles.callLink} href={telHref(r.phoneNumber)} aria-label={`Call ${r.customerName}`} title={`Call ${formatPhone(r.phoneNumber)}`}>
             <Phone size={15} />
           </a>
         ) : (

@@ -4,6 +4,7 @@ import { formatCurrencyINR, formatDateTime } from "../../utils/format";
 import type { Ambassador, ReferralOrder } from "../../types/ambassador";
 import { REFERRAL_TONE, paymentTone } from "./tones";
 import styles from "./Ambassadors.module.css";
+import { formatPhone } from "../../utils/phone";
 
 interface Props {
   referral: ReferralOrder | null;
@@ -41,7 +42,7 @@ export function ReferralDetailDrawer({ referral: r, ambassador, onClose }: Props
             <Field label="Name" value={r.customerName} />
             <Field label="User ID" value={r.customerUserId} />
             <Field label="Email" value={r.email} />
-            <Field label="Mobile" value={r.mobile} />
+            <Field label="Mobile" value={formatPhone(r.mobile)} />
           </Section>
           <Section title="Coupon">
             <Field label="Coupon code" value={<span className={styles.code}>{r.couponCode}</span>} />

@@ -20,7 +20,6 @@ import {
   REFERENCE_REQUIRED,
   coachOffersPlan,
   durationLabel,
-  formatPhone,
   inr,
   methodLabel,
   parseAmount,
@@ -31,6 +30,7 @@ import {
 } from "./draft";
 import styles from "./AddClientPage.module.css";
 import { PAGE_SIZE } from "../../../constants/pagination";
+import { formatNormalizedPhone } from "../../../utils/phone";
 
 export interface StepProps {
   draft: Draft;
@@ -173,7 +173,7 @@ function UserText({ user, strong = false }: { user: AdminUser; strong?: boolean 
     <div className={styles.userText}>
       <span className={strong ? styles.userNameStrong : styles.userName}>{userName(user)}</span>
       <span className="text-caption">
-        {formatPhone(user.phone.normalized)}
+        {formatNormalizedPhone(user.phone.normalized)}
         {user.profile.email ? ` · ${user.profile.email}` : ""}
       </span>
     </div>

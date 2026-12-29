@@ -12,7 +12,6 @@ import { cn } from "../../../utils/cn";
 import {
   STEPS,
   emptyDraft,
-  formatPhone,
   inr,
   isStepValid,
   methodLabel,
@@ -29,6 +28,7 @@ import { Stepper } from "./Stepper";
 import { useReferenceData } from "./useReferenceData";
 import styles from "./AddClientPage.module.css";
 import typeStyles from "./MultiMemberEnrollment.module.css";
+import { formatNormalizedPhone } from "../../../utils/phone";
 
 type EnrollmentType = "normal" | "multi";
 
@@ -261,7 +261,7 @@ function EnrollmentSummary({ draft, step }: { draft: Draft; step: StepIndex }) {
       <div className={styles.asideBlock}>
         <span className={styles.pairLabel}>Client</span>
         <span className={styles.pairValue}>{user ? userName(user) : "—"}</span>
-        {user && <span className="text-caption">{formatPhone(user.phone.normalized)}</span>}
+        {user && <span className="text-caption">{formatNormalizedPhone(user.phone.normalized)}</span>}
       </div>
       <div className={styles.asideBlock}>
         <span className={styles.pairLabel}>Plan</span>

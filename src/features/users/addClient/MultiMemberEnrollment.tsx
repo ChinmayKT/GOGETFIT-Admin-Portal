@@ -20,7 +20,8 @@ import {
 import { resolveMediaUrl } from "../../../api/media";
 import { cn } from "../../../utils/cn";
 import { formatPlanDay } from "../../../utils/format";
-import { durationLabel, formatPhone } from "./draft";
+import { durationLabel } from "./draft";
+import { formatNormalizedPhone } from "../../../utils/phone";
 import { Pair, StepHeading } from "./AddClientSteps";
 import { Stepper } from "./Stepper";
 import shared from "./AddClientPage.module.css";
@@ -217,7 +218,7 @@ function Person({ person, detail }: { person: GroupPerson; detail?: ReactNode })
       <Avatar name={personName(person)} src={resolveMediaUrl(person.profilePicture) ?? undefined} size="md" />
       <span className={shared.userText}>
         <span className={shared.userName}>{personName(person)}</span>
-        <span className="text-caption">{formatPhone(person.phone)}</span>
+        <span className="text-caption">{formatNormalizedPhone(person.phone)}</span>
         {detail && <span className="text-caption">{detail}</span>}
       </span>
     </>
@@ -356,7 +357,7 @@ function MembersStep({ purchase, selected, onChange }: { purchase: GroupPurchase
           <UserX size={20} aria-hidden="true" />
           <div className={shared.userText}>
             <span className={shared.userName}>User Not Registered</span>
-            <span className="text-caption">{formatPhone(state.data.unregisteredPhone)}</span>
+            <span className="text-caption">{formatNormalizedPhone(state.data.unregisteredPhone)}</span>
             <span>{NOT_REGISTERED}</span>
           </div>
         </div>

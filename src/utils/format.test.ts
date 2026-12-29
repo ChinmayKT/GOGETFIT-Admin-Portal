@@ -123,9 +123,9 @@ describe("output never depends on the browser's timezone", () => {
 });
 
 describe("formatUserPhone", () => {
-  it("prefers the stored international format, else + and the digits", () => {
-    expect(formatUserPhone({ normalized: "447400123456", formatted: "+44 7400 123456" })).toBe("+44 7400 123456");
-    expect(formatUserPhone({ normalized: "919000000001" })).toBe("+919000000001");
+  it("is the shared phone format, re-exported (see phone.test.ts)", () => {
+    expect(formatUserPhone({ normalized: "447400123456", formatted: "+44 7400 123456" })).toBe("+44 7400 123 456");
+    expect(formatUserPhone({ normalized: "919000000001" })).toBe("+91 9000 000 001");
     expect(formatUserPhone({ normalized: null, formatted: null })).toBe("—");
   });
 });

@@ -27,6 +27,7 @@ import { downloadCsv } from "../../utils/csv";
 import type { Ambassador, AmbassadorSummary } from "../../types/ambassador";
 import styles from "./Ambassadors.module.css";
 import { PAGE_SIZE } from "../../constants/pagination";
+import { formatPhone } from "../../utils/phone";
 
 const pageSize = PAGE_SIZE;
 
@@ -94,7 +95,7 @@ export function AmbassadorListPage() {
     downloadCsv(
       "brand-ambassadors.csv",
       ["Name", "User ID", "Email", "Mobile", "Coupon", "Referrals", "Sales", "Commission", "Status", `Registered (DD/MM/YYYY, ${ADMIN_TIMEZONE_LABEL})`],
-      all.rows.map((a) => [a.name, a.userId, a.email, a.mobile, a.couponCode, a.successfulReferrals, a.salesAmount, a.commissionEarned, a.status, formatDate(a.registeredAt)]),
+      all.rows.map((a) => [a.name, a.userId, a.email, formatPhone(a.mobile), a.couponCode, a.successfulReferrals, a.salesAmount, a.commissionEarned, a.status, formatDate(a.registeredAt)]),
     );
     show(`Exported ${all.rows.length} ambassadors`, "success");
   };
@@ -115,7 +116,7 @@ export function AmbassadorListPage() {
     },
     { key: "userId", header: "User ID" },
     { key: "email", header: "Email" },
-    { key: "mobile", header: "Mobile", render: (a) => <span className={styles.nowrap}>{a.mobile}</span> },
+    { key: "mobile", header: "Mobile", render: (a) => <span className={styles.nowrap}>{formatPhone(a.mobile)}</span> },
     { key: "couponCode", header: "Coupon Code", render: (a) => <span className={styles.code}>{a.couponCode}</span> },
     { key: "successfulReferrals", header: "Referrals", align: "right" },
     { key: "salesAmount", header: "Sales Amount", align: "right", render: (a) => formatCurrencyINR(a.salesAmount) },

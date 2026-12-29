@@ -9,6 +9,7 @@ import { getCoachClients, type CoachClientsSummary, type CoachEnrollmentRow } fr
 import { STATUS_LABELS } from "../../api/enrolledClients";
 import { STATUS_TONE } from "../users/clientFormat";
 import { formatPlanDay } from "../../utils/format";
+import { formatNormalizedPhone } from "../../utils/phone";
 
 type State =
   | { status: "loading" }
@@ -73,7 +74,7 @@ export function CoachClients({ coachId }: { coachId: string }) {
         </div>
       ),
     },
-    { key: "phone", header: "Phone", render: (r) => dash(r.user.phone) },
+    { key: "phone", header: "Phone", render: (r) => formatNormalizedPhone(r.user.phone) },
     {
       key: "legacy",
       header: "Legacy ID",

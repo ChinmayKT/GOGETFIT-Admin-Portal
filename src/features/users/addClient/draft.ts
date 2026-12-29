@@ -161,11 +161,5 @@ export const toPayload = (d: Draft): ManualEnrollmentInput => ({
 
 export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
-/** "918123260930" → "+91 81232 60930"; anything else is shown as stored. */
-export const formatPhone = (normalized: string | null) => {
-  if (!normalized) return "—";
-  const m = /^91(\d{5})(\d{5})$/.exec(normalized);
-  return m ? `+91 ${m[1]} ${m[2]}` : `+${normalized}`;
-};
 
 export const durationLabel = (weeks: number) => `${weeks} week${weeks === 1 ? "" : "s"}`;

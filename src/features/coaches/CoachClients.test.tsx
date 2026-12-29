@@ -162,7 +162,7 @@ describe("Coach details - clients", () => {
     expect(body).toHaveLength(3);
     const first = within(body[0]);
     expect(first.getByText("Asha Rao")).toBeTruthy();
-    expect(first.getByText("919900000001")).toBeTruthy();
+    expect(first.getByText("+91 9900 000 001")).toBeTruthy();
     expect(first.getByText("12 WEEKS GOGETFIT PLAN")).toBeTruthy();
     expect(first.getByText("Active")).toBeTruthy();
     expect(within(body[1]).getByText("Pending")).toBeTruthy();

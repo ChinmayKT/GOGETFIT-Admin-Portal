@@ -16,6 +16,7 @@ import { listAdminUsers } from "../../api/adminUsers";
 import { usePagedQuery } from "../../hooks/usePagedQuery";
 import type { AdminUser, AccountStatus } from "../../types/admin";
 import { PAGE_SIZE } from "../../constants/pagination";
+import { formatUserPhone } from "../../utils/phone";
 
 
 const STATUS_TONES: Record<AccountStatus, StatusTone> = {
@@ -54,7 +55,7 @@ export function AdminUserListPage() {
           <Avatar name={a.profile.name ?? a.profile.email ?? "?"} size="sm" />
           <div>
             <div style={{ fontWeight: 600 }}>{a.profile.name ?? "—"}</div>
-            <div className="text-caption">{a.phone.normalized ?? "—"}</div>
+            <div className="text-caption">{formatUserPhone(a.phone)}</div>
           </div>
         </div>
       ),

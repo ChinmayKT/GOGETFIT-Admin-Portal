@@ -25,6 +25,7 @@ import { ClientWorkoutPlans, useClientWorkoutPlans } from "./ClientWorkoutPlans"
 import { UserFreeDietPlanTab, useUserFreeDietPlan } from "./UserFreeDietPlan";
 import styles from "./ClientDetailPage.module.css";
 import { PAGE_SIZE, fetchAllPages } from "../../constants/pagination";
+import { formatUserPhone } from "../../utils/phone";
 
 /**
  * Client detail - one member and every plan they have bought.
@@ -226,7 +227,7 @@ export function ClientDetailPage() {
         <div className={styles.headerInfo}>
           <h1 className={styles.name}>{displayName}</h1>
           <div className={styles.metaRow}>
-            <span className="text-caption">{dash(user.phone.normalized)}</span>
+            <span className="text-caption">{formatUserPhone(user.phone)}</span>
             <RoleBadges roles={user.roles} />
             {current ? <StatusBadge label="Active plan" tone="success" /> : <StatusBadge label="No active plan" tone="neutral" />}
             <span className="text-caption">Client since {day(firstEnrolled)}</span>
@@ -268,7 +269,7 @@ export function ClientDetailPage() {
         <GlassCard>
           <div className={styles.statGrid}>
             <Stat label="Email" value={dash(user.profile.email)} />
-            <Stat label="Phone" value={dash(user.phone.normalized)} />
+            <Stat label="Phone" value={formatUserPhone(user.phone)} />
             <Stat label="Account" value={user.status ? user.status[0].toUpperCase() + user.status.slice(1) : "—"} />
             <Stat label="Age" value={user.profile.age === null ? "—" : `${user.profile.age} yrs`} />
             <Stat label="Gender" value={dash(user.profile.gender)} />

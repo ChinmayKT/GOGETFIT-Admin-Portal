@@ -14,6 +14,7 @@ import { getOrder, updateOrderStatus } from "../../mock/orders/repository";
 import { formatCurrencyINR } from "../../utils/format";
 import type { Order, OrderStatus } from "../../types/order";
 import styles from "../users/UserDetailPage.module.css";
+import { formatPhone } from "../../utils/phone";
 
 const STATUS_TONE: Record<string, StatusTone> = { Booked: "warning", Sent: "info", Delivered: "success" };
 
@@ -78,7 +79,7 @@ export function OrderDetailPage() {
           <Stat label="User Name" value={order.userName} />
           <Stat label="Order" value={order.orderNumber} />
           <Stat label="Email" value={order.email} />
-          <Stat label="Phone" value={order.phone} />
+          <Stat label="Phone" value={formatPhone(order.phone)} />
           <Stat label="User ID" value={order.userId} />
           <Stat label="Address" value={order.address} />
           <Stat label="Item" value={order.itemName} />

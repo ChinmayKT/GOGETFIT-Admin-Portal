@@ -22,6 +22,7 @@ import { ReferralOrdersTab } from "./ReferralOrdersTab";
 import { CommissionPayoutsTab } from "./CommissionPayoutsTab";
 import { ActivityLogTab } from "./ActivityLogTab";
 import styles from "./Ambassadors.module.css";
+import { formatPhone } from "../../utils/phone";
 
 const TABS = [
   { key: "referrals", label: "Referral Orders" },
@@ -136,7 +137,7 @@ export function AmbassadorDetailPage() {
           </span>
           <div className={styles.metaRow}>
             <span>{a.email}</span>
-            <span>{a.mobile}</span>
+            <span>{formatPhone(a.mobile)}</span>
             <span>
               Coupon <span className={styles.code}>{a.couponCode}</span>
             </span>

@@ -111,7 +111,7 @@ describe("ClientListPage", () => {
     // Loaded from the portal's own origin, not the emulator host.
     expect(img.getAttribute("src")).toBe("/uploads/profile/chethan.png");
     expect(screen.getByText("AR")).toBeTruthy();
-    expect(screen.getByText("919900000000")).toBeTruthy();
+    expect(screen.getByText("+91 9900 000 000")).toBeTruthy();
   });
 
   it("marks a client whose account was deleted, keeping the retained name and phone", async () => {
@@ -119,7 +119,7 @@ describe("ClientListPage", () => {
     stubFetch(() => listResponse([gone, makeRow("a")]));
     renderPage();
     expect(await screen.findByText("Leaving Member")).toBeTruthy();
-    expect(screen.getByText("919800000000")).toBeTruthy();
+    expect(screen.getByText("+91 9800 000 000")).toBeTruthy();
     expect(screen.getAllByText("Account deleted")).toHaveLength(1);
   });
 
