@@ -15,6 +15,7 @@ const BUILT = [
   "/content/talks",
   "/content/share-analytics",
   "/app-analytics",
+  "/account-deletions",
   "/content/announcements",
   "/ambassador-analytics",
   "/content/banners",

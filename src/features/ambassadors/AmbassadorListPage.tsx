@@ -108,6 +108,7 @@ export function AmbassadorListPage() {
           <Avatar name={a.name ?? a.couponCode} size="sm" />
           <span className={styles.whoText}>
             <span className={`${styles.whoName} ${styles.nowrap}`}>{a.name ?? "—"}</span>
+            {a.accountDeleted && <StatusBadge label="Account deleted" tone="neutral" />}
           </span>
         </span>
       ),

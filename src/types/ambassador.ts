@@ -7,6 +7,8 @@ export type PayoutStatus = "Paid" | "Processing" | "Pending";
 export interface Ambassador {
   id: string;
   name: string | null;
+  /** The ambassador deleted their account: the name/phone are the retained record's. */
+  accountDeleted?: boolean;
   userId: string;
   email: string | null;
   mobile: string | null;

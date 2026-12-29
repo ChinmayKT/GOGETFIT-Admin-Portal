@@ -25,6 +25,8 @@ export interface EnrolledClientRow {
     /** The member's own photo URL, or null. */
     profilePicture?: string | null;
     legacyUserId: number | null;
+    /** The member deleted their account: name and phone come from the retained transaction record. */
+    accountDeleted?: boolean;
   } | null;
   /** profilePicture: the coach's own professional photo URL, or null. */
   coach: { id: string; name: string | null; level: string | null; profilePicture?: string | null } | null;

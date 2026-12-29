@@ -63,6 +63,8 @@ export interface CoachUserSummary {
   profilePicture: string | null;
   roles: string[];
   status: string | null;
+  /** The coach deleted their account: the name/phone are the retained record's. */
+  accountDeleted?: boolean;
 }
 
 /** A stored image reference. Only this is kept in MongoDB, never the bytes. */

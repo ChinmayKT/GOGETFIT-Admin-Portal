@@ -58,6 +58,7 @@ export function ClientListPage() {
             <div>
               <div style={{ fontWeight: 600 }}>{dash(c.client.name)}</div>
               <div className="text-caption">{dash(c.client.phone)}</div>
+              {c.client.accountDeleted && <StatusBadge label="Account deleted" tone="neutral" />}
             </div>
           </div>
         ) : (

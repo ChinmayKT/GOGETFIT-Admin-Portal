@@ -114,6 +114,15 @@ describe("ClientListPage", () => {
     expect(screen.getByText("919900000000")).toBeTruthy();
   });
 
+  it("marks a client whose account was deleted, keeping the retained name and phone", async () => {
+    const gone = makeRow("g", { client: { id: "user-g", name: "Leaving Member", phone: "919800000000", email: null, legacyUserId: null, profilePicture: null, accountDeleted: true } });
+    stubFetch(() => listResponse([gone, makeRow("a")]));
+    renderPage();
+    expect(await screen.findByText("Leaving Member")).toBeTruthy();
+    expect(screen.getByText("919800000000")).toBeTruthy();
+    expect(screen.getAllByText("Account deleted")).toHaveLength(1);
+  });
+
   it("sends the Authorization header", async () => {
     let seenAuth: string | null = null;
     vi.stubGlobal(

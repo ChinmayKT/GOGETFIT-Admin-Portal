@@ -57,6 +57,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "App Announcements", path: "/content/announcements", module: "content", built: true },
       { label: "Share Analytics", path: "/content/share-analytics", module: "content", built: true },
       { label: "App Analytics", path: "/app-analytics", module: "analytics", built: true },
+      { label: "Account Deletions", path: "/account-deletions", module: "analytics", built: true },
       { label: "Articles", path: "/content/articles", module: "content" },
       { label: "Banner Management", path: "/content/banners", module: "content", built: true },
       { label: "FAQs", path: "/content/faqs", module: "content", built: true },

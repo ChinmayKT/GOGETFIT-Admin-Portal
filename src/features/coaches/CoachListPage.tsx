@@ -58,6 +58,7 @@ export function CoachListPage() {
           <div>
             <div style={{ fontWeight: 600 }}>{c.user?.name ?? "—"}</div>
             <div className="text-caption">{formatPhone(c.user?.phone ?? null)}</div>
+            {c.user?.accountDeleted && <StatusBadge label="Account deleted" tone="neutral" />}
           </div>
         </div>
       ),

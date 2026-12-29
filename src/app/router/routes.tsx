@@ -32,6 +32,7 @@ import { TalkFormPage } from "../../features/talks/TalkFormPage";
 import { AmbassadorAnalyticsPage } from "../../features/ambassadorAnalytics/AmbassadorAnalyticsPage";
 import { ShareAnalyticsPage } from "../../features/shareAnalytics/ShareAnalyticsPage";
 import { AppAnalyticsPage } from "../../features/appAnalytics/AppAnalyticsPage";
+import { AccountDeletionsPage } from "../../features/accountDeletions/AccountDeletionsPage";
 import { AnnouncementListPage } from "../../features/announcements/AnnouncementListPage";
 import { AnnouncementFormPage } from "../../features/announcements/AnnouncementFormPage";
 import { AnnouncementAnalyticsPage } from "../../features/announcements/AnnouncementAnalyticsPage";
@@ -145,6 +146,7 @@ export const router = createBrowserRouter([
       { path: "content/announcements/:id/analytics", element: <AnnouncementAnalyticsPage /> },
       { path: "content/share-analytics", element: <ShareAnalyticsPage /> },
       { path: "app-analytics", element: <AppAnalyticsPage /> },
+      { path: "account-deletions", element: <AccountDeletionsPage /> },
 
       { path: "challenges", element: <ChallengeListPage /> },
       { path: "challenges/new", element: <ChallengeFormPage /> },
